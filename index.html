@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site hypergraph explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering desk, precise and calm.
+   IDEA: a planning-office single-line sheet you can pick apart.
+   PICTURE: the live hypergraph canvas, containment boxes and hyperedge diamonds.
+   COLOUR and TYPE: stone ground, black ink, brick accent, white panels; Schibsted Grotesk.
+   LAYOUT: modest title, toolbar of edge-type chips, canvas left, inspector right; stacks under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5e5852,#a39d95);--panel:light-dark(#ffffff,#221f1c);--rule:light-dark(#cfcac2,#3a3531);--brick:light-dark(#c8371e,#e5583d);--amber:light-dark(#b7791f,#e0a64a);--teal:light-dark(#2f7d5b,#5cbf92);--violet:light-dark(#5a4fcf,#9a92f0);--gold:light-dark(#8a6d1f,#c9a64a);--grey:light-dark(#8a847c,#8f897f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.band{padding-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+.sub{color:var(--mute);font-size:14px;margin:6px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:var(--panel);border-radius:6px;cursor:pointer}
+.btn:hover{background:var(--bg)}.btn.primary{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.chip:focus-within,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+</style>
+<header class="band">
+  <div>
+    <h1 id="title">Site hypergraph explorer</h1>
+    <p class="sub" id="stats">Loading…</p>
+  </div>
+  <div class="tools">
+    <label class="btn" style="display:inline-flex;align-items:center">Load JSON<input id="file" type="file" accept=".json,application/json" style="display:none"></label>
+    <button class="btn" id="fit">Fit</button>
+    <button class="btn" id="relayout">Re-layout</button>
+  </div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:0 max(4vw,16px) 12px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);font-size:14px;cursor:pointer;user-select:none}
+.chip input{accent-color:var(--brick);width:16px;height:16px;margin:0}
+.sw{width:18px;height:0;border-top:2px solid currentColor}
+.sep{width:1px;height:28px;background:var(--rule);margin:0 4px}
+#q{min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);width:min(260px,100%);font-size:16px}
+</style>
+<div class="bar" id="chips" aria-label="Edge type filters"></div>
+<div class="bar">
+  <label class="chip">Containment <select id="contain" style="border:0;background:transparent;min-height:34px;font-size:16px"><option value="stations" selected>Inside stations</option><option value="full">Whole site</option><option value="none">None</option></select></label>
+  <label class="chip"><input type="checkbox" id="derived" checked>Edges derived from OCPP 2.1 XxxParent</label>
+  <span class="sep" aria-hidden="true"></span>
+  <input id="q" type="search" placeholder="Find node, e.g. QA3 or CS01" list="ids" aria-label="Find node">
+  <datalist id="ids"></datalist>
+</div>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 max(4vw,16px) 28px}
+.fig{position:relative;min-height:560px;height:72vh;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+#cy{position:absolute;inset:0}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+aside{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px;align-self:start;max-height:72vh;overflow:auto}
+aside h2{font-size:20px;line-height:1.15;margin:0 0 4px;overflow-wrap:anywhere}
+aside h3{font-size:13px;color:var(--mute);font-weight:500;margin:18px 0 6px}
+.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 10px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.mem{list-style:none;padding:0;margin:0;font-size:14px}
+.mem li{padding:6px 0;border-top:1px solid var(--rule);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.mem a{color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.tag{font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid currentColor}
+.res{font-size:14px;margin:6px 0 0}.res b{font-weight:500}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hint{color:var(--mute);font-size:14px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.fig{height:min(62vh,620px);min-height:420px}aside{max-height:none}}
+@media(max-width:600px){.sep{display:none}}
+</style>
+<main>
+  <div class="fig"><div id="cy" role="img" aria-label="Hypergraph of site and OCPP nodes"></div><div id="wait">Loading graph library…</div></div>
+  <aside id="side" aria-live="polite">
+    <h2>Pick a node or diamond</h2>
+    <p class="hint">Diamonds are hyperedges. Tap one to see its members, or tap a node to see where it belongs and run the impact query.</p>
+    <div class="lg">
+      <span><i class="dot" style="background:var(--brick)"></i>Down</span>
+      <span><i class="dot" style="background:var(--amber)"></i>Inhibited</span>
+      <span><i class="dot" style="background:var(--grey)"></i>Offline</span>
+    </div>
+  </aside>
+</main>
+
+<style>
+details.band{padding-top:0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+textarea{width:100%;min-height:200px;padding:12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);font:13px/1.45 ui-monospace,Menlo,monospace}
+#err{color:var(--brick);font-size:14px;margin:8px 0}
+.foot{color:var(--mute);font-size:13px;padding:0 max(4vw,16px) 28px}
+</style>
+<details class="band" id="pastebox">
+  <summary>Paste your own SiteTopology JSON</summary>
+  <textarea id="paste" spellcheck="false" aria-label="SiteTopology JSON"></textarea>
+  <p id="err" role="alert"></p>
+  <button class="btn primary" id="apply">Show this topology</button>
+</details>
+<p class="foot">Opens on the sample site from <code>site_topology_sample.json</code> (sample data). Impact rules match <code>validate_site_topology.py</code>: feeds, trips and containment take nodes down; gates inhibit; communicates takes them offline.</p>
+
+<script type="application/json" id="sample">{"schemaVersion":"0.1.0","site":{"id":"LOTA","name":"Sample Lot A \u2014 2 stations (DC 2\u00d7EVSE on OCPP 2.1, L2 2\u00d7EVSE on OCPP 2.0.1)","timezone":"America/Los_Angeles"},"nodes":[{"id":"+LOTA","parent":null,"domain":"site","class":"Site","refDes":"+LOTA","label":"Lot A"},{"id":"+LOTA.ER","parent":"+LOTA","domain":"site","class":"Location","refDes":"+LOTA.ER","label":"Electrical room"},{"id":"+LOTA.PAD1","parent":"+LOTA","domain":"site","class":"Location","refDes":"+LOTA.PAD1","label":"Charger pad 1"},{"id":"=UTIL-TA1","parent":"+LOTA","domain":"site","class":"Transformer","refDes":"=UTIL-TA1","label":"Utility pad-mount transformer","ratings":{"apparentPower_kVA":500,"voltage_V":480,"phases":3},"asset":{"owner":"Utility"}},{"id":"=UTIL-PG1","parent":"+LOTA.ER","domain":"site","class":"Meter","refDes":"=UTIL-PG1","label":"Utility revenue meter","asset":{"owner":"Utility"}},{"id":"=PWR-MSB1","parent":"+LOTA.ER","domain":"site","class":"Switchboard","refDes":"=PWR-MSB1","label":"Main switchboard","ratings":{"current_A":800,"voltage_V":480,"phases":3},"asset":{"owner":"Site host"}},{"id":"=PWR-MSB1-QA1","parent":"=PWR-MSB1","domain":"site","class":"CircuitBreaker","refDes":"=PWR-MSB1-QA1","label":"Main breaker","ratings":{"current_A":800,"interruptingRating_kA":35}},{"id":"=PWR-MSB1-QA3","parent":"=PWR-MSB1","domain":"site","class":"CircuitBreaker","refDes":"=PWR-MSB1-QA3","label":"Feeder to CS01 (shunt-trip)","ratings":{"current_A":400}},{"id":"=PWR-MSB1-QA4","parent":"=PWR-MSB1","domain":"site","class":"CircuitBreaker","refDes":"=PWR-MSB1-QA4","label":"Feeder to pad transformer TA2 (shunt-trip)","ratings":{"current_A":100}},{"id":"=PWR-TA2","parent":"+LOTA.PAD1","domain":"site","class":"Transformer","refDes":"=PWR-TA2","label":"480\u2192208Y/120 dry-type","ratings":{"apparentPower_kVA":45,"voltage_V":208,"phases":3}},{"id":"=PWR-PP1","parent":"+LOTA.PAD1","domain":"site","class":"Panelboard","refDes":"=PWR-PP1","label":"Pad panelboard","ratings":{"current_A":125,"voltage_V":208,"phases":3}},{"id":"=PWR-PP1-QA1","parent":"=PWR-PP1","domain":"site","class":"CircuitBreaker","refDes":"=PWR-PP1-QA1","label":"Circuit to CS02","ratings":{"current_A":80}},{"id":"=PWR-PP1-QA2","parent":"=PWR-PP1","domain":"site","class":"CircuitBreaker","refDes":"=PWR-PP1-QA2","label":"Canopy lighting (non-EV load)","ratings":{"current_A":20}},{"id":"=SAF-EPO1","parent":"+LOTA.PAD1","domain":"site","class":"EmergencyStop","refDes":"=SAF-EPO1","label":"Pad emergency power-off"},{"id":"=SAF-FACP1","parent":"+LOTA.ER","domain":"site","class":"FireAlarmPanel","refDes":"=SAF-FACP1","label":"Fire alarm control panel"},{"id":"=CTL-EMS1","parent":"+LOTA.ER","domain":"site","class":"EnergyManagementSystem","refDes":"=CTL-EMS1","label":"Site EMS (service-capacity limiter)"},{"id":"=COM-KF1","parent":"+LOTA.ER","domain":"site","class":"CellularGateway","refDes":"=COM-KF1","label":"LTE gateway (shared WAN)"},{"id":"CS01::ChargingStation","parent":"+LOTA.PAD1","domain":"ocpp","kind":"ChargingStation","ocpp":{"stationId":"CS01","component":{"name":"ChargingStation"}},"label":"DC fast, OCPP 2.1"},{"id":"CS01::ElectricalFeed","parent":"CS01::ChargingStation","domain":"ocpp","kind":"Component","ocpp":{"stationId":"CS01","component":{"name":"ElectricalFeed"}}},{"id":"CS01::UpstreamProtectionTrigger","parent":"CS01::ChargingStation","domain":"ocpp","kind":"Component","ocpp":{"stationId":"CS01","component":{"name":"UpstreamProtectionTrigger"}}},{"id":"CS01::LocalAvailabilitySensor","parent":"CS01::ChargingStation","domain":"ocpp","kind":"Component","ocpp":{"stationId":"CS01","component":{"name":"LocalAvailabilitySensor"}}},{"id":"CS01::AcDcConverter#1","parent":"CS01::ChargingStation","domain":"ocpp","kind":"Component","ocpp":{"stationId":"CS01","component":{"name":"AcDcConverter","instance":"1"}},"reportedParents":{"ElectricalParent":["ElectricalFeed"]}},{"id":"CS01::AcDcConverter#2","parent":"CS01::ChargingStation","domain":"ocpp","kind":"Component","ocpp":{"stationId":"CS01","component":{"name":"AcDcConverter","instance":"2"}},"reportedParents":{"ElectricalParent":["ElectricalFeed"]}},{"id":"CS01::1/EVSE","parent":"CS01::ChargingStation","domain":"ocpp","kind":"EVSE","ocpp":{"stationId":"CS01","component":{"name":"EVSE","evse":{"id":1}}},"reportedParents":{"ElectricalParent":["AcDcConverter#1"]}},{"id":"CS01::1#1/Connector","parent":"CS01::1/EVSE","domain":"ocpp","kind":"Connector","ocpp":{"stationId":"CS01","component":{"name":"Connector","evse":{"id":1,"connectorId":1}}}},{"id":"CS01::1/PowerContactor","parent":"CS01::1/EVSE","domain":"ocpp","kind":"Component","ocpp":{"stationId":"CS01","component":{"name":"PowerContactor","evse":{"id":1}}},"reportedParents":{"ElectricalParent":["AcDcConverter#1"],"PhysicalParent":["AcDcConverter#1"]}},{"id":"CS01::1/EVSE.Power@MaxSet","parent":"CS01::1/EVSE","domain":"ocpp","kind":"Variable","ocpp":{"stationId":"CS01","component":{"name":"EVSE","evse":{"id":1}},"variable":{"name":"Power"},"attributeType":"MaxSet"},"notes":"Variable-level node: lets a 'limits' edge or a monitor point at one attribute."},{"id":"CS01::2/EVSE","parent":"CS01::ChargingStation","domain":"ocpp","kind":"EVSE","ocpp":{"stationId":"CS01","component":{"name":"EVSE","evse":{"id":2}}},"reportedParents":{"ElectricalParent":["AcDcConverter#2"]}},{"id":"CS01::2#1/Connector","parent":"CS01::2/EVSE","domain":"ocpp","kind":"Connector","ocpp":{"stationId":"CS01","component":{"name":"Connector","evse":{"id":2,"connectorId":1}}}},{"id":"CS02::ChargingStation","parent":"+LOTA.PAD1","domain":"ocpp","kind":"ChargingStation","ocpp":{"stationId":"CS02","component":{"name":"ChargingStation"}},"label":"Level 2 dual-port, OCPP 2.0.1"},{"id":"CS02::ElectricalFeed","parent":"CS02::ChargingStation","domain":"ocpp","kind":"Component","ocpp":{"stationId":"CS02","component":{"name":"ElectricalFeed"}}},{"id":"CS02::LocalAvailabilitySensor","parent":"CS02::ChargingStation","domain":"ocpp","kind":"Component","ocpp":{"stationId":"CS02","component":{"name":"LocalAvailabilitySensor"}}},{"id":"CS02::1/EVSE","parent":"CS02::ChargingStation","domain":"ocpp","kind":"EVSE","ocpp":{"stationId":"CS02","component":{"name":"EVSE","evse":{"id":1}}}},{"id":"CS02::1#1/Connector","parent":"CS02::1/EVSE","domain":"ocpp","kind":"Connector","ocpp":{"stationId":"CS02","component":{"name":"Connector","evse":{"id":1,"connectorId":1}}}},{"id":"CS02::1/RCD","parent":"CS02::1/EVSE","domain":"ocpp","kind":"Component","ocpp":{"stationId":"CS02","component":{"name":"RCD","evse":{"id":1}}}},{"id":"CS02::2/EVSE","parent":"CS02::ChargingStation","domain":"ocpp","kind":"EVSE","ocpp":{"stationId":"CS02","component":{"name":"EVSE","evse":{"id":2}}}},{"id":"CS02::2#1/Connector","parent":"CS02::2/EVSE","domain":"ocpp","kind":"Connector","ocpp":{"stationId":"CS02","component":{"name":"Connector","evse":{"id":2,"connectorId":1}}}}],"hyperedges":[{"id":"F0","type":"feeds","label":"Utility service","sources":["=UTIL-TA1"],"targets":["=PWR-MSB1-QA1"],"evidence":[{"source":"E-101 single-line diagram","ref":"Rev C"}]},{"id":"F1","type":"feeds","label":"MSB1 main bus","sources":["=PWR-MSB1-QA1"],"targets":["=PWR-MSB1-QA3","=PWR-MSB1-QA4"],"evidence":[{"source":"E-101 single-line diagram","ref":"Rev C"}]},{"id":"F2","type":"feeds","label":"CS01 feeder","sources":["=PWR-MSB1-QA3"],"targets":["CS01::ElectricalFeed"],"attributes":{"circuit":"MSB1-3","conductor":"4x 500 kcmil Cu"},"evidence":[{"source":"E-101 single-line diagram","ref":"Rev C, ckt MSB1-3"}]},{"id":"F3","type":"feeds","label":"TA2 primary","sources":["=PWR-MSB1-QA4"],"targets":["=PWR-TA2"],"evidence":[{"source":"E-101 single-line diagram","ref":"Rev C, ckt MSB1-4"}]},{"id":"F4","type":"feeds","label":"PP1 bus","sources":["=PWR-TA2"],"targets":["=PWR-PP1-QA1","=PWR-PP1-QA2"],"evidence":[{"source":"PP1 panel schedule","ref":"Rev B"}]},{"id":"F5","type":"feeds","label":"CS02 branch circuit","sources":["=PWR-PP1-QA1"],"targets":["CS02::ElectricalFeed"],"attributes":{"circuit":"PP1-1,3"},"evidence":[{"source":"PP1 panel schedule","ref":"Rev B, ckt 1,3"}]},{"id":"T1","type":"trips","label":"CS01 severe-fault upstream trip","sources":["CS01::UpstreamProtectionTrigger"],"targets":["=PWR-MSB1-QA3"],"evidence":[{"source":"E-301 control wiring","ref":"Rev A, shunt-trip ST3"}]},{"id":"T2","type":"trips","label":"Pad EPO shunt-trips both feeders","sources":["=SAF-EPO1"],"targets":["=PWR-MSB1-QA3","=PWR-MSB1-QA4"],"evidence":[{"source":"E-301 control wiring","ref":"Rev A"}]},{"id":"G1","type":"gates","label":"Fire alarm inhibits charging","sources":["=SAF-FACP1"],"targets":["CS01::LocalAvailabilitySensor","CS02::LocalAvailabilitySensor"],"evidence":[{"source":"FA-201 fire alarm riser","ref":"Rev A, relay R4"}]},{"id":"L1","type":"limits","label":"Service-capacity limit","sources":["=CTL-EMS1"],"targets":["CS01::ChargingStation","CS02::ChargingStation"],"attributes":{"limit_A":400,"mechanism":"EMS \u2192 CSMS API; CSMS sends station-level (evseId 0) ChargingStationMaxProfile"},"evidence":[{"source":"EMS configuration export","asOf":"2026-12-01"}]},{"id":"M1","type":"meters","label":"Utility revenue metering","sources":["=UTIL-PG1"],"targets":["=PWR-MSB1-QA1"],"evidence":[{"source":"Utility service agreement"}]},{"id":"C1","type":"communicates","label":"Shared LTE WAN","sources":["=COM-KF1"],"targets":["CS01::ChargingStation","CS02::ChargingStation","=CTL-EMS1"],"evidence":[{"source":"Network as-built","ref":"N-001"}]}]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/layout-base@2.0.1/layout-base.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cose-base@2.2.0/cose-base.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-fcose@2.2.0/cytoscape-fcose.js"></script>
+<script>
+{
+const TYPES = [
+  ['feeds','--ink','solid'],['trips','--brick','dashed'],['gates','--teal','solid'],['limits','--violet','solid'],
+  ['communicates','--grey','dotted'],['meters','--gold','solid'],['contains','--grey','dashed'],['logical','--grey','dashed'],['colocated','--grey','dotted']];
+const DOWN = {feeds:'down',trips:'down',gates:'inhibited',communicates:'offline'};
+const LIFT = {ElectricalParent:'feeds',CommunicationParent:'communicates',PhysicalParent:'contains',LogicalParent:'logical'};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+let doc, nodes, edges, derived, cy, shown = new Set(TYPES.map(t => t[0]));
+
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.append(probe);
+const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+
+$('chips').innerHTML = TYPES.map(([t, v, d]) =>
+  `<label class="chip" style="color:var(${v})"><input type="checkbox" data-t="${t}" checked><span class="sw" style="border-top-style:${d}"></span><span style="color:var(--ink)">${t}</span></label>`).join('');
+
+function load(d) {
+  if (!d || !Array.isArray(d.nodes) || !Array.isArray(d.hyperedges)) throw new Error('Expected an object with nodes[] and hyperedges[]');
+  doc = d; nodes = new Map(); const errs = [];
+  for (const n of d.nodes) { if (!n || typeof n.id !== 'string') throw new Error('Every node needs a string id'); nodes.set(n.id.toLowerCase(), n); }
+  const R = id => nodes.get(String(id).toLowerCase());
+  const g = new Map();
+  for (const n of d.nodes) for (const [v, vals] of Object.entries(n.reportedParents || {})) for (const x of vals) {
+    const p = R(`${n.ocpp?.stationId}::${x}`);
+    if (!p) { errs.push(`${n.id}: ${v}=${x} unresolved`); continue; }
+    const k = LIFT[v] + '|' + p.id; if (!g.has(k)) g.set(k, {id: `~${LIFT[v]}:${p.id}`, type: LIFT[v], sources: [p.id], targets: [], derived: true}); g.get(k).targets.push(n.id);
+  }
+  derived = [...g.values()];
+  edges = d.hyperedges.filter(e => {
+    const ends = [...(e.sources || []), ...(e.targets || []), ...(e.members || [])];
+    const bad = ends.filter(m => !R(m)); bad.forEach(m => errs.push(`${e.id}: unknown node ${m}`)); return !bad.length;
+  });
+  for (const n of d.nodes) if (n.parent && !R(n.parent)) errs.push(`${n.id}: parent ${n.parent} missing`);
+  $('title').textContent = d.site?.name ? d.site.name.split(' — ')[0] : 'Site hypergraph';
+  const oc = d.nodes.filter(n => n.domain === 'ocpp').length;
+  $('stats').textContent = `${d.nodes.length} nodes (${oc} OCPP, ${d.nodes.length - oc} site) · ${edges.length} hyperedges + ${derived.length} derived` + (errs.length ? ` · ${errs.length} reference problems skipped` : '');
+  $('ids').innerHTML = d.nodes.map(n => `<option value="${esc(n.id)}">`).join('');
+  render(); side();
+}
+
+function els() {
+  const R = id => nodes.get(String(id).toLowerCase()).id, mode = $('contain').value, contain = mode !== 'none', out = [];
+  const isParent = new Set(doc.nodes.filter(n => n.parent).map(n => n.parent.toLowerCase()));
+  for (const n of doc.nodes) {
+    const parent = n.parent && (mode === 'full' || (mode === 'stations' && n.domain === 'ocpp' && n.kind !== 'ChargingStation')) ? R(n.parent) : undefined;
+    let label = n.id;
+    if (n.domain === 'ocpp' && contain && n.kind !== 'ChargingStation') label = n.id.split('::')[1];
+    if (n.kind === 'ChargingStation') label = n.ocpp.stationId + (n.label ? ' · ' + n.label : '');
+    else if (n.domain === 'site' && isParent.has(n.id.toLowerCase()) && n.label) label = n.id + ' · ' + n.label;
+    const bnd = n.domain === 'ocpp' && /^(electricalfeed|upstreamprotectiontrigger|localavailabilitysensor|switch|emergencystopsensor)$/i.test(n.ocpp.component.name);
+    out.push({data: {id: n.id, parent, label, dom: n.domain, bnd: bnd ? 1 : 0, kind: n.kind || n.class}});
+  }
+  const list = [...edges, ...($('derived').checked ? derived : [])].filter(e => shown.has(e.type));
+  for (const e of list) {
+    const h = 'he:' + e.id;
+    out.push({data: {id: h, label: e.id, he: 1, t: e.type, der: e.derived ? 1 : 0}});
+    (e.sources || []).forEach((s, i) => out.push({data: {id: `${h}>s${i}`, source: R(s), target: h, t: e.type, arrow: 0}}));
+    (e.targets || []).forEach((s, i) => out.push({data: {id: `${h}>t${i}`, source: h, target: R(s), t: e.type, arrow: 1}}));
+    (e.members || []).forEach((s, i) => out.push({data: {id: `${h}>m${i}`, source: h, target: R(s), t: e.type, arrow: 0}}));
+  }
+  return out;
+}
+
+function style() {
+  const ink = col('--ink'), panel = col('--panel'), mute = col('--mute'), rule = col('--rule'), bg = col('--bg');
+  const s = [
+    {selector: 'node', style: {'label': 'data(label)', 'font-family': 'Schibsted Grotesk, system-ui, sans-serif', 'font-size': 11, 'color': ink,
+      'text-valign': 'center', 'text-halign': 'center', 'shape': 'round-rectangle', 'width': e => Math.max(28, String(e.data('label')).length * 6.3 + 6), 'height': 24, 'padding': '7px',
+      'background-color': panel, 'border-width': 1, 'border-color': ink}},
+    {selector: 'node[dom="ocpp"]', style: {'background-color': ink, 'color': bg, 'border-color': ink}},
+    {selector: 'node[bnd=1]', style: {'background-color': col('--teal'), 'border-color': col('--teal'), 'color': '#fff'}},
+    {selector: ':parent', style: {'background-color': ink, 'background-opacity': 0.04, 'border-style': 'dashed', 'border-color': rule, 'border-width': 1,
+      'color': mute, 'text-valign': 'top', 'text-halign': 'center', 'text-margin-y': -4, 'padding': '14px', 'font-size': 12}},
+    {selector: ':parent[dom="ocpp"]', style: {'border-style': 'solid', 'border-color': ink, 'border-width': 1.5, 'color': ink, 'font-weight': 700}},
+    {selector: 'node[he=1]', style: {'shape': 'diamond', 'width': 16, 'height': 16, 'padding': 0, 'label': 'data(label)', 'font-size': 10,
+      'text-valign': 'bottom', 'text-margin-y': 3, 'color': mute, 'border-width': 0}},
+    {selector: 'node[der=1]', style: {'background-opacity': 0.45}},
+    {selector: 'edge', style: {'width': 1.3, 'curve-style': 'bezier', 'arrow-scale': 0.8, 'line-color': ink, 'target-arrow-color': ink}},
+    {selector: 'edge[arrow=1]', style: {'target-arrow-shape': 'triangle'}},
+    {selector: '.dim', style: {'opacity': 0.18}},
+    {selector: '.down', style: {'background-color': col('--brick'), 'border-color': col('--brick'), 'color': '#fff', 'background-opacity': 1}},
+    {selector: '.inhibited', style: {'background-color': col('--amber'), 'border-color': col('--amber'), 'color': '#fff', 'background-opacity': 1}},
+    {selector: '.offline', style: {'background-color': col('--grey'), 'border-color': col('--grey'), 'color': '#fff', 'background-opacity': 1}},
+    {selector: ':parent.down, :parent.inhibited, :parent.offline', style: {'background-opacity': 0.16, 'color': ink}},
+    {selector: ':selected', style: {'border-width': 3, 'border-color': col('--brick')}}
+  ];
+  for (const [t, v, d] of TYPES) {
+    const c = col(v);
+    s.splice(s.findIndex(x => x.selector === '.dim'), 0, {selector: `node[t="${t}"]`, style: {'background-color': c}}, {selector: `edge[t="${t}"]`, style: {'line-color': c, 'target-arrow-color': c, 'line-style': d}});
+  }
+  return s;
+}
+
+function layout() {
+  const fc = typeof cytoscapeFcose === 'function';
+  cy.layout(fc ? {name: 'fcose', quality: 'proof', animate: false, nodeSeparation: 60, idealEdgeLength: 60, nodeRepulsion: 9000, packComponents: true}
+               : {name: 'cose', animate: false, nodeRepulsion: 9000, idealEdgeLength: 60}).run();
+}
+
+function render() {
+  if (!window.cytoscape) return;
+  if (!cy) {
+    if (typeof cytoscapeFcose === 'function') cytoscape.use(cytoscapeFcose);
+    cy = cytoscape({container: $('cy'), style: style(), minZoom: 0.15, maxZoom: 3});
+    cy.on('tap', 'node', ev => { const d = ev.target.data(); d.he ? side({he: d.id.slice(3)}) : side({node: d.id}); });
+    cy.on('tap', ev => { if (ev.target === cy) { clear(); side(); } });
+    $('wait').remove();
+  }
+  cy.elements().remove(); cy.add(els()); layout();
+}
+
+function view(eles) {
+  const bb = eles.boundingBox(), w = cy.width(), h = cy.height();
+  const z = Math.min(1.6, Math.max(0.3, Math.min((w - 80) / Math.max(bb.w, 1), (h - 80) / Math.max(bb.h, 1))));
+  cy.animate({zoom: z, pan: {x: w / 2 - z * (bb.x1 + bb.w / 2), y: h / 2 - z * (bb.y1 + bb.h / 2)}}, {duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300});
+}
+function clear() { cy && cy.elements().removeClass('dim down inhibited offline'); }
+
+function impact(start) {
+  const R = id => nodes.get(String(id).toLowerCase()), ch = new Map(), out = new Map();
+  for (const n of doc.nodes) if (n.parent) { const k = n.parent.toLowerCase(); (ch.get(k) || ch.set(k, []).get(k)).push(n.id); }
+  for (const e of [...edges, ...derived]) if (DOWN[e.type] && e.sources) for (const s of e.sources) { const k = s.toLowerCase(); (out.get(k) || out.set(k, []).get(k)).push(e); }
+  const hier = new Set(doc.nodes.filter(n => n.domain === 'ocpp' && n.reportedParents?.ElectricalParent).map(n => n.ocpp.stationId.toLowerCase()));
+  const rank = {offline: 1, inhibited: 2, down: 3}, st = new Map([[R(start).id, 'down']]), q = [R(start).id], notes = [];
+  while (q.length) {
+    const cur = q.shift(), m = st.get(cur), cn = R(cur);
+    const nxt = (ch.get(cur.toLowerCase()) || []).map(c => [c, m]);
+    if (m === 'down') for (const e of out.get(cur.toLowerCase()) || []) for (const t of e.targets) nxt.push([t, DOWN[e.type]]);
+    if (cn.domain === 'ocpp' && cn.kind === 'Component') {
+      const sid = `${cn.ocpp.stationId}::ChargingStation`;
+      if (m === 'down' && /^electricalfeed$/i.test(cn.ocpp.component.name) && !hier.has(cn.ocpp.stationId.toLowerCase())) {
+        notes.push(`${cn.ocpp.stationId} reports no ElectricalParent hierarchy, so the whole station is assumed down.`); nxt.push([sid, 'down']);
+      } else if (m !== 'down') nxt.push([sid, m]);
+    }
+    for (let [t, mm] of nxt) { t = R(t).id; if (rank[mm] > (rank[st.get(t)] || 0)) { st.set(t, mm); q.push(t); } }
+  }
+  for (const n of doc.nodes) if (n.kind === 'ChargingStation') {
+    const ev = (ch.get(n.id.toLowerCase()) || []).filter(c => R(c).kind === 'EVSE');
+    if (ev.length && ev.every(c => st.get(c) === 'down')) st.set(n.id, 'down');
+  }
+  st.delete(R(start).id);
+  return {st, notes};
+}
+
+function runImpact(id) {
+  const {st, notes} = impact(id); clear();
+  cy.elements().addClass('dim');
+  cy.getElementById(id).removeClass('dim').select();
+  for (const [n, m] of st) cy.getElementById(n).removeClass('dim').addClass(m);
+  cy.nodes(':parent').removeClass('dim');
+  view(cy.getElementById(id).union(cy.nodes('.down, .inhibited, .offline')));
+  const pick = m => [...st].filter(([n, v]) => v === m && /^(ChargingStation|EVSE)$/.test(nodes.get(n.toLowerCase()).kind || '')).map(([n]) => n).sort();
+  const site = [...st].filter(([n, v]) => v === 'down' && nodes.get(n.toLowerCase()).domain === 'site').map(([n]) => n).sort();
+  const row = (l, a) => `<p class="res"><b>${l}:</b> ${a.length ? a.map(x => `<code>${esc(x)}</code>`).join(', ') : 'none'}</p>`;
+  $('imp').innerHTML = row('Down', pick('down')) + row('Inhibited', pick('inhibited')) + row('Offline', pick('offline')) +
+    row('Site assets de-energized', site) + notes.map(n => `<p class="res hint">${esc(n)}</p>`).join('');
+}
+
+function memberLinks(list) { return list.map(x => `<a data-go="${esc(x)}">${esc(x)}</a>`).join(', '); }
+
+function side(sel) {
+  const S = $('side');
+  if (!sel) { S.innerHTML = `<h2>Pick a node or diamond</h2><p class="hint">Diamonds are hyperedges; faded diamonds are derived from a station's own XxxParent variables. Tap a node to run the impact query.</p><div class="lg"><span><i class="dot" style="background:var(--brick)"></i>Down</span><span><i class="dot" style="background:var(--amber)"></i>Inhibited</span><span><i class="dot" style="background:var(--grey)"></i>Offline</span><span><i class="dot" style="background:var(--teal)"></i>OCPP boundary component</span></div>`; return; }
+  if (sel.he) {
+    const e = [...edges, ...derived].find(x => x.id === sel.he); clear();
+    cy.elements().addClass('dim'); const h = cy.getElementById('he:' + e.id); h.removeClass('dim'); h.closedNeighborhood().removeClass('dim'); cy.nodes(':parent').removeClass('dim'); view(h.closedNeighborhood());
+    const ev = (e.evidence || []).map(v => `${esc(v.source)}${v.ref ? ' · ' + esc(v.ref) : ''}${v.asOf ? ' · ' + esc(v.asOf) : ''}`).join('<br>');
+    const at = Object.entries(e.attributes || {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    S.innerHTML = `<h2>${esc(e.id)}</h2><p class="hint">${esc(e.label || '')}${e.derived ? 'Derived from the station’s reported parent variables.' : ''}</p>
+      <dl class="kv"><dt>Type</dt><dd>${esc(e.type)}</dd>${e.sources ? `<dt>Sources</dt><dd>${memberLinks(e.sources)}</dd><dt>Targets</dt><dd>${memberLinks(e.targets)}</dd>` : `<dt>Members</dt><dd>${memberLinks(e.members)}</dd>`}${at}</dl>
+      ${ev ? `<h3>Evidence</h3><p class="res">${ev}</p>` : ''}`;
+    return;
+  }
+  const n = nodes.get(sel.node.toLowerCase()), k = n.id.toLowerCase();
+  const mem = [...edges, ...derived].flatMap(e => [['source', e.sources], ['target', e.targets], ['member', e.members]]
+    .filter(([, l]) => (l || []).some(x => x.toLowerCase() === k)).map(([r]) => ({e, r})));
+  const kids = doc.nodes.filter(c => c.parent && c.parent.toLowerCase() === k).map(c => c.id);
+  const ref = n.ocpp ? `<h3>OCPP key</h3><pre>${esc(JSON.stringify(n.ocpp, null, 1))}</pre>` : '';
+  const rat = n.ratings ? Object.entries(n.ratings).map(([a, b]) => `${esc(a)} ${esc(b)}`).join(', ') : '';
+  S.innerHTML = `<h2>${esc(n.id)}</h2><p class="hint">${esc(n.label || '')}</p>
+    <dl class="kv"><dt>Domain</dt><dd>${esc(n.domain)}</dd><dt>${n.domain === 'site' ? 'Class' : 'Kind'}</dt><dd>${esc(n.class || n.kind)}</dd>
+    <dt>Parent</dt><dd>${n.parent ? memberLinks([n.parent]) : 'root'}</dd>${kids.length ? `<dt>Contains</dt><dd>${memberLinks(kids)}</dd>` : ''}
+    ${rat ? `<dt>Ratings</dt><dd>${rat}</dd>` : ''}${n.asset?.owner ? `<dt>Owner</dt><dd>${esc(n.asset.owner)}</dd>` : ''}</dl>
+    <h3>Hyperedges</h3><ul class="mem">${mem.length ? mem.map(({e, r}) => `<li><a data-he="${esc(e.id)}">${esc(e.id)}</a><span class="tag">${esc(e.type)}</span><span class="hint">${r}</span></li>`).join('') : '<li class="hint">None</li>'}</ul>
+    ${ref}<h3>If this fails or operates</h3><div id="imp"></div>`;
+  runImpact(n.id);
+}
+
+$('side').addEventListener('click', ev => {
+  const a = ev.target.closest('a'); if (!a) return;
+  if (a.dataset.he) side({he: a.dataset.he});
+  else if (a.dataset.go) { focus(a.dataset.go); }
+});
+function focus(id) {
+  const n = nodes.get(String(id).trim().toLowerCase()); if (!n || !cy) return;
+  side({node: n.id});
+}
+$('chips').addEventListener('change', ev => { const t = ev.target.dataset.t; if (!t) return; ev.target.checked ? shown.add(t) : shown.delete(t); render(); side(); });
+$('contain').onchange = () => { render(); side(); };
+$('derived').onchange = () => { render(); side(); };
+$('fit').onclick = () => cy && cy.fit(undefined, 30);
+$('relayout').onclick = () => cy && layout();
+$('q').addEventListener('change', ev => focus(ev.target.value));
+$('q').addEventListener('keydown', ev => { if (ev.key === 'Enter') focus(ev.target.value); });
+$('file').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try { const t = await f.text(); load(JSON.parse(t)); $('paste').value = t; $('err').textContent = ''; }
+  catch (e) { $('pastebox').open = true; $('err').textContent = 'Could not load that file: ' + e.message; }
+};
+$('apply').onclick = () => {
+  try { load(JSON.parse($('paste').value)); $('err').textContent = ''; $('cy').scrollIntoView({behavior: 'smooth', block: 'center'}); }
+  catch (e) { $('err').textContent = 'Could not read that JSON: ' + e.message; }
+};
+$('paste').addEventListener('input', () => { $('err').textContent = ''; });
+
+const restyle = () => cy && cy.style(style());
+new MutationObserver(restyle).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle);
+document.fonts && document.fonts.ready.then(restyle);
+
+const sample = JSON.parse($('sample').textContent);
+$('paste').value = JSON.stringify(sample, null, 2);
+if (window.cytoscape) load(sample);
+else { $('wait').textContent = 'The graph library did not load. Check your connection and reload.'; doc = sample; }
+}
+</script>
+</body>
+</html>
