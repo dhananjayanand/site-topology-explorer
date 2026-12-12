@@ -286,10 +286,11 @@ class Topology:
                     if pn is None:
                         self.err(f"{n['id']}: {var}='{v}' does not resolve to a node ({pid})")
                         continue
-                    grouped[(LIFT[var], pn["id"])].append(n["id"])
-        for (etype, src), tgts in grouped.items():
-            self.derived.append({"id": f"~{etype}:{src}", "type": etype, "sources": [src],
-                                 "targets": tgts, "derived": True})
+                    grouped[(var, pn["id"])].append(n["id"])
+        for (var, src), tgts in grouped.items():
+            # `via` names the OCPP variable the edge was lifted from (the type alone can't say it)
+            self.derived.append({"id": f"~{LIFT[var]}:{src}", "type": LIFT[var], "sources": [src],
+                                 "targets": tgts, "derived": True, "via": var})
 
         # hyperedges
         hids = set()

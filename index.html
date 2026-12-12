@@ -178,7 +178,7 @@ function load(d) {
   for (const n of d.nodes) for (const [v, vals] of Object.entries(n.reportedParents || {})) for (const x of vals) {
     const p = R(`${n.ocpp?.stationId}::${x}`);
     if (!p) { errs.push(`${n.id}: ${v}=${x} unresolved`); continue; }
-    const k = LIFT[v] + '|' + p.id; if (!g.has(k)) g.set(k, {id: `~${LIFT[v]}:${p.id}`, type: LIFT[v], sources: [p.id], targets: [], derived: true}); g.get(k).targets.push(n.id);
+    const k = LIFT[v] + '|' + p.id; if (!g.has(k)) g.set(k, {id: `~${LIFT[v]}:${p.id}`, type: LIFT[v], sources: [p.id], targets: [], derived: true, via: v}); g.get(k).targets.push(n.id);
   }
   derived = [...g.values()];
   edges = d.hyperedges.filter(e => {
@@ -245,7 +245,7 @@ function els() {
   }
   for (const e of list) {
     const h = 'he:' + e.id;
-    out.push({data: {id: h, label: e.id, he: 1, t: e.type, der: e.derived ? 1 : 0}});
+    out.push({data: {id: h, label: e.via || e.id, he: 1, t: e.type, der: e.derived ? 1 : 0}});   // derived diamonds carry the OCPP variable name
     (e.sources || []).forEach((s, i) => out.push({data: {id: `${h}>s${i}`, source: R(s).id, target: h, t: e.type, arrow: 0}}));
     (e.targets || []).forEach((s, i) => out.push({data: {id: `${h}>t${i}`, source: h, target: R(s).id, t: e.type, arrow: 1}}));
     (e.members || []).forEach((s, i) => out.push({data: {id: `${h}>m${i}`, source: h, target: R(s).id, t: e.type, arrow: 0}}));
@@ -424,7 +424,7 @@ function side(sel) {
     const ev = (e.evidence || []).map(v => `${esc(v.source)}${v.ref ? ' · ' + esc(v.ref) : ''}${v.asOf ? ' · ' + esc(v.asOf) : ''}`).join('<br>');
     const at = Object.entries(e.attributes || {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
     S.innerHTML = `<h2>${esc(e.id)}</h2><p class="hint">${esc(e.label || '')}${e.derived ? ' Derived from the station’s reported parent variables.' : ''}</p>
-      <dl class="kv"><dt>Type</dt><dd>${esc(e.type)}</dd>${e.sources ? `<dt>Sources</dt><dd>${memberLinks(e.sources)}</dd><dt>Targets</dt><dd>${memberLinks(e.targets)}</dd>` : `<dt>Members</dt><dd>${memberLinks(e.members)}</dd>`}${at}</dl>
+      <dl class="kv"><dt>Type</dt><dd>${esc(e.type)}</dd>${e.via ? `<dt>OCPP variable</dt><dd>${esc(e.via)}</dd>` : ''}${e.sources ? `<dt>Sources</dt><dd>${memberLinks(e.sources)}</dd><dt>Targets</dt><dd>${memberLinks(e.targets)}</dd>` : `<dt>Members</dt><dd>${memberLinks(e.members)}</dd>`}${at}</dl>
       ${ev ? `<h3>Evidence</h3><p class="res">${ev}</p>` : ''}`;
     return;
   }
