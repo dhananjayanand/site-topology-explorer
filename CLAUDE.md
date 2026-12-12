@@ -18,7 +18,7 @@ Four node **domains** (`domain` field):
 | `ocpp` | OCPP device model: `ChargingStation`, `EVSE`, `Connector`, `Component`, `Variable` (with `characteristics` / `attribute` = VariableCharacteristicsType / VariableAttributeType) | `<stationId>::<§2.20 shorthand>[.Var][@Attr]` |
 | `ocppObject` | OCPP operational objects: `IdToken`, `GroupIdToken`, `ChargingProfile`, `Tariff`, `Certificate`, `NetworkConnectionProfile`, `DERControl`, `VariableMonitor` | `<stationId\|CSMS>::<Kind>:<key>` |
 | `iec61850` | `IED`, `LogicalDevice`, `LogicalNode` | `IED_X`, `IED_X.LD1`, `IED_X.LD1/<prefix><lnClass><lnInst>` |
-| `site` | Non-OCPP assets, IEC 81346 reference designations; optional `iec61850.sclType` (SCL ConductingEquipment type) and `cim.class` (IEC 61970-301 CIM class) | `=PWR-MSB1-QA3` |
+| `site` | Non-OCPP assets; optional `iec61850.sclType` (SCL ConductingEquipment type) and `cim.class` (IEC 61970-301 CIM class) | `=PWR-MSB1-QA3` |
 
 **A transaction is not a node.** It is a `session` hyperedge whose members are one EVSE plus optional Connector, the `ConnectedEV` component, IdToken, ChargingProfile and Tariff (`attributes.transactionId` required). A reservation is a `reserves` hyperedge (IdToken → one EVSE). This is deliberate: those objects *are* relations.
 
@@ -70,7 +70,7 @@ python3 -m http.server 8000              # view the page locally at http://local
 
 **IEC 61850 id:** IED `IED_MSB1`; LD `IED_MSB1.LD1`; LN `IED_MSB1.LD1/QA3XCBR1` where the LN name is `lnPrefix + lnClass + lnInst` (IEC 61850-7-2). Not the standard's concatenated `LDName/LNName` object reference; `.` and `/` here are just separators. Every LD would also hold LLN0/LPHD; the sample omits them.
 
-**Site node id:** an IEC 81346-style reference designation (`=` function, `-` product, `+` location), e.g. `=PWR-MSB1-QA3`. The letter codes in the sample are illustrative.
+**Site node id:** any unique tag without whitespace, e.g. `=PWR-MSB1-QA3`. The samples use drawing-style tags, but the form is not checked and there is no separate `refDes` field. The viewer labels site nodes with `label`, falling back to the id.
 
 **`ocpp` object:** the wire `ComponentType` / `VariableType` copied exactly (name and instance maxLength 50). The schema is deliberately stricter than the wire on one point: `evse.id` and `connectorId` must be ≥ 1, as the Information Model says, while the wire schema only says "integer".
 

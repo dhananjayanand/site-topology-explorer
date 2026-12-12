@@ -11,7 +11,6 @@
    "parent": null,
    "domain": "site",
    "class": "Site",
-   "refDes": "+PILOT1",
    "label": "Pilot Site 1"
   },
   {
@@ -19,7 +18,6 @@
    "parent": "+PILOT1",
    "domain": "site",
    "class": "Location",
-   "refDes": "+PILOT1.PAD",
    "label": "Charging pad"
   },
   {
@@ -27,7 +25,6 @@
    "parent": "+PILOT1.PAD",
    "domain": "site",
    "class": "Transformer",
-   "refDes": "=UTIL-TA1",
    "label": "Utility transformer",
    "ratings": {
     "apparentPower_kVA": 2500,
@@ -49,7 +46,6 @@
    "parent": "+PILOT1.PAD",
    "domain": "site",
    "class": "CircuitBreaker",
-   "refDes": "=PWR-QA1",
    "label": "Service breaker for CS01",
    "ratings": {
     "current_A": 1200,
@@ -68,7 +64,6 @@
    "parent": null,
    "domain": "site",
    "class": "CSMS",
-   "refDes": "=CLOUD-CSMS1",
    "label": "Cloud CSMS",
    "asset": {
     "owner": "CPO"

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ocpp2-project:site-topology:0.2.0",
   "title": "SiteTopology",
-  "description": "Charging-site topology = containment tree (nodes[].parent) + typed hyperedges, in four node domains. 'ocpp': the OCPP 2.1 device model (ChargingStation / EVSE / Connector / Component / Variable); ids extend the Part 2 §2.21 shorthand '[EvseId[#ConnectorId]/]Component[#Instance]' with a station prefix. 'ocppObject': OCPP operational objects that device-model hierarchy cannot hold but that take part in relationships (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor); ids are '<stationId|CSMS>::<Kind>:<key>'. 'iec61850': the IEC 61850 information model (IED > LogicalDevice > LogicalNode), bound to equipment by 'represents' hyperedges (the SCL LNode relation). 'site': non-OCPP assets with IEC 81346-style reference designations, optionally annotated with their IEC 61850 SCL ConductingEquipment type. A transaction is not a node: it is a 'session' hyperedge over EVSE, Connector, IdToken, ChargingProfile, Tariff and the ConnectedEV component. A reservation is a 'reserves' hyperedge. Cross-reference rules (ids resolve, canonical ids, acyclic tree, endpoint kinds per edge type, reported-parent lifting, boundary landing) are not expressible in JSON Schema and are enforced by validate_site_topology.py.",
+  "description": "Charging-site topology = containment tree (nodes[].parent) + typed hyperedges, in four node domains. 'ocpp': the OCPP 2.1 device model (ChargingStation / EVSE / Connector / Component / Variable); ids extend the Part 2 §2.21 shorthand '[EvseId[#ConnectorId]/]Component[#Instance]' with a station prefix. 'ocppObject': OCPP operational objects that device-model hierarchy cannot hold but that take part in relationships (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor); ids are '<stationId|CSMS>::<Kind>:<key>'. 'iec61850': the IEC 61850 information model (IED > LogicalDevice > LogicalNode), bound to equipment by 'represents' hyperedges (the SCL LNode relation). 'site': non-OCPP assets, optionally annotated with their IEC 61850 SCL ConductingEquipment type. A transaction is not a node: it is a 'session' hyperedge over EVSE, Connector, IdToken, ChargingProfile, Tariff and the ConnectedEV component. A reservation is a 'reserves' hyperedge. Cross-reference rules (ids resolve, canonical ids, acyclic tree, endpoint kinds per edge type, reported-parent lifting, boundary landing) are not expressible in JSON Schema and are enforced by validate_site_topology.py.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -78,7 +78,7 @@
       "minLength": 1,
       "maxLength": 256,
       "pattern": "^\\S+$",
-      "description": "OCPP node: '<stationId>::<OCPP 2.1 shorthand>[.<Variable>[#<varInstance>]][@<AttributeType>]', e.g. 'CS01::ChargingStation', 'CS01::2/EVSE', 'CS01::2#1/Connector', 'CS01::2/Meter#1', 'CS01::ElectricalFeed.Power@MaxSet'. Must equal the canonical id the validator derives from 'ocpp'. Site node: its reference designation, e.g. '=PWR-MSB1-QA3'."
+      "description": "OCPP node: '<stationId>::<OCPP 2.1 shorthand>[.<Variable>[#<varInstance>]][@<AttributeType>]', e.g. 'CS01::ChargingStation', 'CS01::2/EVSE', 'CS01::2#1/Connector', 'CS01::2/Meter#1', 'CS01::ElectricalFeed.Power@MaxSet'. Must equal the canonical id the validator derives from 'ocpp'. Site node: any unique tag without whitespace, e.g. '=PWR-MSB1-QA3' (the samples use drawing-style tags; the form is not checked)."
     },
     "OcppShorthand": {
       "type": "string",
@@ -632,11 +632,6 @@
             "PaymentTerminal",
             "Other"
           ]
-        },
-        "refDes": {
-          "type": "string",
-          "description": "IEC 81346 reference designation: '=' function, '-' product, '+' location aspect; class letters per IEC 81346-2 as used on the site drawings.",
-          "pattern": "^(?:[=+\\-#][A-Za-z0-9][A-Za-z0-9.]*)+$"
         },
         "ratings": {
           "type": "object",
