@@ -158,6 +158,7 @@ python3 tools/validate_site_topology.py $S $D --impact-all /tmp/impact.json
 - It reads well in light and dark themes, follows `prefers-color-scheme`, and stacks under 900px.
 - Palette: stone `#e7e4df`, ink, brick `#c8371e`, white panels; night `#171513`; blue = IEC 61850, rose = OCPP objects. Font: Schibsted Grotesk.
 - **Lenses** (select at top) pick an edge-type set; only endpoints of visible edges and their containers are drawn, so each lens is a readable subgraph. `Electrical single-line` uses the **layered** layout (longest-path depth over `feeds`, each top-level container in its own column lane so boxes never overlap). `focus()` widens to "Everything" when a searched node isn't in the current lens.
+- **Nesting vs. edges:** an `ocppObject` is nested in the nearest ancestor it shares no hyperedge with (`parentOf` / `buildCoEnds`). Otherwise a NetworkConnectionProfile that `configures` its own NetworkConfiguration component would be drawn inside its target and the edge would look sourceless. This only changes the drawing; `parent` in the data is untouched.
 - Edge-type registry (`LAYERS`, `STY`, `LENSES`) is at the top of the script; adding a hyperedge type means a schema enum value, a validator rule, and one entry in each.
 - Test it with the built-in browser or Playwright: load `index.html`, check there are no console errors and that `#stats` shows the counts, switch `#lens`, then type a node id into `#q` and read `#imp`.
 

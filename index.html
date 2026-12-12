@@ -198,7 +198,21 @@ function parentOf(n, mode) {
   if (!n.parent || mode === 'none') return null;
   const ok = mode === 'full' || (mode === 'stations' && ((n.domain === 'ocpp' && n.kind !== 'ChargingStation') ||
     (n.domain === 'ocppObject' && String(n.scope).toLowerCase() !== 'csms') || (n.domain === 'iec61850' && n.kind !== 'IED')));
-  return ok ? R(n.parent) : null;
+  if (!ok) return null;
+  // An OCPP object that shares a hyperedge with its own container (NetworkConnectionProfile -configures-> the
+  // NetworkConfiguration it is stored in) would be drawn inside its target, so the edge seems to have no source.
+  // Nest it in the nearest ancestor it has no hyperedge with instead.
+  let p = R(n.parent);
+  if (n.domain === 'ocppObject') { const co = coEnds.get(n.id.toLowerCase()); while (co && p && co.has(p.id.toLowerCase()) && p.parent) p = R(p.parent); }
+  return p;
+}
+let coEnds = new Map();   // node id -> ids it shares a hyperedge with (built per els() call)
+function buildCoEnds() {
+  coEnds = new Map();
+  for (const e of [...edges, ...derived]) {
+    const ids = [...new Set([...(e.sources || []), ...(e.targets || []), ...(e.members || [])].map(m => R(m).id.toLowerCase()))];
+    for (const a of ids) { if (!coEnds.has(a)) coEnds.set(a, new Set()); for (const b of ids) if (a !== b) coEnds.get(a).add(b); }
+  }
 }
 function shortLabel(n, mode) {
   if (n.kind === 'ChargingStation') return n.ocpp.stationId + (n.label ? ' · ' + n.label : '');
@@ -215,6 +229,7 @@ function visibleEdges() {
 
 function els() {
   const mode = $('contain').value, all = $('lens').value === 'all', list = visibleEdges(), out = [];
+  buildCoEnds();
   const isParent = new Set(doc.nodes.filter(n => n.parent).map(n => n.parent.toLowerCase()));
   const vis = new Set();
   if (all) doc.nodes.forEach(n => vis.add(n.id));
