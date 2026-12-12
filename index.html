@@ -167,7 +167,12 @@ const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(prob
 
 $('chips').innerHTML = LAYERS.map(([name, ts]) => `<div class="bar"><span class="lay">${esc(name)}</span>` + ts.map(t =>
   `<label class="chip" style="color:var(${STY[t][0]})"><input type="checkbox" data-t="${t}" checked><span class="sw" style="border-top-style:${STY[t][1]}"></span><span style="color:var(--ink)">${t}</span></label>`).join('') + '</div>').join('');
-const syncChips = () => document.querySelectorAll('#chips input').forEach(i => { i.checked = shown.has(i.dataset.t); });
+// The four OCPP 2.1 hierarchy variables get their own colours, so derived edges stand out from asserted ones.
+const VIA = {ElectricalParent: ['#e08a1e', 'solid'], CommunicationParent: ['#1f9d8f', 'dashed'], PhysicalParent: ['#8e6bd1', 'dotted'], LogicalParent: ['#8a8a8a', 'dotted']};
+let shownVia = new Set(Object.keys(VIA));
+$('chips').innerHTML += `<div class="bar"><span class="lay">OCPP 2.1 hierarchy</span>` + Object.entries(VIA).map(([v, [c, ls]]) =>
+  `<label class="chip" style="color:${c}"><input type="checkbox" data-via="${v}" checked><span class="sw" style="border-top-style:${ls}"></span><span style="color:var(--ink)">${v}</span></label>`).join('') + '</div>';
+const syncChips = () => document.querySelectorAll('#chips input').forEach(i => { i.checked = i.dataset.via ? shownVia.has(i.dataset.via) : shown.has(i.dataset.t); });
 const R = id => nodes.get(String(id).toLowerCase());
 const kindOf = n => n.kind || n.class;
 
@@ -226,7 +231,7 @@ function shortLabel(n, mode) {
 
 function visibleEdges() {
   const L = LENSES[$('lens').value];
-  return [...edges, ...($('derived').checked ? derived : [])].filter(e => shown.has(e.type) && (!L.keep || L.keep(e)));
+  return [...edges, ...($('derived').checked ? derived : [])].filter(e => shown.has(e.type) && (!e.derived || shownVia.has(e.via)) && (!L.keep || L.keep(e)));
 }
 
 function els() {
@@ -245,9 +250,9 @@ function els() {
   }
   for (const e of list) {
     const h = 'he:' + e.id;
-    out.push({data: {id: h, label: e.via || e.id, he: 1, t: e.type, der: e.derived ? 1 : 0}});   // derived diamonds carry the OCPP variable name
-    (e.sources || []).forEach((s, i) => out.push({data: {id: `${h}>s${i}`, source: R(s).id, target: h, t: e.type, arrow: 0}}));
-    (e.targets || []).forEach((s, i) => out.push({data: {id: `${h}>t${i}`, source: h, target: R(s).id, t: e.type, arrow: 1}}));
+    out.push({data: {id: h, label: e.via || e.id, he: 1, t: e.type, der: e.derived ? 1 : 0, via: e.via || ''}});   // derived diamonds carry the OCPP variable name
+    (e.sources || []).forEach((s, i) => out.push({data: {id: `${h}>s${i}`, source: R(s).id, target: h, t: e.type, arrow: 0, via: e.via || ''}}));
+    (e.targets || []).forEach((s, i) => out.push({data: {id: `${h}>t${i}`, source: h, target: R(s).id, t: e.type, arrow: 1, via: e.via || ''}}));
     (e.members || []).forEach((s, i) => out.push({data: {id: `${h}>m${i}`, source: h, target: R(s).id, t: e.type, arrow: 0}}));
   }
   return out;
@@ -285,6 +290,9 @@ function style() {
     const c = col(STY[t][0]);
     s.splice(at, 0, {selector: `node[t="${t}"]`, style: {'background-color': c}}, {selector: `edge[t="${t}"]`, style: {'line-color': c, 'target-arrow-color': c, 'line-style': STY[t][1]}});
   }
+  for (const [v, [c, ls]] of Object.entries(VIA))   // derived hierarchy edges: own colour, heavier line, larger diamond
+    s.splice(at, 0, {selector: `edge[via="${v}"]`, style: {'line-color': c, 'target-arrow-color': c, 'line-style': ls, 'width': 2.4, 'arrow-scale': 1}},
+                    {selector: `node[he=1][via="${v}"]`, style: {'background-color': c, 'background-opacity': 1, 'width': 18, 'height': 18, 'color': c, 'font-size': 11, 'font-weight': 700}});
   return s;
 }
 
@@ -473,7 +481,7 @@ function applyLens() {
 }
 $('lens').onchange = () => { applyLens(); side(); };
 $('layout').onchange = () => { cy && layout(); };
-$('chips').addEventListener('change', ev => { const t = ev.target.dataset.t; if (!t) return; ev.target.checked ? shown.add(t) : shown.delete(t); render(); side(); });
+$('chips').addEventListener('change', ev => { const t = ev.target.dataset.t, v = ev.target.dataset.via; if (!t && !v) return; const set = t ? shown : shownVia, k = t || v; ev.target.checked ? set.add(k) : set.delete(k); render(); side(); });
 $('contain').onchange = () => { render(); side(); };
 $('derived').onchange = () => { render(); side(); };
 $('fit').onclick = () => cy && cy.fit(undefined, 30);
