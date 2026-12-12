@@ -140,6 +140,76 @@
    }
   },
   {
+   "id": "=BASE-CAB1",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Power cabinet 1 base"
+  },
+  {
+   "id": "=BASE-CAB2",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Power cabinet 2 base"
+  },
+  {
+   "id": "=BASE-POST1",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Charge post 1 base"
+  },
+  {
+   "id": "=BASE-POST2",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Charge post 2 base"
+  },
+  {
+   "id": "=BASE-POST3",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Charge post 3 base"
+  },
+  {
+   "id": "=BASE-POST4",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Charge post 4 base"
+  },
+  {
+   "id": "=BASE-POST5",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Charge post 5 base"
+  },
+  {
+   "id": "=BASE-POST6",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Charge post 6 base"
+  },
+  {
+   "id": "=BASE-POST7",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Charge post 7 base"
+  },
+  {
+   "id": "=BASE-POST8",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Base",
+   "label": "Charge post 8 base"
+  },
+  {
    "id": "=CLOUD-CSMS1",
    "parent": null,
    "domain": "site",
@@ -2480,6 +2550,166 @@
    "attributes": {
     "transport": "WebSocket"
    },
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU1",
+   "type": "supports",
+   "label": "Cabinet 1 base",
+   "sources": [
+    "=BASE-CAB1"
+   ],
+   "targets": [
+    "CS01::PowerCabinet#1"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU2",
+   "type": "supports",
+   "label": "Cabinet 2 base",
+   "sources": [
+    "=BASE-CAB2"
+   ],
+   "targets": [
+    "CS01::PowerCabinet#2"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU3",
+   "type": "supports",
+   "label": "Charge post 1 base",
+   "sources": [
+    "=BASE-POST1"
+   ],
+   "targets": [
+    "CS01::ChargePost#1"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU4",
+   "type": "supports",
+   "label": "Charge post 2 base",
+   "sources": [
+    "=BASE-POST2"
+   ],
+   "targets": [
+    "CS01::ChargePost#2"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU5",
+   "type": "supports",
+   "label": "Charge post 3 base",
+   "sources": [
+    "=BASE-POST3"
+   ],
+   "targets": [
+    "CS01::ChargePost#3"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU6",
+   "type": "supports",
+   "label": "Charge post 4 base",
+   "sources": [
+    "=BASE-POST4"
+   ],
+   "targets": [
+    "CS01::ChargePost#4"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU7",
+   "type": "supports",
+   "label": "Charge post 5 base",
+   "sources": [
+    "=BASE-POST5"
+   ],
+   "targets": [
+    "CS01::ChargePost#5"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU8",
+   "type": "supports",
+   "label": "Charge post 6 base",
+   "sources": [
+    "=BASE-POST6"
+   ],
+   "targets": [
+    "CS01::ChargePost#6"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU9",
+   "type": "supports",
+   "label": "Charge post 7 base",
+   "sources": [
+    "=BASE-POST7"
+   ],
+   "targets": [
+    "CS01::ChargePost#7"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "SU10",
+   "type": "supports",
+   "label": "Charge post 8 base",
+   "sources": [
+    "=BASE-POST8"
+   ],
+   "targets": [
+    "CS01::ChargePost#8"
+   ],
    "evidence": [
     {
      "source": "Topology description from the site owner (not a drawing)"

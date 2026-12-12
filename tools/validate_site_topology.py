@@ -387,6 +387,11 @@ class Topology:
                     need("target", T, {"ChargingStation", "EVSE"}, "ocpp")
                 elif n["domain"] == "site" and n["class"] == "CSMS":
                     need("target", T, {"ChargingProfile", "DERControl", "ChargingStation", "EVSE"})
+        elif t == "supports":     # mechanical: a Base carries equipment; a Base is never itself carried by another edge's target
+            need("source", S, {"Base"}, "site")
+            for x in T:
+                if kind_of(x) == "Base":
+                    self.err(f"hyperedge {eid} (supports): target '{x['id']}' is a Base; a Base only appears as a source")
         elif t == "trips":
             for n in S:
                 if lnc(n) == "PTRC":

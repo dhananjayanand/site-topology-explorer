@@ -630,6 +630,7 @@
             "CellularGateway",
             "CSMS",
             "PaymentTerminal",
+            "Base",
             "Other"
           ]
         },
@@ -682,6 +683,9 @@
             "owner": {
               "type": "string",
               "description": "Responsible party (utility, site host, CPO) — the input to excluded-downtime attribution."
+            },
+            "partNumber": {
+              "type": "string"
             }
           }
         },
@@ -791,7 +795,7 @@
           "maxLength": 64
         },
         "type": {
-          "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), groups (GroupIdToken -> member IdTokens), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff), reserves (IdToken -> EVSE, one Reservation), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate), secures (Certificate -> what it authenticates). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected).",
+          "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), groups (GroupIdToken -> member IdTokens), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff), reserves (IdToken -> EVSE, one Reservation), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate), secures (Certificate -> what it authenticates). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected). Mechanical: supports (sources physically carry targets: a site 'Base' under a power cabinet or charge post; directed, does not spread failures).",
           "enum": [
             "feeds",
             "protects",
@@ -813,6 +817,7 @@
             "represents",
             "contains",
             "logical",
+            "supports",
             "colocated"
           ]
         },
