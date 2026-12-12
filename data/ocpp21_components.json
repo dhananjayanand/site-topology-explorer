@@ -1,0 +1,1039 @@
+{
+ "_source": "OCPP 2.1 Edition 1 (2025-01-23), Appendices_CSV_v2.0: components.csv, dm_components_vars.csv, variables.csv. Names only; descriptions are in the specification.",
+ "hierarchyVariables": {
+  "ElectricalParent": "energy flow source",
+  "CommunicationParent": "data flow source",
+  "PhysicalParent": "container",
+  "LogicalParent": "logical overview",
+  "Label": "non-unique display label"
+ },
+ "genericVariables": [
+  "ACCurrent",
+  "ACVoltage",
+  "Active",
+  "AllowReset",
+  "Angle",
+  "Attempts",
+  "Available",
+  "Certificate",
+  "Color",
+  "CommunicationParent",
+  "Complete",
+  "ConnectedTime",
+  "Count",
+  "CurrentImbalance",
+  "DCCurrent",
+  "DCVoltage",
+  "DataText",
+  "DateTime",
+  "ECVariant",
+  "ElectricalParent",
+  "Enabled",
+  "Energy",
+  "Entries",
+  "Fallback",
+  "FanSpeed",
+  "FirmwareVersion",
+  "Force",
+  "Formats",
+  "Frequency",
+  "FuseRating",
+  "Height",
+  "Humidity",
+  "Hysteresis",
+  "ICCID",
+  "IMSI",
+  "Impedance",
+  "Interval",
+  "Label",
+  "Length",
+  "Light",
+  "LogicalParent",
+  "Manufacturer",
+  "Message",
+  "MinimumStatusDuration",
+  "Mode",
+  "Model",
+  "NetworkAddress",
+  "Operated",
+  "OperatingTimes",
+  "Overload",
+  "Percent",
+  "PhaseRotation",
+  "PhysicalParent",
+  "PostChargingTime",
+  "Power",
+  "Problem",
+  "Protecting",
+  "SerialNumber",
+  "SignalStrength",
+  "State",
+  "StateOfCharge",
+  "Storage",
+  "SupplyPhases",
+  "Suspending",
+  "Suspension",
+  "Temperature",
+  "Time",
+  "Timeout",
+  "Tries",
+  "Tripped",
+  "VendorName",
+  "VersionDate",
+  "VersionNumber",
+  "VoltageImbalance"
+ ],
+ "allVariables": [
+  "ACCurrent",
+  "ACPhaseSwitchingSupported",
+  "ACVoltage",
+  "Active",
+  "ActiveMonitoringBase",
+  "ActiveMonitoringLevel",
+  "ActiveNetworkProfile",
+  "ActiveTransactionId",
+  "AdditionalInfoItemsPerMessage",
+  "AdditionalRootCertificateCheck",
+  "AllowEnergyTransferResumption",
+  "AllowNewSessionsPendingFirmwareUpdate",
+  "AllowReset",
+  "AllowSecurityProfileDowngrade",
+  "Angle",
+  "Attempts",
+  "AuthorizeRemoteStart",
+  "AvailabilityState",
+  "Available",
+  "BasicAuthPassword",
+  "BytesPerMessage",
+  "CentralContractValidationAllowed",
+  "CertSigningRepeatTimes",
+  "CertSigningWaitMinimum",
+  "Certificate",
+  "CertificateEntries",
+  "CertificateStatusSource",
+  "ChargeProtocol",
+  "ChargingCompleteBulk",
+  "ChargingCompleteFull",
+  "ChargingProfilePersistence",
+  "ChargingState",
+  "ChargingTime",
+  "Color",
+  "CommunicationParent",
+  "Complete",
+  "ConditionsSupported",
+  "ConfigurationValueSize",
+  "ConnectedTime",
+  "ConnectorType",
+  "ContractCertificateInstallationEnabled",
+  "ContractValidationOffline",
+  "Count",
+  "CountryName",
+  "Currency",
+  "CurrentImbalance",
+  "CustomImplementationEnabled",
+  "CustomTriggers",
+  "DCCurrent",
+  "DCInputPhaseControl",
+  "DCVoltage",
+  "DataText",
+  "DateTime",
+  "DepartureTime",
+  "DisablePostAuthorize",
+  "DisableRemoteAuthorization",
+  "DischargePower",
+  "DisplayMessages",
+  "ECVariant",
+  "EVConnectionTimeOut",
+  "ElectricalParent",
+  "Enabled",
+  "Energy",
+  "EnergyCapacity",
+  "EnergyExport",
+  "EnergyExportRegister",
+  "EnergyImport",
+  "EnergyImportRegister",
+  "Entries",
+  "ExternalConfigChangeDate",
+  "ExternalConstraintsProfileDisallowed",
+  "ExternalControlSignalsEnabled",
+  "Fallback",
+  "FanSpeed",
+  "FieldLength",
+  "FileTransferProtocols",
+  "FirmwareVersion",
+  "Force",
+  "Formats",
+  "Frequency",
+  "FrequencySchedule",
+  "FuseRating",
+  "HandleFailedTariff",
+  "HeartbeatInterval",
+  "Height",
+  "Humidity",
+  "Hysteresis",
+  "ICCID",
+  "IMSI",
+  "ISO15118EvseId",
+  "IdToken",
+  "Identity",
+  "Impedance",
+  "Interval",
+  "ItemsPerMessage",
+  "Label",
+  "Language",
+  "Length",
+  "LifeTime",
+  "Light",
+  "LimitChangeSignificance",
+  "LocalAuthorizeOffline",
+  "LocalFrequencyUpdateThreshold",
+  "LocalLoadBalancing",
+  "LocalPreAuthorize",
+  "LogicalParent",
+  "Manufacturer",
+  "MasterPassGroupId",
+  "MaxCertificateChainSize",
+  "MaxElements",
+  "MaxEnergyOnInvalidId",
+  "MaxExternalConstraintsId",
+  "MaxPeriodicEventStreams",
+  "MaxPriceElements",
+  "MaxSoc",
+  "Measurands",
+  "Message",
+  "MessageAttemptInterval",
+  "MessageAttempts",
+  "MessageTimeout",
+  "MinimumStatusDuration",
+  "Mode",
+  "Model",
+  "NetworkAddress",
+  "NetworkConfigurationPriority",
+  "NetworkProfileConnectionAttempts",
+  "NextTimeOffsetTransitionDateTime",
+  "NonEvseSpecific",
+  "NotificationMaxDelay",
+  "NotifyChargingLimitWithSchedules",
+  "NtpServerUri",
+  "NtpSource",
+  "OfflineQueuingSeverity",
+  "OfflineTariffFallbackMessage",
+  "OfflineThreshold",
+  "OfflineTxForUnknownIdEnabled",
+  "Operated",
+  "OperatingTimes",
+  "OrganizationName",
+  "Overload",
+  "Percent",
+  "PeriodsPerSchedule",
+  "PhaseRotation",
+  "Phases3to1",
+  "PhysicalParent",
+  "PnCEnabled",
+  "Policy",
+  "PostChargingTime",
+  "Power",
+  "Present",
+  "Problem",
+  "ProfileStackLevel",
+  "Protecting",
+  "ProtocolAgreed",
+  "ProtocolSupported",
+  "ProtocolSupportedByEV",
+  "PublicKey",
+  "PublicKeyWithSignedMeterValue",
+  "QueueAllMessages",
+  "RateUnit",
+  "RegisterValuesWithoutPhases",
+  "RemainingTimeBulk",
+  "RemainingTimeFull",
+  "ReportingValueSize",
+  "RequestMeteringReceipt",
+  "ResetRetries",
+  "ResumptionTimeout",
+  "SampledMeasurands",
+  "SamplingInterval",
+  "SeccId",
+  "SecurityProfile",
+  "SendDuringIdle",
+  "SerialNumber",
+  "ServiceRenegotiationSupport",
+  "SetpointPriority",
+  "SignReadings",
+  "SignStartedReadings",
+  "SignUpdatedReadings",
+  "SignalStrength",
+  "SlotStatus",
+  "SoC",
+  "SoH",
+  "State",
+  "StateOfCharge",
+  "StateOfChargeBulk",
+  "StopTxOnEVSideDisconnect",
+  "StopTxOnInvalidId",
+  "Storage",
+  "SupplyPhases",
+  "SupportedAdditionalPurposes",
+  "SupportedEnergyTransferModes",
+  "SupportedFormats",
+  "SupportedIdTokenTypes",
+  "SupportedLimits",
+  "SupportedOperationModes",
+  "SupportedPriorities",
+  "SupportedProviders",
+  "SupportedStates",
+  "SupportsDynamicProfiles",
+  "SupportsEvseSleep",
+  "SupportsExpiryDateTime",
+  "SupportsLimitAtSoC",
+  "SupportsMaxOfflineDuration",
+  "SupportsRandomizedDelay",
+  "SupportsUseLocalTime",
+  "Suspending",
+  "Suspension",
+  "TargetSoc",
+  "TariffFallbackMessage",
+  "Temperature",
+  "Time",
+  "TimeAdjustmentReportingThreshold",
+  "TimeOffset",
+  "TimeSource",
+  "TimeZone",
+  "Timeout",
+  "Token",
+  "TokenType",
+  "TotalCostFallbackMessage",
+  "Tries",
+  "Tripped",
+  "TxBeforeAcceptedEnabled",
+  "TxEndedInterval",
+  "TxEndedMeasurands",
+  "TxStartPoint",
+  "TxStartedMeasurands",
+  "TxStopPoint",
+  "TxUpdatedInterval",
+  "TxUpdatedMeasurands",
+  "UnlockOnEVSideDisconnect",
+  "UpstreamInterval",
+  "UpstreamMeasurands",
+  "V2GCertificateInstallationEnabled",
+  "VehicleCertificate",
+  "VehicleId",
+  "VersionDate",
+  "VersionNumber",
+  "VoltageImbalance",
+  "WorkingMode"
+ ],
+ "components": {
+  "ACDERCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "ModesSupported"
+   ]
+  },
+  "AcDcConverter": {
+   "kind": "component",
+   "variables": []
+  },
+  "AcPhaseSelector": {
+   "kind": "component",
+   "variables": []
+  },
+  "AccessBarrier": {
+   "kind": "component",
+   "variables": []
+  },
+  "Actuator": {
+   "kind": "component",
+   "variables": []
+  },
+  "AirCoolingSystem": {
+   "kind": "component",
+   "variables": []
+  },
+  "AlignedDataCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "Available",
+    "Enabled",
+    "Interval",
+    "Measurands",
+    "SendDuringIdle",
+    "SignReadings",
+    "SignUpdatedReadings",
+    "TxEndedInterval",
+    "TxEndedMeasurands",
+    "UpstreamInterval",
+    "UpstreamMeasurands"
+   ]
+  },
+  "AreaVentilation": {
+   "kind": "component",
+   "variables": []
+  },
+  "AuthCacheCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "Available",
+    "DisablePostAuthorize",
+    "Enabled",
+    "LifeTime",
+    "Policy",
+    "Storage"
+   ]
+  },
+  "AuthCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "AdditionalInfoItemsPerMessage",
+    "AuthorizeRemoteStart",
+    "DisableRemoteAuthorization",
+    "Enabled",
+    "LocalAuthorizeOffline",
+    "LocalPreAuthorize",
+    "MasterPassGroupId",
+    "OfflineTxForUnknownIdEnabled",
+    "SupportedIdTokenType"
+   ]
+  },
+  "BatteryCartridge": {
+   "kind": "component",
+   "variables": [
+    "SoC",
+    "SoH",
+    "WorkingMode"
+   ]
+  },
+  "BatterySwapCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "IdToken",
+    "MaxSoc",
+    "TargetSoC",
+    "Timeout"
+   ]
+  },
+  "BayOccupancySensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "BeaconLighting": {
+   "kind": "component",
+   "variables": []
+  },
+  "CHAdeMOCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "AutoManufacturerCode",
+    "CHAdeMOProtocolNumber",
+    "DynamicControl",
+    "HighCurrentControl",
+    "HighVoltageControl",
+    "SelftestActive",
+    "VehicleStatus"
+   ]
+  },
+  "CPPWMController": {
+   "kind": "component",
+   "variables": [
+    "State"
+   ]
+  },
+  "CableBreakawaySensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "CaseAccessSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "ChargingStation": {
+   "kind": "component",
+   "variables": [
+    "ActiveTransactionId",
+    "AllowNewSessionsPendingFirmwareUpdate",
+    "AvailabilityState",
+    "Available",
+    "Model",
+    "SupplyPhases",
+    "VendorName"
+   ]
+  },
+  "ChargingStatusIndicator": {
+   "kind": "component",
+   "variables": []
+  },
+  "ClockCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "DateTime",
+    "NextTimeOffsetTransitionDateTime",
+    "NtpServerUri",
+    "NtpSource",
+    "TimeAdjustmentReportingThreshold",
+    "TimeOffset",
+    "TimeSource",
+    "TimeZone"
+   ]
+  },
+  "ConnectedEV": {
+   "kind": "component",
+   "variables": [
+    "ACCurrent.min/maxSet",
+    "BatteryCapacity",
+    "ChargingCompleteBulk",
+    "ChargingCompleteFull",
+    "ChargingState",
+    "DCCurrent.min/maxSet",
+    "DCCurrent.target",
+    "DCVoltage.min/maxSet",
+    "DCVoltage.target",
+    "DepartureTime",
+    "DischargePower.maxSet",
+    "EnergyImport.maxSet",
+    "EnergyImport.minSet",
+    "EnergyImport.target",
+    "Power.maxSet",
+    "ProtocolAgreed",
+    "ProtocolSupportedByEV",
+    "RemainingTimeBulk",
+    "RemainingTimeFull",
+    "StateOfCharge.actual",
+    "StateOfCharge.maxSet",
+    "StateOfChargeBulk",
+    "VehicleCertificate",
+    "VehicleID"
+   ]
+  },
+  "Connector": {
+   "kind": "component",
+   "variables": [
+    "AvailabilityState",
+    "Available",
+    "ChargeProtocol",
+    "ConnectorType",
+    "SlotStatus",
+    "SupplyPhases"
+   ]
+  },
+  "ConnectorHolsterRelease": {
+   "kind": "component",
+   "variables": []
+  },
+  "ConnectorHolsterSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "ConnectorPlugRetentionLock": {
+   "kind": "component",
+   "variables": []
+  },
+  "ConnectorProtectionRelease": {
+   "kind": "component",
+   "variables": []
+  },
+  "ControlMetering": {
+   "kind": "component",
+   "variables": []
+  },
+  "Controller": {
+   "kind": "component",
+   "variables": []
+  },
+  "CustomizationCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "CustomImplementationEnabled",
+    "CustomTriggers"
+   ]
+  },
+  "DCDERCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "Enabled",
+    "InverterHwVersion",
+    "InverterManufacturer",
+    "InverterModel",
+    "InverterSerialNumber",
+    "InverterSwVersion",
+    "IslandingDetectionMethod",
+    "IslandingDetectionTripTime",
+    "MaxChargeRateVA",
+    "MaxChargeRateW",
+    "MaxV",
+    "MaxVA",
+    "MaxVar",
+    "MaxVarNeg",
+    "MaxW",
+    "MinV",
+    "ModesSupported",
+    "OverExcitedPF",
+    "OverExcitedW",
+    "ReactiveSusceptance",
+    "UnderExcitedPF",
+    "UnderExcitedW",
+    "VNom"
+   ]
+  },
+  "DataCollector": {
+   "kind": "component",
+   "variables": [
+    "DateTime",
+    "Enabled",
+    "SampledMeasurands",
+    "SamplingInterval"
+   ]
+  },
+  "DataLink": {
+   "kind": "component",
+   "variables": []
+  },
+  "DeviceDataCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "BytesPerMessage",
+    "ConfigurationValueSize",
+    "ItemsPerMessage",
+    "ReportingValueSize",
+    "ValueSize"
+   ]
+  },
+  "Display": {
+   "kind": "component",
+   "variables": []
+  },
+  "DisplayMessageCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "Available",
+    "DisplayMessages",
+    "Enabled",
+    "Language",
+    "SupportedFormats",
+    "SupportedPriorities",
+    "SupportedStates"
+   ]
+  },
+  "DistributionPanel": {
+   "kind": "component",
+   "variables": []
+  },
+  "ELVSupply": {
+   "kind": "component",
+   "variables": []
+  },
+  "EVRetentionLock": {
+   "kind": "component",
+   "variables": []
+  },
+  "EVSE": {
+   "kind": "component",
+   "variables": [
+    "ActiveTransactionId",
+    "AllowReset",
+    "AvailabilityState",
+    "Available",
+    "ChargingState",
+    "DCInputPhaseControl",
+    "DischargePower",
+    "EvseId",
+    "ISO15118EvseId",
+    "Power",
+    "SupplyPhases"
+   ]
+  },
+  "ElectricalFeed": {
+   "kind": "component",
+   "variables": []
+  },
+  "EmergencyStopSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "EnvironmentalLighting": {
+   "kind": "component",
+   "variables": []
+  },
+  "ExternalTemperatureSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "FiscalMetering": {
+   "kind": "component",
+   "variables": [
+    "EnergyExport",
+    "EnergyExportRegister",
+    "EnergyImport",
+    "EnergyImportRegister",
+    "PublicKey"
+   ]
+  },
+  "FloodSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "FrequencySimulator": {
+   "kind": "component",
+   "variables": [
+    "DateTime",
+    "Enabled",
+    "FrequencySchedule"
+   ]
+  },
+  "GroundIsolationProtection": {
+   "kind": "component",
+   "variables": []
+  },
+  "Heater": {
+   "kind": "component",
+   "variables": []
+  },
+  "HumiditySensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "ISO15118Ctrlr": {
+   "kind": "controller",
+   "variables": [
+    "CentralContractValidationAllowed",
+    "CertificateStatusSource",
+    "ContractCertificateInstallationEnabled",
+    "ContractValidationOffline",
+    "CountryName",
+    "MaxPriceElements",
+    "MaxScheduleEntries",
+    "NotificationDelay",
+    "OrganizationName",
+    "PnCEnabled",
+    "ProtocolSupported",
+    "RequestMeteringReceipt",
+    "RequestedEnergyTransferMode",
+    "SeccId",
+    "ServiceRenegotiationSupport",
+    "SupportedProviders",
+    "V2GCertificateInstallationEnabled"
+   ]
+  },
+  "LightSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "LiquidCoolingSystem": {
+   "kind": "component",
+   "variables": []
+  },
+  "LocalAuthListCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "Available",
+    "BytesPerMessage",
+    "DisablePostAuthorize",
+    "Enabled",
+    "Entries",
+    "ItemsPerMessage",
+    "Storage",
+    "SupportsExpiryDateTime"
+   ]
+  },
+  "LocalAvailabilitySensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "LocalController": {
+   "kind": "component",
+   "variables": []
+  },
+  "LocalEnergyStorage": {
+   "kind": "component",
+   "variables": [
+    "Capacity"
+   ]
+  },
+  "MonitoringCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "ActiveMonitoringBase",
+    "ActiveMonitoringLevel",
+    "Available",
+    "BytesPerMessage",
+    "Enabled",
+    "ItemsPerMessage",
+    "MaxPeriodicEventStreams",
+    "MonitoringBase",
+    "MonitoringLevel",
+    "OfflineQueuingSeverity"
+   ]
+  },
+  "NetworkConfiguration": {
+   "kind": "component",
+   "variables": [
+    "Apn",
+    "ApnAuthentication",
+    "ApnEnabled",
+    "ApnPassword",
+    "ApnUserName",
+    "BasicAuthPassword",
+    "CsmsRootCertificateHashAlgorithm",
+    "CsmsRootCertificateIssuerKeyHash",
+    "CsmsRootCertificateIssuerNameHash",
+    "CsmsRootCertificateSerialNumber",
+    "Identity",
+    "MessageTimeout",
+    "OcppCsmsUrl",
+    "OcppInterface",
+    "OcppTransport",
+    "OcppVersion",
+    "PreferredNetwork",
+    "SecurityProfile",
+    "SimPin",
+    "UseOnlyPreferredNetwork",
+    "VpnEnabled",
+    "VpnGroup",
+    "VpnKey",
+    "VpnPassword",
+    "VpnServer",
+    "VpnType",
+    "VpnUser"
+   ]
+  },
+  "OCPPCommCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "ActiveNetworkProfile",
+    "ExternalConfigChangeDate",
+    "FieldLength",
+    "FileTransferProtocols",
+    "HeartbeatInterval",
+    "MessageAttemptInterval",
+    "MessageAttempts",
+    "MessageTimeout",
+    "NetworkConfigurationPriority",
+    "NetworkProfileConnectionAttempts",
+    "OfflineThreshold",
+    "PublicKeyWithSignedMeterValue",
+    "QueueAllMessages",
+    "ResetRetries",
+    "RetryBackOffRandomRange",
+    "RetryBackOffRepeatTimes",
+    "RetryBackOffWaitMinimum",
+    "UnlockOnEVSideDisconnect",
+    "WebSocketPingInterval"
+   ]
+  },
+  "OverCurrentProtection": {
+   "kind": "component",
+   "variables": []
+  },
+  "OverCurrentProtectionRecloser": {
+   "kind": "component",
+   "variables": []
+  },
+  "PaymentCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "AuthorizationAmount",
+    "AuthorizeDirectPayment",
+    "Connected",
+    "Enabled",
+    "FirmwareVersion",
+    "ICCID",
+    "IMSI",
+    "IncrementalAuthorizationAmount",
+    "IncrementalAuthorizationThreshold",
+    "Merchant",
+    "Model",
+    "PaymentDetails",
+    "PaymentServiceProvider",
+    "Problem",
+    "ReceiptByCSMS",
+    "ReceiptServerUrl",
+    "SerialNumber",
+    "SettlementByCSMS",
+    "TerminalID",
+    "VendorName"
+   ]
+  },
+  "PowerContactor": {
+   "kind": "component",
+   "variables": []
+  },
+  "RCD": {
+   "kind": "component",
+   "variables": []
+  },
+  "RCDRecloser": {
+   "kind": "component",
+   "variables": []
+  },
+  "RealTimeClock": {
+   "kind": "component",
+   "variables": []
+  },
+  "ReservationCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "Available",
+    "Enabled",
+    "NonEvseSpecific"
+   ]
+  },
+  "SampledDataCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "Available",
+    "Enabled",
+    "RegisterValuesWithoutPhases",
+    "SignReadings",
+    "SignStartedReadings",
+    "SignUpdatedReadings",
+    "TxEndedInterval",
+    "TxEndedMeasurands",
+    "TxStartedMeasurands",
+    "TxUpdatedInterval",
+    "TxUpdatedMeasurands",
+    "UpstreamInterval",
+    "UpstreamMeasurands"
+   ]
+  },
+  "SecurityCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "AdditionalRootCertificateCheck",
+    "AllowSecurityProfileDowngrade",
+    "BasicAuthPassword",
+    "CertSigningRepeatTimes",
+    "CertSigningWaitMinimum",
+    "CertificateEntries",
+    "Identity",
+    "MaxCertificateChainSize",
+    "OrganizationName",
+    "SecurityProfile"
+   ]
+  },
+  "ShockSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "SmartChargingCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "ACPhaseSwitchingSupported",
+    "Available",
+    "ChargingProfilePersistence",
+    "Enabled",
+    "Entries",
+    "ExternalConstraintsProfileDisallowed",
+    "ExternalControlSignalsEnabled",
+    "LimitChangeSignificance",
+    "MaxExternalConstraintsId",
+    "NotifyChargingLimitWithSchedules",
+    "PeriodsPerSchedule",
+    "Phases3to1",
+    "ProfileStackLevel",
+    "RateUnit",
+    "SetpointPriority",
+    "SupportedAdditionalPurposes",
+    "SupportsDynamicProfiles",
+    "SupportsEvseSleep",
+    "SupportsLimitAtSoC",
+    "SupportsMaxOfflineDuration",
+    "SupportsRandomizedDelay",
+    "SupportsUseLocalTime"
+   ]
+  },
+  "SpacesCountSignage": {
+   "kind": "component",
+   "variables": []
+  },
+  "Switch": {
+   "kind": "component",
+   "variables": []
+  },
+  "TariffCostCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "Available",
+    "ConditionsSupported",
+    "Currency",
+    "Enabled",
+    "HandleFailedTariff",
+    "Interval",
+    "MaxElements",
+    "OfflineTariffFallbackMessage",
+    "TariffFallbackMessage",
+    "TotalCostFallbackMessage"
+   ]
+  },
+  "TemperatureSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "TiltSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "TokenReader": {
+   "kind": "component",
+   "variables": [
+    "Token",
+    "TokenType"
+   ]
+  },
+  "TxCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "AllowEnergyTransferResumption",
+    "ChargingTime",
+    "EVConnectionTimeOut",
+    "MaxEnergyOnInvalidId",
+    "ResumptionTimeout",
+    "StopTxOnEVSideDisconnect",
+    "StopTxOnInvalidId",
+    "SupportedLimits",
+    "TxBeforeAcceptedEnabled",
+    "TxStartPoint",
+    "TxStopPoint"
+   ]
+  },
+  "UIInput": {
+   "kind": "component",
+   "variables": []
+  },
+  "UpstreamProtectionTrigger": {
+   "kind": "component",
+   "variables": []
+  },
+  "V2XChargingCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "Enabled",
+    "LocalFrequencyUpdateThreshold",
+    "LocalLoadBalancing",
+    "SupportedEnergyTransferModes",
+    "SupportedOperationModes",
+    "TxEndedInterval",
+    "TxEndedMeasurands",
+    "TxStartedMeasurands",
+    "TxUpdatedInterval",
+    "TxUpdatedMeasurands"
+   ]
+  },
+  "VehicleIdSensor": {
+   "kind": "component",
+   "variables": []
+  },
+  "WebPaymentsCtrlr": {
+   "kind": "controller",
+   "variables": [
+    "ChargingStationId",
+    "Length",
+    "QRCodeQuality",
+    "SharedSecret",
+    "TOTPVersion",
+    "URLParameters",
+    "URLTemplate",
+    "ValidityTime"
+   ]
+  }
+ }
+}

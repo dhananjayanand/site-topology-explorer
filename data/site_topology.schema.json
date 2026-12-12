@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ocpp2-project:site-topology:0.2.0",
   "title": "SiteTopology",
-  "description": "Charging-site topology = containment tree (nodes[].parent) + typed hyperedges, in four node domains. 'ocpp': the OCPP 2.1 device model (ChargingStation / EVSE / Connector / Component / Variable); ids extend the Part 2 §2.20 shorthand '[EvseId[#ConnectorId]/]Component[#Instance]' with a station prefix. 'ocppObject': OCPP operational objects that device-model hierarchy cannot hold but that take part in relationships (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor, Vehicle); ids are '<stationId|CSMS>::<Kind>:<key>'. 'iec61850': the IEC 61850 information model (IED > LogicalDevice > LogicalNode), bound to equipment by 'represents' hyperedges (the SCL LNode relation). 'site': non-OCPP assets with IEC 81346-style reference designations, optionally annotated with their IEC 61850 SCL ConductingEquipment type. A transaction is not a node: it is a 'session' hyperedge over EVSE, Connector, IdToken, ChargingProfile, Tariff and Vehicle. A reservation is a 'reserves' hyperedge. Cross-reference rules (ids resolve, canonical ids, acyclic tree, endpoint kinds per edge type, reported-parent lifting, boundary landing) are not expressible in JSON Schema and are enforced by validate_site_topology.py.",
+  "description": "Charging-site topology = containment tree (nodes[].parent) + typed hyperedges, in four node domains. 'ocpp': the OCPP 2.1 device model (ChargingStation / EVSE / Connector / Component / Variable); ids extend the Part 2 §2.21 shorthand '[EvseId[#ConnectorId]/]Component[#Instance]' with a station prefix. 'ocppObject': OCPP operational objects that device-model hierarchy cannot hold but that take part in relationships (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor); ids are '<stationId|CSMS>::<Kind>:<key>'. 'iec61850': the IEC 61850 information model (IED > LogicalDevice > LogicalNode), bound to equipment by 'represents' hyperedges (the SCL LNode relation). 'site': non-OCPP assets with IEC 81346-style reference designations, optionally annotated with their IEC 61850 SCL ConductingEquipment type. A transaction is not a node: it is a 'session' hyperedge over EVSE, Connector, IdToken, ChargingProfile, Tariff and the ConnectedEV component. A reservation is a 'reserves' hyperedge. Cross-reference rules (ids resolve, canonical ids, acyclic tree, endpoint kinds per edge type, reported-parent lifting, boundary landing) are not expressible in JSON Schema and are enforced by validate_site_topology.py.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -82,7 +82,7 @@
     },
     "OcppShorthand": {
       "type": "string",
-      "description": "OCPP 2.1 Part 2 §2.20 value format for XxxParent variables: [EvseId[#ConnectorId]/]Component[#Instance]. Station-scoped: it cannot point outside its own Charging Station.",
+      "description": "OCPP 2.1 Part 2 §2.21 value format for XxxParent variables: [EvseId[#ConnectorId]/]Component[#Instance]. Station-scoped: it cannot point outside its own Charging Station.",
       "pattern": "^(?:[1-9][0-9]*(?:#[1-9][0-9]*)?/)?[^/#\\s]+(?:#[^/#\\s]+)?$"
     },
     "CommonNodeProps": {
@@ -362,6 +362,10 @@
               "type": "boolean"
             }
           }
+        },
+        "reportedLabel": {
+          "type": "string",
+          "description": "Value of the OCPP 2.1 read-only variable Label (Part 2 §2.21.5): a non-unique label to render in a hierarchy UI instead of the unique component name and instance."
         }
       },
       "$comment": "Topology nodes are the OCPP ChargingStation / EVSE / Connector components themselves.",
@@ -748,7 +752,7 @@
           "maxLength": 64
         },
         "type": {
-          "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), groups (GroupIdToken -> member IdTokens), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff, Vehicle), reserves (IdToken -> EVSE, one Reservation), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate), secures (Certificate -> what it authenticates), couples (Vehicle -> Connector, ISO 15118 link). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected).",
+          "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), groups (GroupIdToken -> member IdTokens), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff), reserves (IdToken -> EVSE, one Reservation), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate), secures (Certificate -> what it authenticates). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected).",
           "enum": [
             "feeds",
             "protects",
@@ -767,7 +771,6 @@
             "prices",
             "signs",
             "secures",
-            "couples",
             "represents",
             "contains",
             "logical",
@@ -1004,8 +1007,7 @@
         "Certificate",
         "NetworkConnectionProfile",
         "DERControl",
-        "VariableMonitor",
-        "Vehicle"
+        "VariableMonitor"
       ]
     },
     "OcppObjectNode": {
@@ -1213,8 +1215,20 @@
           "maxLength": 255
         },
         "type": {
-          "type": "string",
-          "description": "IdTokenEnumType: Central, eMAID, ISO14443, ISO15693, KeyCode, Local, MacAddress, NoAuthorization (OCPP 2.1 may add values)."
+          "enum": [
+            "Central",
+            "DirectPayment",
+            "eMAID",
+            "EVCCID",
+            "ISO14443",
+            "ISO15693",
+            "KeyCode",
+            "Local",
+            "MacAddress",
+            "NoAuthorization",
+            "VIN"
+          ],
+          "description": "IdTokenEnumType (OCPP 2.1 Appendices, idtokenenumtype)."
         }
       }
     },
@@ -1334,12 +1348,26 @@
               }
             }
           }
+        },
+        "maxOfflineDuration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalidAfterOfflineDuration": {
+          "type": "boolean"
+        },
+        "dynUpdateInterval": {
+          "type": "integer"
+        },
+        "dynUpdateTime": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     },
     "TariffData": {
       "type": "object",
-      "description": "OCPP 2.1 tariff (abridged).",
+      "description": "OCPP 2.1 TariffType (abridged: tariffId and currency required by the spec; energy / chargingTime / idleTime / fixedFee / minCost / maxCost / reservation* are not modelled).",
       "properties": {
         "tariffId": {
           "type": "string",
@@ -1357,8 +1385,18 @@
       "description": "Installed certificate (InstallCertificate / GetInstalledCertificateIds).",
       "properties": {
         "certificateType": {
-          "type": "string",
-          "description": "e.g. CSMSRootCertificate, ChargingStationCertificate, V2GRootCertificate, V2GCertificate, MORootCertificate, ManufacturerRootCertificate"
+          "enum": [
+            "V2GRootCertificate",
+            "MORootCertificate",
+            "ManufacturerRootCertificate",
+            "CSMSRootCertificate",
+            "OEMRootCertificate",
+            "V2GCertificateChain",
+            "ChargingStationCertificate",
+            "V2GCertificate",
+            "V2G20Certificate"
+          ],
+          "description": "Union of InstallCertificateUseEnumType, GetCertificateIdUseEnumType and CertificateSigningUseEnumType (OCPP 2.1 Part 3)."
         },
         "subject": {
           "type": "string"
@@ -1391,12 +1429,22 @@
       "type": "object",
       "description": "OCPP NetworkConnectionProfileType.",
       "required": [
-        "securityProfile",
-        "ocppCsmsUrl"
+        "ocppInterface",
+        "ocppTransport",
+        "messageTimeout",
+        "ocppCsmsUrl",
+        "securityProfile"
       ],
       "properties": {
         "ocppVersion": {
-          "type": "string"
+          "enum": [
+            "OCPP12",
+            "OCPP15",
+            "OCPP16",
+            "OCPP20",
+            "OCPP201",
+            "OCPP21"
+          ]
         },
         "ocppTransport": {
           "enum": [
@@ -1420,7 +1468,17 @@
           ]
         },
         "ocppInterface": {
-          "type": "string"
+          "enum": [
+            "Wired0",
+            "Wired1",
+            "Wired2",
+            "Wired3",
+            "Wireless0",
+            "Wireless1",
+            "Wireless2",
+            "Wireless3",
+            "Any"
+          ]
         },
         "configurationSlot": {
           "type": "integer",
@@ -1430,7 +1488,7 @@
     },
     "DERControlData": {
       "type": "object",
-      "description": "OCPP 2.1 DER control (abridged).",
+      "description": "OCPP 2.1 SetDERControlRequest (abridged: the curve / enterService / freqDroop … payload is not modelled).",
       "required": [
         "controlId",
         "controlType"
@@ -1441,8 +1499,31 @@
           "maxLength": 36
         },
         "controlType": {
-          "type": "string",
-          "description": "DERControlEnumType, e.g. EnterService, FreqDroop, FreqWatt, FixedPFAbsorb, FixedPFInject, FixedVar, Gradients, HFMustTrip, HFMayTrip, HVMustTrip, LFMustTrip, LVMustTrip, LimitMaxDischarge, PowerMonitoringMustTrip, VoltVar, VoltWatt, WattPF, WattVar"
+          "enum": [
+            "EnterService",
+            "FreqDroop",
+            "FreqWatt",
+            "FixedPFAbsorb",
+            "FixedPFInject",
+            "FixedVar",
+            "Gradients",
+            "HFMustTrip",
+            "HFMayTrip",
+            "HVMustTrip",
+            "HVMomCess",
+            "HVMayTrip",
+            "LimitMaxDischarge",
+            "LFMustTrip",
+            "LVMustTrip",
+            "LVMomCess",
+            "LVMayTrip",
+            "PowerMonitoringMustTrip",
+            "VoltVar",
+            "VoltWatt",
+            "WattPF",
+            "WattVar"
+          ],
+          "description": "DERControlEnumType (OCPP 2.1 Part 3)."
         },
         "isDefault": {
           "type": "boolean"
@@ -1473,7 +1554,9 @@
             "LowerThreshold",
             "Delta",
             "Periodic",
-            "PeriodicClockAligned"
+            "PeriodicClockAligned",
+            "TargetDelta",
+            "TargetDeltaRelative"
           ]
         },
         "severity": {

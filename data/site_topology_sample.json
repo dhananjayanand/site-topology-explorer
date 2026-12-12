@@ -253,6 +253,11 @@
     "component": {
      "name": "UpstreamProtectionTrigger"
     }
+   },
+   "reportedParents": {
+    "CommunicationParent": [
+     "Controller#1"
+    ]
    }
   },
   {
@@ -265,6 +270,11 @@
     "component": {
      "name": "LocalAvailabilitySensor"
     }
+   },
+   "reportedParents": {
+    "CommunicationParent": [
+     "Controller#1"
+    ]
    }
   },
   {
@@ -281,7 +291,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "OverCurrentProtection#1"
     ]
    }
   },
@@ -299,7 +309,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "OverCurrentProtection#1"
     ]
    }
   },
@@ -320,6 +330,9 @@
    "reportedParents": {
     "ElectricalParent": [
      "AcDcConverter#1"
+    ],
+    "CommunicationParent": [
+     "Controller#1"
     ]
    }
   },
@@ -337,6 +350,11 @@
       "connectorId": 1
      }
     }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "1/PowerContactor"
+    ]
    }
   },
   {
@@ -412,6 +430,9 @@
    "reportedParents": {
     "ElectricalParent": [
      "AcDcConverter#2"
+    ],
+    "CommunicationParent": [
+     "Controller#1"
     ]
    }
   },
@@ -429,6 +450,11 @@
       "connectorId": 1
      }
     }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "2/PowerContactor"
+    ]
    }
   },
   {
@@ -636,6 +662,11 @@
     "component": {
      "name": "SecurityCtrlr"
     }
+   },
+   "reportedParents": {
+    "LogicalParent": [
+     "ChargingStation"
+    ]
    }
   },
   {
@@ -648,6 +679,11 @@
     "component": {
      "name": "AuthCtrlr"
     }
+   },
+   "reportedParents": {
+    "LogicalParent": [
+     "ChargingStation"
+    ]
    }
   },
   {
@@ -660,6 +696,11 @@
     "component": {
      "name": "SmartChargingCtrlr"
     }
+   },
+   "reportedParents": {
+    "LogicalParent": [
+     "ChargingStation"
+    ]
    }
   },
   {
@@ -672,18 +713,11 @@
     "component": {
      "name": "ISO15118Ctrlr"
     }
-   }
-  },
-  {
-   "id": "CS01::OCPPCommCtrlr",
-   "parent": "CS01::ChargingStation",
-   "domain": "ocpp",
-   "kind": "Component",
-   "ocpp": {
-    "stationId": "CS01",
-    "component": {
-     "name": "OCPPCommCtrlr"
-    }
+   },
+   "reportedParents": {
+    "LogicalParent": [
+     "ChargingStation"
+    ]
    }
   },
   {
@@ -696,6 +730,11 @@
     "component": {
      "name": "MonitoringCtrlr"
     }
+   },
+   "reportedParents": {
+    "LogicalParent": [
+     "ChargingStation"
+    ]
    }
   },
   {
@@ -708,33 +747,32 @@
     "component": {
      "name": "TariffCostCtrlr"
     }
+   },
+   "reportedParents": {
+    "LogicalParent": [
+     "ChargingStation"
+    ]
    }
   },
   {
-   "id": "CS01::DERCtrlr",
+   "id": "CS01::OCPPCommCtrlr",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
    "kind": "Component",
    "ocpp": {
     "stationId": "CS01",
     "component": {
-     "name": "DERCtrlr"
+     "name": "OCPPCommCtrlr"
     }
    },
-   "notes": "OCPP 2.1 functional block DER control; component name per the 2.1 Part 2 appendix — verify against your spec edition."
-  },
-  {
-   "id": "CS01::V2XChargingCtrlr",
-   "parent": "CS01::ChargingStation",
-   "domain": "ocpp",
-   "kind": "Component",
-   "ocpp": {
-    "stationId": "CS01",
-    "component": {
-     "name": "V2XChargingCtrlr"
-    }
-   },
-   "notes": "OCPP 2.1 bidirectional charging; component name per the 2.1 Part 2 appendix — verify against your spec edition."
+   "reportedParents": {
+    "LogicalParent": [
+     "ChargingStation"
+    ],
+    "CommunicationParent": [
+     "DataLink#1"
+    ]
+   }
   },
   {
    "id": "CS01::NetworkConfiguration#1",
@@ -747,6 +785,313 @@
      "name": "NetworkConfiguration",
      "instance": "1"
     }
+   },
+   "reportedParents": {
+    "CommunicationParent": [
+     "DataLink#1"
+    ],
+    "LogicalParent": [
+     "OCPPCommCtrlr"
+    ]
+   }
+  },
+  {
+   "id": "CS01::OverCurrentProtection#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "OverCurrentProtection",
+     "instance": "1"
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::ELVSupply#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ELVSupply",
+     "instance": "1"
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DataLink#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DataLink",
+     "instance": "1"
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ELVSupply#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::Controller#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Controller",
+     "instance": "1"
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ELVSupply#1"
+    ],
+    "CommunicationParent": [
+     "DataLink#1"
+    ],
+    "LogicalParent": [
+     "ChargingStation"
+    ]
+   }
+  },
+  {
+   "id": "CS01::EmergencyStopSensor#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EmergencyStopSensor",
+     "instance": "1"
+    }
+   },
+   "reportedParents": {
+    "CommunicationParent": [
+     "Controller#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AirCoolingSystem#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AirCoolingSystem",
+     "instance": "1"
+    }
+   },
+   "reportedLabel": "Fan",
+   "reportedParents": {
+    "PhysicalParent": [
+     "AcDcConverter#1"
+    ],
+    "ElectricalParent": [
+     "ELVSupply#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AirCoolingSystem#2",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AirCoolingSystem",
+     "instance": "2"
+    }
+   },
+   "reportedLabel": "Fan",
+   "reportedParents": {
+    "PhysicalParent": [
+     "AcDcConverter#2"
+    ],
+    "ElectricalParent": [
+     "ELVSupply#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::2/PowerContactor",
+   "parent": "CS01::2/EVSE",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "PowerContactor",
+     "evse": {
+      "id": 2
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "AcDcConverter#2"
+    ],
+    "PhysicalParent": [
+     "AcDcConverter#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::1/TokenReader",
+   "parent": "CS01::1/EVSE",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "TokenReader",
+     "evse": {
+      "id": 1
+     }
+    }
+   },
+   "reportedParents": {
+    "CommunicationParent": [
+     "Controller#1"
+    ],
+    "LogicalParent": [
+     "1/EVSE"
+    ]
+   }
+  },
+  {
+   "id": "CS01::1/Display",
+   "parent": "CS01::1/EVSE",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Display",
+     "evse": {
+      "id": 1
+     }
+    }
+   },
+   "reportedParents": {
+    "CommunicationParent": [
+     "Controller#1"
+    ],
+    "ElectricalParent": [
+     "ELVSupply#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::1/ConnectedEV",
+   "parent": "CS01::1/EVSE",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ConnectedEV",
+     "evse": {
+      "id": 1
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "1#1/Connector"
+    ],
+    "CommunicationParent": [
+     "ISO15118Ctrlr"
+    ],
+    "LogicalParent": [
+     "1/EVSE"
+    ]
+   }
+  },
+  {
+   "id": "CS01::1/DCDERCtrlr",
+   "parent": "CS01::1/EVSE",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDERCtrlr",
+     "evse": {
+      "id": 1
+     }
+    }
+   },
+   "reportedParents": {
+    "LogicalParent": [
+     "1/EVSE"
+    ]
+   }
+  },
+  {
+   "id": "CS01::1/V2XChargingCtrlr",
+   "parent": "CS01::1/EVSE",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "V2XChargingCtrlr",
+     "evse": {
+      "id": 1
+     }
+    }
+   },
+   "reportedParents": {
+    "LogicalParent": [
+     "1/EVSE"
+    ]
+   }
+  },
+  {
+   "id": "CS01::1#1/ConnectorPlugRetentionLock",
+   "parent": "CS01::1#1/Connector",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ConnectorPlugRetentionLock",
+     "evse": {
+      "id": 1,
+      "connectorId": 1
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ELVSupply#1"
+    ],
+    "PhysicalParent": [
+     "1#1/Connector"
+    ]
    }
   },
   {
@@ -1144,7 +1489,7 @@
   },
   {
    "id": "CS01::DERControl:LMD-1",
-   "parent": "CS01::DERCtrlr",
+   "parent": "CS01::1/DCDERCtrlr",
    "domain": "ocppObject",
    "kind": "DERControl",
    "scope": "CS01",
@@ -1170,19 +1515,6 @@
     "severity": 6,
     "transaction": false,
     "value": 0
-   }
-  },
-  {
-   "id": "CS01::Vehicle:EVCC-1",
-   "parent": "CS01::1#1/Connector",
-   "domain": "ocppObject",
-   "kind": "Vehicle",
-   "scope": "CS01",
-   "key": "EVCC-1",
-   "label": "Plugged EV (ISO 15118-20)",
-   "data": {
-    "protocol": "ISO15118-20",
-    "eMAID": "DE-ABC-C12345678-9"
    }
   },
   {
@@ -2098,12 +2430,18 @@
   {
    "id": "RP-EV1",
    "type": "represents",
-   "label": "EV as 61850 DEEV",
+   "label": "ConnectedEV as 61850 DEEV",
    "sources": [
     "IED_CS01.LD1/DEEV1"
    ],
    "targets": [
-    "CS01::Vehicle:EVCC-1"
+    "CS01::1/ConnectedEV"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
    ]
   },
   {
@@ -2449,7 +2787,7 @@
     "CS01::1#1/Connector",
     "CSMS::IdToken:RFID-04A1B2C3",
     "CS01::ChargingProfile:301",
-    "CS01::Vehicle:EVCC-1",
+    "CS01::1/ConnectedEV",
     "CSMS::Tariff:T-FLEET"
    ],
    "attributes": {
@@ -2534,20 +2872,6 @@
    "targets": [
     "CS01::1/EVSE.AvailabilityState@Actual"
    ]
-  },
-  {
-   "id": "CP1",
-   "type": "couples",
-   "label": "Plug-in, ISO 15118-20",
-   "sources": [
-    "CS01::Vehicle:EVCC-1"
-   ],
-   "targets": [
-    "CS01::1#1/Connector"
-   ],
-   "attributes": {
-    "protocol": "ISO 15118-20"
-   }
   }
  ]
 }

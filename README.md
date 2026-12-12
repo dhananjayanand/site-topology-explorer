@@ -3,7 +3,7 @@
 An interactive viewer and JSON format for a charging-site topology, modelled as a containment tree plus typed hyperedges. It joins four views of the same site:
 
 - the **OCPP 2.0.1/2.1 device model** (station → EVSE → connector → components → variables),
-- **OCPP operational objects** (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor, Vehicle), with transactions and reservations as hyperedges,
+- **OCPP operational objects** (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor), with transactions and reservations as hyperedges,
 - the **IEC 61850** information model (IED → logical device → logical node), bound to equipment the way SCL `LNode` does,
 - **site assets**: switchgear, transformers, battery, EMS, fire alarm panel, network gear.
 
@@ -16,7 +16,7 @@ The page opens on a sample site, *Lot A*. Its data is invented for illustration.
 - **Lenses** isolate one layer: Electrical single-line (layered top-down flow), IEC 61850 bindings, OCPP device model, OCPP sessions & smart charging, Security & network, or Everything.
 - **Containment** draws as nested boxes: OCPP stations hold their EVSEs, components and objects; IEDs hold their logical devices and nodes. You can switch to whole-site nesting or none.
 - **Hyperedges** draw as diamonds joined to their members, with arrows pointing at targets. 22 types in five layers (electrical, control & data, OCPP relationships, IEC 61850, structure); each can be turned on or off.
-- **Derived hyperedges** are built from a station's own OCPP 2.1 `ElectricalParent` / `CommunicationParent` / `PhysicalParent` / `LogicalParent` values. They draw as faded diamonds.
+- **Derived hyperedges** (OCPP 2.1 Part 2 §2.21) are built from a station's own OCPP 2.1 `ElectricalParent` / `CommunicationParent` / `PhysicalParent` / `LogicalParent` values. They draw as faded diamonds.
 - **Impact query:** tap any node to see what goes *down* (de-energized or opened), *inhibited* (gated) or *offline* (lost data path) if it fails or operates, which IEC 61850 logical nodes lose function, and which transactions and reservations are affected. For example, tapping the protection-trip LN `QA3PTRC1` opens `QA3XCBR1`, then breaker `=PWR-MSB1-QA3`, then de-energizes CS01 and interrupts its session.
 - **Your own data:** use **Load JSON**, or paste a file that follows `data/site_topology.schema.json`.
 
@@ -27,6 +27,7 @@ The page opens on a sample site, *Lot A*. Its data is invented for illustration.
 | `index.html` | The page. Self-contained, with the sample embedded. Loads Cytoscape.js and fcose from public CDNs. |
 | `data/site_topology.schema.json` | JSON Schema (draft 2020-12) for the topology format, version 0.2.0 |
 | `data/site_topology_sample.json` | The sample site shown by the page |
+| `data/ocpp21_components.json` | The OCPP 2.1 standardized component and variable names (from the spec's Appendices CSV), used by the validator |
 | `tools/validate_site_topology.py` | Cross-reference validator, impact query and incidence-table export |
 | `tools/embed_sample.py` | Copies the sample into `index.html` |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are |
@@ -59,7 +60,7 @@ python3 tools/embed_sample.py   # after editing the sample
 
 ## Notation
 
-- **OCPP device-model nodes:** `<stationId>::[EvseId[#ConnectorId]/]Component[#Instance]`, which is the OCPP 2.1 Part 2 §2.20 hierarchy shorthand with a station prefix. Examples: `CS01::ChargingStation`, `CS01::1/EVSE`, `CS01::1#1/Connector`, `CS01::AcDcConverter#1`. Variables append `.Variable[#instance][@AttributeType]`, e.g. `CS01::1/EVSE.Power@MaxSet`.
+- **OCPP device-model nodes:** `<stationId>::[EvseId[#ConnectorId]/]Component[#Instance]`, which is the OCPP 2.1 Part 2 §2.21 hierarchy shorthand with a station prefix. Examples: `CS01::ChargingStation`, `CS01::1/EVSE`, `CS01::1#1/Connector`, `CS01::AcDcConverter#1`. Variables append `.Variable[#instance][@AttributeType]`, e.g. `CS01::1/EVSE.Power@MaxSet`.
 - **OCPP objects:** `<stationId|CSMS>::<Kind>:<key>`, e.g. `CS01::ChargingProfile:100`, `CSMS::IdToken:RFID-04A1B2C3`. The `data` field uses OCPP's own field names.
 - **IEC 61850 nodes:** `IED_MSB1`, `IED_MSB1.LD1`, `IED_MSB1.LD1/QA3XCBR1` (LN name = prefix + class + instance).
 - **Site nodes:** IEC 81346-style reference designations, e.g. `=PWR-MSB1-QA3`, with an optional `iec61850.sclType` such as `CBR` or `PTR`. The letter codes in the sample are illustrative.

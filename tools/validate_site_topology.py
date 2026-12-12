@@ -5,7 +5,9 @@ JSON Schema covers shape; this script covers what JSON Schema cannot:
   - node ids unique (case-insensitive, as OCPP names are)
   - ids equal the canonical id derived from the node's own keys (ocpp, ocppObject, iec61850)
   - containment: tier parents, station-scoped objects live in their own station, IED > LD > LN; acyclic
-  - OCPP 2.1 reported XxxParent values resolve, and are lifted into derived hyperedges
+  - OCPP 2.1 reported XxxParent values resolve, are acyclic per variable, and are lifted into derived hyperedges
+  - OCPP component / variable names are checked against the standardized list (data/ocpp21_components.json, from the
+    OCPP 2.1 Appendices CSV); vendor-specific names only warn
   - hyperedge members resolve; directed edges have disjoint sources/targets
   - endpoint kinds per hyperedge type (e.g. 'authorizes' goes IdToken -> EVSE; 'session' has exactly one EVSE)
   - ChargingProfile purpose vs target (ChargingStationMaxProfile -> station, TxProfile -> EVSE) and transactionId agreement
@@ -25,6 +27,7 @@ import csv
 import json
 import sys
 from collections import defaultdict, deque
+from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
@@ -40,6 +43,8 @@ BOUNDARY = {
     "communicates": {"chargingstation", "localcontroller", "datalink", "networkconfiguration"},
 }
 
+CATALOG_PATH = Path(__file__).resolve().parent.parent / "data" / "ocpp21_components.json"
+
 LIFT = {  # OCPP 2.1 hierarchy variable -> hyperedge type
     "ElectricalParent": "feeds",
     "CommunicationParent": "communicates",
@@ -50,9 +55,9 @@ LIFT = {  # OCPP 2.1 hierarchy variable -> hyperedge type
 # --- impact semantics (index.html implements the same table; change both together) ---
 MODE_OF = {"feeds": "down", "trips": "down", "gates": "inhibited", "communicates": "offline"}
 RANK = {"offline": 1, "inhibited": 2, "down": 3}
-# ocppObject kinds that physically sit at a connector and so share its fate; every other
-# ocppObject / iec61850 child of a de-energized parent only loses function ('offline').
-FATE_SHARING_OBJECTS = {"Vehicle"}
+# An iec61850 or ocppObject child of a de-energized parent only loses function ('offline'): an IED losing its
+# supply does not operate its breaker, and a ChargingProfile survives a station outage. OCPP device-model
+# components (including ConnectedEV) share fate as before.
 SWITCHING_LN = {"XCBR", "XSWI"}      # an LN of these classes in state 'down' has opened its equipment
 AFFECTED_TYPES = ("session", "reserves")
 
@@ -67,8 +72,9 @@ LN_EQUIPMENT = {
     "ZBAT": {"BatteryStorage"},
     "ZINV": {"BatteryStorage", "PVInverter", "Generator"},
 }
-# IEC TR 61850-90-8 E-mobility LNs -> the OCPP node kind they model.
-LN_OCPP = {"DESE": "EVSE", "DEAO": "Connector", "DEDO": "Connector", "DEEV": "Vehicle"}
+# IEC TR 61850-90-8 E-mobility LNs -> the OCPP node they model: (kind, component name or None).
+# DEEV (electric vehicle) maps to the OCPP 2.1 ConnectedEV component.
+LN_OCPP = {"DESE": ("EVSE", None), "DEAO": ("Connector", None), "DEDO": ("Connector", None), "DEEV": ("Component", "connectedev")}
 SCL_TYPE = {  # site class -> SCL ConductingEquipment / PowerTransformer type
     "CircuitBreaker": {"CBR"}, "Disconnector": {"DIS"}, "CurrentTransformer": {"CTR"}, "VoltageTransformer": {"VTR"},
     "Transformer": {"PTR"}, "BatteryStorage": {"BAT"}, "Generator": {"GEN"}, "PVInverter": {"CON", "GEN"},
@@ -77,7 +83,7 @@ MEASURING_LN = {"TCTR", "TVTR", "MMXU", "MMTR", "MSQI"}
 
 
 def shorthand(component):
-    """OCPP 2.1 Part 2 §2.20 format: [EvseId[#ConnectorId]/]Component[#Instance]."""
+    """OCPP 2.1 Part 2 §2.21 format: [EvseId[#ConnectorId]/]Component[#Instance]."""
     s = ""
     evse = component.get("evse")
     if evse:
@@ -209,8 +215,6 @@ class Topology:
                         self.err(f"{n['id']}: must be contained in a node of station {n['scope']} (got {p!r})")
                     if pn is not None and pn["domain"] == "ocpp" and pn["kind"] == "Variable":
                         self.err(f"{n['id']}: cannot be contained in a Variable")
-                    if n["kind"] == "Vehicle" and (pn is None or pn.get("kind") != "Connector"):
-                        self.err(f"{n['id']}: a Vehicle is contained in the Connector it is plugged into")
             elif dom == "iec61850":
                 if n["kind"] == "IED":
                     if pn is not None and pn["domain"] != "site":
@@ -286,6 +290,8 @@ class Topology:
                               f"(not observable over OCPP)")
         self.check_profiles()
         self.check_signs_acyclic()
+        self.check_catalog()
+        self.check_hierarchy_acyclic()
 
     # ---------- endpoint rules ----------
     def check_endpoints(self, e):
@@ -313,12 +319,10 @@ class Topology:
             need("source", S, {"NetworkConnectionProfile"}); need("target", T, {"Component"}, "ocpp")
         elif t == "monitors":
             need("source", S, {"VariableMonitor"}); need("target", T, {"Variable", "Component", "EVSE", "Connector", "ChargingStation"}, "ocpp")
-        elif t == "couples":
-            need("source", S, {"Vehicle"}); need("target", T, {"Connector", "EVSE"}, "ocpp")
         elif t == "reserves":
-            need("source", S, {"IdToken", "GroupIdToken"}); need("target", T, {"EVSE"}, "ocpp")
-            if len(T) != 1:
-                self.err(f"hyperedge {eid} (reserves): a reservation names exactly one EVSE (got {len(T)})")
+            need("source", S, {"IdToken", "GroupIdToken"}); need("target", T, {"EVSE", "ChargingStation"}, "ocpp")
+            if len(T) != 1:   # ReserveNowRequest.evseId is optional: omitted = any EVSE of the station
+                self.err(f"hyperedge {eid} (reserves): a reservation names one EVSE, or the ChargingStation when evseId is omitted (got {len(T)} targets)")
             for k in ("IdToken", "GroupIdToken"):
                 if sum(kind_of(n) == k for n in S) > 1:
                     self.err(f"hyperedge {eid} (reserves): at most one {k} per reservation")
@@ -371,13 +375,13 @@ class Topology:
         kinds = defaultdict(list)
         for n in M:
             kinds[kind_of(n)].append(n)
-        ok = {"EVSE", "Connector", "IdToken", "GroupIdToken", "ChargingProfile", "Tariff", "Vehicle", "Component", "Variable"}
+        ok = {"EVSE", "Connector", "IdToken", "GroupIdToken", "ChargingProfile", "Tariff", "Component", "Variable"}
         for n in M:
             if kind_of(n) not in ok:
                 self.err(f"hyperedge {eid} (session): member '{n['id']}' ({kind_of(n)}) cannot take part in a transaction")
         if len(kinds["EVSE"]) != 1:
             self.err(f"hyperedge {eid} (session): a transaction runs on exactly one EVSE (got {len(kinds['EVSE'])})")
-        for k in ("Connector", "IdToken", "GroupIdToken", "Vehicle"):
+        for k in ("Connector", "IdToken", "GroupIdToken"):
             if len(kinds[k]) > 1:
                 self.err(f"hyperedge {eid} (session): at most one {k} per transaction (got {len(kinds[k])})")
         if kinds["EVSE"] and kinds["Connector"]:
@@ -385,6 +389,12 @@ class Topology:
             cv = kinds["Connector"][0]["ocpp"]["component"]["evse"]["id"]
             if ev != cv:
                 self.err(f"hyperedge {eid} (session): Connector '{kinds['Connector'][0]['id']}' is not on EVSE '{kinds['EVSE'][0]['id']}'")
+        evs = [n for n in kinds["Component"] if n["ocpp"]["component"]["name"].lower() == "connectedev"]
+        if len(evs) > 1:
+            self.err(f"hyperedge {eid} (session): at most one ConnectedEV per transaction (got {len(evs)})")
+        for n in evs:
+            if kinds["EVSE"] and n["ocpp"]["component"].get("evse", {}).get("id") != kinds["EVSE"][0]["ocpp"]["component"]["evse"]["id"]:
+                self.err(f"hyperedge {eid} (session): ConnectedEV '{n['id']}' is not on EVSE '{kinds['EVSE'][0]['id']}'")
         self.same_station(eid, M)
         attrs = e.get("attributes", {})
         if "transactionId" not in attrs:
@@ -440,12 +450,54 @@ class Topology:
                 if not any(x["domain"] == "site" and x["class"] in LN_EQUIPMENT[c] for x in T):
                     self.warn(f"hyperedge {eid} (represents): {c} '{n['id']}' should be bound to {sorted(LN_EQUIPMENT[c])}; targets are {[kind_of(x) for x in T]}")
             elif c in LN_OCPP:
-                if not any(x["domain"] in ("ocpp", "ocppObject") and kind_of(x) == LN_OCPP[c] for x in T):
-                    self.warn(f"hyperedge {eid} (represents): {c} '{n['id']}' (IEC TR 61850-90-8) should be bound to an OCPP {LN_OCPP[c]}")
+                kind, comp = LN_OCPP[c]
+                if not any(x["domain"] == "ocpp" and kind_of(x) == kind and (comp is None or x["ocpp"]["component"]["name"].lower() == comp) for x in T):
+                    self.warn(f"hyperedge {eid} (represents): {c} '{n['id']}' (IEC TR 61850-90-8) should be bound to an OCPP {comp or kind}")
                 if c in ("DESE", "DEAO", "DEDO"):
                     sts = {station_of(x) for x in T if station_of(x)}
                     if sts and any(n["ied"].lower() != f"ied_{s}" for s in sts):
                         self.warn(f"hyperedge {eid}: {n['id']} is in IED '{n['ied']}' but binds to station(s) {sorted(sts)}")
+
+    def check_catalog(self):
+        """Component / variable names against the OCPP 2.1 standardized list. Vendor-specific names are legal OCPP, so warn only."""
+        if not CATALOG_PATH.exists():
+            self.warn(f"{CATALOG_PATH.name} not found; component names not checked against the OCPP 2.1 list")
+            return
+        cat = json.load(open(CATALOG_PATH))
+        comps = {k.lower(): v for k, v in cat["components"].items()}
+        generic = set(cat["genericVariables"]) | set(cat["hierarchyVariables"])
+        for n in self.doc["nodes"]:
+            if n["domain"] != "ocpp":
+                continue
+            c = n["ocpp"]["component"]["name"]
+            if c.lower() not in comps:
+                self.warn(f"{n['id']}: component '{c}' is not in the OCPP 2.1 standardized list (vendor-specific is allowed)")
+                continue
+            v = n["ocpp"].get("variable")
+            if v and v["name"] not in generic and v["name"] not in comps[c.lower()]["variables"] and v["name"] not in cat["allVariables"]:
+                self.warn(f"{n['id']}: variable '{v['name']}' is not in the OCPP 2.1 variable list")
+
+    def check_hierarchy_acyclic(self):
+        """Each XxxParent hierarchy must be a DAG: a component cannot be its own electrical / communication / physical / logical ancestor."""
+        for var in LIFT:
+            nxt = defaultdict(set)                       # child -> parents
+            for n in self.doc["nodes"]:
+                for v in n.get("reportedParents", {}).get(var, []):
+                    pn = self.resolve(f"{n['ocpp']['stationId']}::{v}")
+                    if pn is not None:
+                        nxt[n["id"].lower()].add(pn["id"].lower())
+            state = {}
+            def dfs(u, path):
+                state[u] = 1
+                for w in nxt[u]:
+                    if state.get(w) == 1:
+                        self.err(f"{var} cycle: {' -> '.join(path + [u, w])}")
+                    elif w not in state:
+                        dfs(w, path + [u])
+                state[u] = 2
+            for u in list(nxt):
+                if u not in state:
+                    dfs(u, [])
 
     def check_signs_acyclic(self):
         nxt = defaultdict(set)
@@ -482,7 +534,7 @@ class Topology:
         down: de-energized (feeds, trips, containment, an opened XCBR/XSWI); inhibited: blocked by a gates edge;
         offline: lost data path (communicates, chained) - charging may continue but the CSMS or controller sees an outage.
         Precedence down > inhibited > offline.
-        Containment shares fate, except that iec61850 nodes and non-Vehicle ocppObjects under a *down* parent
+        Containment shares fate, except that iec61850 nodes and ocppObjects under a *down* parent
         only lose function (offline): an IED losing its supply does not operate its breaker.
         Returns (state, assumptions, affected) where affected lists the session / reserves hyperedges touching a down node."""
         sn = self.resolve(start)
@@ -510,8 +562,7 @@ class Topology:
             nxt = []
             for c in ch[cur.lower()]:                                  # containment shares fate
                 cc = self.resolve(c)
-                soft = cm == "down" and (cc["domain"] == "iec61850" or
-                                         (cc["domain"] == "ocppObject" and cc["kind"] not in FATE_SHARING_OBJECTS))
+                soft = cm == "down" and cc["domain"] in ("iec61850", "ocppObject")
                 nxt.append((c, "offline" if soft else cm))
             for e in out[cur.lower()]:
                 if cm == "down" or (cm == "offline" and e["type"] == "communicates"):
