@@ -9,7 +9,7 @@ An interactive viewer and JSON format for a charging-site topology, modelled as 
 
 **Live page:** `https://<your-user>.github.io/site-topology-explorer/` (once GitHub Pages is on, see below)
 
-The page opens on a sample site, *Lot A*. Its data is invented for illustration.
+The page opens on a sample site, *Lot A*; the **Sample** menu also offers a minimal one-station, 16-EVSE site. Both are invented for illustration.
 
 ## What it does
 
@@ -27,9 +27,10 @@ The page opens on a sample site, *Lot A*. Its data is invented for illustration.
 | `index.html` | The page. Self-contained, with the sample embedded. Loads Cytoscape.js and fcose from public CDNs. |
 | `data/site_topology.schema.json` | JSON Schema (draft 2020-12) for the topology format, version 0.2.0 |
 | `data/site_topology_sample.json` | The sample site shown by the page |
+| `data/site_topology_16evse.json` | A minimal second sample: one station, 16 EVSE, one connector each |
 | `data/ocpp21_components.json` | The OCPP 2.1 standardized component and variable names (from the spec's Appendices CSV), used by the validator |
 | `tools/validate_site_topology.py` | Cross-reference validator, impact query and incidence-table export |
-| `tools/embed_sample.py` | Copies the sample into `index.html` |
+| `tools/embed_sample.py` | Copies the samples into `index.html` |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are |
 
 ## Publish with GitHub Pages

@@ -33,9 +33,10 @@ The owner (DJ) works on EV charging infrastructure at protocol depth: OCPP inter
 | `index.html` | The whole viewer in one file: Cytoscape.js 3.30.2 and fcose 2.2.0 from CDNs, with the sample **embedded** in `<script type="application/json" id="sample">` |
 | `data/site_topology.schema.json` | JSON Schema, draft 2020-12, `$id` `urn:ocpp2-project:site-topology:0.2.0` |
 | `data/site_topology_sample.json` | Sample site "Lot A" (invented data): CS01 DC on OCPP 2.1 and CS02 L2 on OCPP 2.0.1, MSB1 + protection IED, buffer battery, TA2/PP1, EPO, FACP, EMS, LAN switch, LTE gateway, cloud CSMS; 115 nodes, 60 hyperedges |
+| `data/site_topology_16evse.json` | Minimal second sample: one OCPP 2.1 station, 16 EVSE, one connector each (Part 1 §7 numbering: EVSEs 1..16 without gaps, connectors from 1 on each EVSE), fed through one breaker, plus the CSMS. 39 nodes, 3 hyperedges. Selectable in the page's **Sample** menu |
 | `data/ocpp21_components.json` | Names only of the 84 standardized components and their variables, generated from the OCPP 2.1 Appendices CSV (`components.csv`, `dm_components_vars.csv`, `variables.csv`). The validator warns on names outside it (vendor-specific names are legal OCPP). Regenerate when the spec changes |
 | `tools/validate_site_topology.py` | The cross-reference rules JSON Schema can't express, plus `--impact`, `--impact-all`, `--incidence` |
-| `tools/embed_sample.py` | Copies `data/site_topology_sample.json` into `index.html` |
+| `tools/embed_sample.py` | Copies both samples into their `<script type="application/json">` tags in `index.html` (`SAMPLES` map at the top) |
 
 ## Commands
 
@@ -51,7 +52,7 @@ python3 tools/embed_sample.py --check    # exits 1 if index.html is stale
 python3 -m http.server 8000              # view the page locally at http://localhost:8000/
 ```
 
-**Gotcha:** editing `data/site_topology_sample.json` does **not** change the page until you run `tools/embed_sample.py`.
+**Gotcha:** editing a sample in `data/` does **not** change the page until you run `tools/embed_sample.py`.
 
 `schemaVersion` is a `const` (`0.2.0`). A 0.1.0 document is valid 0.2.0 content once you bump that one field.
 

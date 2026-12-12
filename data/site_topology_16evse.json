@@ -1,0 +1,731 @@
+{
+ "schemaVersion": "0.2.0",
+ "site": {
+  "id": "SIMPLE",
+  "name": "Simple site — 1 station, 16 EVSE × 1 connector (OCPP 2.1 three-tier model)",
+  "timezone": "America/Los_Angeles"
+ },
+ "nodes": [
+  {
+   "id": "+SIMPLE",
+   "parent": null,
+   "domain": "site",
+   "class": "Site",
+   "refDes": "+SIMPLE",
+   "label": "Simple site"
+  },
+  {
+   "id": "+SIMPLE.PAD",
+   "parent": "+SIMPLE",
+   "domain": "site",
+   "class": "Location",
+   "refDes": "+SIMPLE.PAD",
+   "label": "Charging pad"
+  },
+  {
+   "id": "=UTIL-TA1",
+   "parent": "+SIMPLE",
+   "domain": "site",
+   "class": "Transformer",
+   "refDes": "=UTIL-TA1",
+   "label": "Utility transformer",
+   "ratings": {
+    "apparentPower_kVA": 1000,
+    "voltage_V": 480,
+    "phases": 3
+   },
+   "asset": {
+    "owner": "Utility"
+   },
+   "iec61850": {
+    "sclType": "PTR"
+   }
+  },
+  {
+   "id": "=PWR-QA1",
+   "parent": "+SIMPLE.PAD",
+   "domain": "site",
+   "class": "CircuitBreaker",
+   "refDes": "=PWR-QA1",
+   "label": "Service breaker to CS01",
+   "ratings": {
+    "current_A": 1200,
+    "voltage_V": 480,
+    "phases": 3
+   },
+   "iec61850": {
+    "sclType": "CBR"
+   }
+  },
+  {
+   "id": "=CLOUD-CSMS1",
+   "parent": null,
+   "domain": "site",
+   "class": "CSMS",
+   "refDes": "=CLOUD-CSMS1",
+   "label": "Cloud CSMS",
+   "asset": {
+    "owner": "CPO"
+   }
+  },
+  {
+   "id": "CS01::ChargingStation",
+   "parent": "+SIMPLE.PAD",
+   "domain": "ocpp",
+   "kind": "ChargingStation",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ChargingStation"
+    }
+   },
+   "label": "16 EVSE, 1 connector each (OCPP 2.1)"
+  },
+  {
+   "id": "CS01::ElectricalFeed",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ElectricalFeed"
+    }
+   }
+  },
+  {
+   "id": "CS01::1/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 1
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::1#1/Connector",
+   "parent": "CS01::1/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 1,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::2/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 2
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::2#1/Connector",
+   "parent": "CS01::2/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 2,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::3/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 3
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::3#1/Connector",
+   "parent": "CS01::3/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 3,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::4/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 4
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::4#1/Connector",
+   "parent": "CS01::4/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 4,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::5/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 5
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::5#1/Connector",
+   "parent": "CS01::5/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 5,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::6/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 6
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::6#1/Connector",
+   "parent": "CS01::6/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 6,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::7/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 7
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::7#1/Connector",
+   "parent": "CS01::7/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 7,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::8/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 8
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::8#1/Connector",
+   "parent": "CS01::8/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 8,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::9/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 9
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::9#1/Connector",
+   "parent": "CS01::9/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 9,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::10/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 10
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::10#1/Connector",
+   "parent": "CS01::10/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 10,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::11/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 11
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::11#1/Connector",
+   "parent": "CS01::11/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 11,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::12/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 12
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::12#1/Connector",
+   "parent": "CS01::12/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 12,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::13/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 13
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::13#1/Connector",
+   "parent": "CS01::13/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 13,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::14/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 14
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::14#1/Connector",
+   "parent": "CS01::14/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 14,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::15/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 15
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::15#1/Connector",
+   "parent": "CS01::15/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 15,
+      "connectorId": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "CS01::16/EVSE",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "EVSE",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "EVSE",
+     "evse": {
+      "id": 16
+     }
+    }
+   },
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed"
+    ]
+   }
+  },
+  {
+   "id": "CS01::16#1/Connector",
+   "parent": "CS01::16/EVSE",
+   "domain": "ocpp",
+   "kind": "Connector",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 16,
+      "connectorId": 1
+     }
+    }
+   }
+  }
+ ],
+ "hyperedges": [
+  {
+   "id": "F0",
+   "type": "feeds",
+   "label": "Utility service",
+   "sources": [
+    "=UTIL-TA1"
+   ],
+   "targets": [
+    "=PWR-QA1"
+   ],
+   "evidence": [
+    {
+     "source": "E-101 single-line diagram",
+     "ref": "Rev A"
+    }
+   ]
+  },
+  {
+   "id": "F1",
+   "type": "feeds",
+   "label": "CS01 feeder",
+   "sources": [
+    "=PWR-QA1"
+   ],
+   "targets": [
+    "CS01::ElectricalFeed"
+   ],
+   "attributes": {
+    "circuit": "QA1"
+   },
+   "evidence": [
+    {
+     "source": "E-101 single-line diagram",
+     "ref": "Rev A"
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "type": "communicates",
+   "label": "OCPP-J WebSocket",
+   "sources": [
+    "=CLOUD-CSMS1"
+   ],
+   "targets": [
+    "CS01::ChargingStation"
+   ],
+   "attributes": {
+    "transport": "WebSocket"
+   },
+   "evidence": [
+    {
+     "source": "CSMS station registry"
+    }
+   ]
+  }
+ ]
+}
