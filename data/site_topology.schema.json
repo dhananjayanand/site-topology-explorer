@@ -714,6 +714,50 @@
           "required": [
             "sclType"
           ]
+        },
+        "cim": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "IEC 61970-301 CIM topology view of this equipment: the concrete CIM class it would export as (ConductingEquipment subclass or EquipmentContainer), plus the CIM 'mRID' if one is assigned. Topology only: Terminals and ConnectivityNodes are not stored; each 'feeds' hyperedge is one ConnectivityNode and each end of it on an equipment is one Terminal. This does not use IEEE 2030.5, which models DER, metering and pricing but not network topology.",
+          "properties": {
+            "class": {
+              "enum": [
+                "Substation",
+                "VoltageLevel",
+                "Bay",
+                "BusbarSection",
+                "Junction",
+                "ACLineSegment",
+                "Switch",
+                "Breaker",
+                "LoadBreakSwitch",
+                "Recloser",
+                "Sectionaliser",
+                "Disconnector",
+                "GroundDisconnector",
+                "Fuse",
+                "PowerTransformer",
+                "CurrentTransformer",
+                "PotentialTransformer",
+                "EnergySource",
+                "EnergyConsumer",
+                "SynchronousMachine",
+                "AsynchronousMachine",
+                "PowerElectronicsConnection",
+                "BatteryUnit",
+                "PhotoVoltaicUnit"
+              ],
+              "description": "Concrete CIM class (IEC 61970-301). PowerElectronicsConnection / BatteryUnit / PhotoVoltaicUnit are the newer power-electronics classes."
+            },
+            "mRID": {
+              "type": "string",
+              "minLength": 1,
+              "description": "CIM master resource identifier; unique across the document when present."
+            }
+          },
+          "required": [
+            "class"
+          ]
         }
       }
     },

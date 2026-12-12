@@ -11,7 +11,7 @@ JSON Schema covers shape; this script covers what JSON Schema cannot:
   - hyperedge members resolve; directed edges have disjoint sources/targets
   - endpoint kinds per hyperedge type (e.g. 'authorizes' goes IdToken -> EVSE; 'session' has exactly one EVSE)
   - ChargingProfile purpose vs target (ChargingStationMaxProfile -> station, TxProfile -> EVSE) and transactionId agreement
-  - IEC 61850: logical-node class vs the equipment it 'represents'; SCL sclType vs site class (warnings)
+  - IEC 61850: logical-node class vs the equipment it 'represents'; SCL sclType and CIM class vs site class, and each other (warnings), unique CIM mRIDs (error)
   - cross-domain (site <-> OCPP) edges land on the right OCPP boundary components (warning)
   - cross-domain edges carry evidence (warning: these links are not observable over OCPP)
 
@@ -79,6 +79,21 @@ SCL_TYPE = {  # site class -> SCL ConductingEquipment / PowerTransformer type
     "CircuitBreaker": {"CBR"}, "Disconnector": {"DIS"}, "CurrentTransformer": {"CTR"}, "VoltageTransformer": {"VTR"},
     "Transformer": {"PTR"}, "BatteryStorage": {"BAT"}, "Generator": {"GEN"}, "PVInverter": {"CON", "GEN"},
 }
+# Site class -> IEC 61970-301 CIM classes it may be annotated with (`cim.class`). A class absent here (Meter, EMS,
+# gateways, ...) has no CIM topology equivalent. Switchboard / Panelboard are not ConductingEquipment: they are
+# modelled in CIM as EquipmentContainers, and which one is a modelling choice.
+CIM_CLASS = {
+    "Site": {"Substation"}, "Switchboard": {"Substation", "VoltageLevel", "Bay"}, "Panelboard": {"VoltageLevel", "Bay"},
+    "UtilityService": {"EnergySource"}, "Transformer": {"PowerTransformer"}, "Busbar": {"BusbarSection"},
+    "CircuitBreaker": {"Breaker", "LoadBreakSwitch", "Recloser"}, "Disconnector": {"Disconnector", "GroundDisconnector"},
+    "Fuse": {"Fuse"}, "Contactor": {"Switch"}, "TransferSwitch": {"Switch", "LoadBreakSwitch"},
+    "CurrentTransformer": {"CurrentTransformer"}, "VoltageTransformer": {"PotentialTransformer"},
+    "BatteryStorage": {"PowerElectronicsConnection", "BatteryUnit"}, "PVInverter": {"PowerElectronicsConnection", "PhotoVoltaicUnit"},
+    "Generator": {"SynchronousMachine", "AsynchronousMachine"},
+}
+# SCL ConductingEquipment / PowerTransformer type -> the CIM classes that mean the same thing.
+SCL_TO_CIM = {"CBR": {"Breaker", "LoadBreakSwitch", "Recloser"}, "DIS": {"Disconnector", "GroundDisconnector"}, "CTR": {"CurrentTransformer"},
+              "VTR": {"PotentialTransformer"}, "PTR": {"PowerTransformer"}}
 MEASURING_LN = {"TCTR", "TVTR", "MMXU", "MMTR", "MSQI"}
 
 
@@ -233,6 +248,23 @@ class Topology:
                 ic = n.get("iec61850")
                 if ic and n["class"] in SCL_TYPE and ic["sclType"] not in SCL_TYPE[n["class"]]:
                     self.warn(f"{n['id']}: sclType {ic['sclType']} unusual for class {n['class']} (expected {sorted(SCL_TYPE[n['class']])})")
+                cim = n.get("cim")
+                if cim:
+                    if n["class"] not in CIM_CLASS:
+                        self.warn(f"{n['id']}: class {n['class']} has no CIM topology equivalent, so 'cim' is unexpected")
+                    elif cim["class"] not in CIM_CLASS[n["class"]]:
+                        self.warn(f"{n['id']}: cim.class {cim['class']} unusual for class {n['class']} (expected {sorted(CIM_CLASS[n['class']])})")
+                    if ic and ic["sclType"] in SCL_TO_CIM and cim["class"] not in SCL_TO_CIM[ic["sclType"]]:
+                        self.warn(f"{n['id']}: cim.class {cim['class']} disagrees with sclType {ic['sclType']} (expected {sorted(SCL_TO_CIM[ic['sclType']])})")
+
+        # CIM mRIDs are unique identifiers
+        mrids = {}
+        for n in d["nodes"]:
+            m = (n.get("cim") or {}).get("mRID")
+            if m is not None:
+                if m in mrids:
+                    self.err(f"{n['id']}: cim.mRID '{m}' already used by {mrids[m]}")
+                mrids[m] = n["id"]
 
         # acyclic containment
         for n in d["nodes"]:

@@ -18,7 +18,7 @@ Four node **domains** (`domain` field):
 | `ocpp` | OCPP device model: `ChargingStation`, `EVSE`, `Connector`, `Component`, `Variable` (with `characteristics` / `attribute` = VariableCharacteristicsType / VariableAttributeType) | `<stationId>::<§2.20 shorthand>[.Var][@Attr]` |
 | `ocppObject` | OCPP operational objects: `IdToken`, `GroupIdToken`, `ChargingProfile`, `Tariff`, `Certificate`, `NetworkConnectionProfile`, `DERControl`, `VariableMonitor` | `<stationId\|CSMS>::<Kind>:<key>` |
 | `iec61850` | `IED`, `LogicalDevice`, `LogicalNode` | `IED_X`, `IED_X.LD1`, `IED_X.LD1/<prefix><lnClass><lnInst>` |
-| `site` | Non-OCPP assets, IEC 81346 reference designations; optional `iec61850.sclType` (SCL ConductingEquipment type) | `=PWR-MSB1-QA3` |
+| `site` | Non-OCPP assets, IEC 81346 reference designations; optional `iec61850.sclType` (SCL ConductingEquipment type) and `cim.class` (IEC 61970-301 CIM class) | `=PWR-MSB1-QA3` |
 
 **A transaction is not a node.** It is a `session` hyperedge whose members are one EVSE plus optional Connector, the `ConnectedEV` component, IdToken, ChargingProfile and Tariff (`attributes.transactionId` required). A reservation is a `reserves` hyperedge (IdToken → one EVSE). This is deliberate: those objects *are* relations.
 
@@ -84,6 +84,13 @@ Part 1 ch. 4 and Part 2 §2.21 define four optional read-only variables on *any*
 - logical: controllers and per-EVSE components → `ChargingStation` / `EVSE`
 
 Impact consequence: `DataLink#1` or `ELVSupply#1` failing takes `Controller#1` and everything it feeds **offline** (station offline), while `ElectricalFeed` or a converter failing takes the downstream chain **down**. Components the standard does not list (vendor-specific) still validate with a warning.
+
+## CIM annotation (site nodes)
+
+`cim: {class, mRID?}` on a **site** node names the IEC 61970-301 CIM class it would export as (`Breaker`, `PowerTransformer`, `CurrentTransformer`, `PowerElectronicsConnection`, …), parallel to `iec61850.sclType`. **Topology only:** `Terminal` and `ConnectivityNode` are not stored; each `feeds` hyperedge is one ConnectivityNode (as it is for SCL) and each end of it on an equipment is one Terminal. The validator warns when `cim.class` doesn't suit the site class (`CIM_CLASS`), when it disagrees with `sclType` (`SCL_TO_CIM`), or when the class has no CIM topology equivalent (Meter, EMS, gateways), and errors on a duplicate `mRID`.
+
+- Annotated in the samples: Transformer, CircuitBreaker, CurrentTransformer, BatteryStorage. Switchboard / Panelboard are left unannotated on purpose: CIM has no switchboard, only EquipmentContainers (`Substation` / `VoltageLevel` / `Bay`), and which one fits is a modelling choice. No `mRID`s are assigned; a derivation rule (e.g. UUIDv5 of the node id) is an open decision.
+- **IEEE 2030.5 is deliberately not used here.** It models DER, metering and pricing as endpoints, not network topology. The CIM classes `PowerElectronicsConnection` / `BatteryUnit` / `PhotoVoltaicUnit` are the newer power-electronics classes; confirm they exist in the CIM version you export to.
 
 ## Hyperedge types
 
@@ -173,6 +180,7 @@ python3 tools/validate_site_topology.py $S $D --impact-all /tmp/impact.json
 
 ## Open items / next steps
 
+- Export CIM (CGMES-style RDF/XML from the `cim` annotation and `feeds` ConnectivityNodes) alongside SCL.
 - Export IEC 61850 SCL (`Substation` section from `site` nodes + `feeds` as ConnectivityNodes + `represents` as `LNode`). The mapping was designed to make this mechanical.
 - Warn when a `contains` hyperedge only repeats a node's `parent`.
 - Add `--export dot` (Graphviz clusters plus diamond hyperedge nodes), `--export cyjs` (Cytoscape Desktop; compound nodes won't import there, use Groups) and `--export hif` (HyperNetX/XGI; containment becomes `contains` hyperedges).

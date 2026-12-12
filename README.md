@@ -64,7 +64,7 @@ python3 tools/embed_sample.py   # after editing the sample
 - **OCPP device-model nodes:** `<stationId>::[EvseId[#ConnectorId]/]Component[#Instance]`, which is the OCPP 2.1 Part 2 §2.21 hierarchy shorthand with a station prefix. Examples: `CS01::ChargingStation`, `CS01::1/EVSE`, `CS01::1#1/Connector`, `CS01::AcDcConverter#1`. Variables append `.Variable[#instance][@AttributeType]`, e.g. `CS01::1/EVSE.Power@MaxSet`.
 - **OCPP objects:** `<stationId|CSMS>::<Kind>:<key>`, e.g. `CS01::ChargingProfile:100`, `CSMS::IdToken:RFID-04A1B2C3`. The `data` field uses OCPP's own field names.
 - **IEC 61850 nodes:** `IED_MSB1`, `IED_MSB1.LD1`, `IED_MSB1.LD1/QA3XCBR1` (LN name = prefix + class + instance).
-- **Site nodes:** IEC 81346-style reference designations, e.g. `=PWR-MSB1-QA3`, with an optional `iec61850.sclType` such as `CBR` or `PTR`. The letter codes in the sample are illustrative.
+- **Site nodes:** IEC 81346-style reference designations, e.g. `=PWR-MSB1-QA3`, with an optional `iec61850.sclType` such as `CBR` or `PTR`, and an optional `cim.class` (IEC 61970-301 CIM topology class such as `Breaker`, `PowerTransformer`). The letter codes in the sample are illustrative.
 - **Containment:** each node's single `parent`.
 - **Every other relationship:** an entry in `hyperedges[]` with `type`, `sources`/`targets` (or `members` for `colocated` and `session`), plus optional `attributes` and `evidence`.
 - **Transactions and reservations are hyperedges, not nodes.** A `session` edge ties one EVSE to its connector, IdToken, charging profile, tariff and vehicle.

@@ -39,6 +39,9 @@
    },
    "iec61850": {
     "sclType": "PTR"
+   },
+   "cim": {
+    "class": "PowerTransformer"
    }
   },
   {
@@ -55,6 +58,9 @@
    },
    "iec61850": {
     "sclType": "CBR"
+   },
+   "cim": {
+    "class": "Breaker"
    }
   },
   {
