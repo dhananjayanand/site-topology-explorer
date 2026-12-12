@@ -494,7 +494,7 @@ document.fonts && document.fonts.ready.then(restyle);
 function showSample(id) {
   const sample = JSON.parse($(id).textContent);
   $('paste').value = JSON.stringify(sample, null, 2);
-  $('lens').value = 'all'; shown = new Set(TYPES); syncChips(); $('layout').value = 'force'; $('derived').checked = true;
+  $('lens').value = 'all'; shown = new Set(TYPES); syncChips(); $('layout').value = id === 'sample-16evse' ? 'layered' : 'force'; $('derived').checked = true;   // the 16-EVSE site reads best as rows under its feed
   if (window.cytoscape) load(sample);
   else { $('wait').textContent = 'The graph library did not load. Check your connection and reload.'; doc = sample; }
 }
