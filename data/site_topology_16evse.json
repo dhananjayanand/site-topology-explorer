@@ -440,7 +440,7 @@
      "instance": "3"
     }
    },
-   "reportedLabel": "C1 DC-DC 03",
+   "reportedLabel": "C1 DC-DC 03 (spare)",
    "reportedParents": {
     "ElectricalParent": [
      "PowerCabinet#1"
@@ -448,7 +448,8 @@
     "PhysicalParent": [
      "PowerCabinet#1"
     ]
-   }
+   },
+   "notes": "Spare: feeds no EVSE."
   },
   {
    "id": "CS01::DCDCConverter#4",
@@ -506,7 +507,7 @@
      "instance": "6"
     }
    },
-   "reportedLabel": "C1 DC-DC 06",
+   "reportedLabel": "C1 DC-DC 06 (spare)",
    "reportedParents": {
     "ElectricalParent": [
      "PowerCabinet#1"
@@ -514,7 +515,8 @@
     "PhysicalParent": [
      "PowerCabinet#1"
     ]
-   }
+   },
+   "notes": "Spare: feeds no EVSE."
   },
   {
    "id": "CS01::DCDCConverter#7",
@@ -595,7 +597,7 @@
      "instance": "10"
     }
    },
-   "reportedLabel": "C1 DC-DC 10 (spare)",
+   "reportedLabel": "C1 DC-DC 10",
    "reportedParents": {
     "ElectricalParent": [
      "PowerCabinet#1"
@@ -603,8 +605,7 @@
     "PhysicalParent": [
      "PowerCabinet#1"
     ]
-   },
-   "notes": "Spare: feeds no EVSE."
+   }
   },
   {
    "id": "CS01::DCDCConverter#11",
@@ -618,7 +619,7 @@
      "instance": "11"
     }
    },
-   "reportedLabel": "C1 DC-DC 11 (spare)",
+   "reportedLabel": "C1 DC-DC 11",
    "reportedParents": {
     "ElectricalParent": [
      "PowerCabinet#1"
@@ -626,8 +627,7 @@
     "PhysicalParent": [
      "PowerCabinet#1"
     ]
-   },
-   "notes": "Spare: feeds no EVSE."
+   }
   },
   {
    "id": "CS01::DCDCConverter#12",
@@ -841,7 +841,7 @@
      "instance": "15"
     }
    },
-   "reportedLabel": "C2 DC-DC 03",
+   "reportedLabel": "C2 DC-DC 03 (spare)",
    "reportedParents": {
     "ElectricalParent": [
      "PowerCabinet#2"
@@ -849,7 +849,8 @@
     "PhysicalParent": [
      "PowerCabinet#2"
     ]
-   }
+   },
+   "notes": "Spare: feeds no EVSE."
   },
   {
    "id": "CS01::DCDCConverter#16",
@@ -907,7 +908,7 @@
      "instance": "18"
     }
    },
-   "reportedLabel": "C2 DC-DC 06",
+   "reportedLabel": "C2 DC-DC 06 (spare)",
    "reportedParents": {
     "ElectricalParent": [
      "PowerCabinet#2"
@@ -915,7 +916,8 @@
     "PhysicalParent": [
      "PowerCabinet#2"
     ]
-   }
+   },
+   "notes": "Spare: feeds no EVSE."
   },
   {
    "id": "CS01::DCDCConverter#19",
@@ -996,7 +998,7 @@
      "instance": "22"
     }
    },
-   "reportedLabel": "C2 DC-DC 10 (spare)",
+   "reportedLabel": "C2 DC-DC 10",
    "reportedParents": {
     "ElectricalParent": [
      "PowerCabinet#2"
@@ -1004,8 +1006,7 @@
     "PhysicalParent": [
      "PowerCabinet#2"
     ]
-   },
-   "notes": "Spare: feeds no EVSE."
+   }
   },
   {
    "id": "CS01::DCDCConverter#23",
@@ -1019,7 +1020,7 @@
      "instance": "23"
     }
    },
-   "reportedLabel": "C2 DC-DC 11 (spare)",
+   "reportedLabel": "C2 DC-DC 11",
    "reportedParents": {
     "ElectricalParent": [
      "PowerCabinet#2"
@@ -1027,8 +1028,7 @@
     "PhysicalParent": [
      "PowerCabinet#2"
     ]
-   },
-   "notes": "Spare: feeds no EVSE."
+   }
   },
   {
    "id": "CS01::DCDCConverter#24",
@@ -1368,7 +1368,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#3"
+     "DCDCConverter#4"
     ],
     "CommunicationParent": [
      "PowerCabinet#1"
@@ -1441,7 +1441,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#4"
+     "DCDCConverter#5"
     ],
     "CommunicationParent": [
      "PowerCabinet#1"
@@ -1514,7 +1514,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#5"
+     "DCDCConverter#7"
     ],
     "CommunicationParent": [
      "PowerCabinet#1"
@@ -1587,7 +1587,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#6"
+     "DCDCConverter#8"
     ],
     "CommunicationParent": [
      "PowerCabinet#1"
@@ -1660,7 +1660,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#7"
+     "DCDCConverter#10"
     ],
     "CommunicationParent": [
      "PowerCabinet#1"
@@ -1733,7 +1733,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#8"
+     "DCDCConverter#11"
     ],
     "CommunicationParent": [
      "PowerCabinet#1"
@@ -1952,7 +1952,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#15"
+     "DCDCConverter#16"
     ],
     "CommunicationParent": [
      "PowerCabinet#2"
@@ -2025,7 +2025,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#16"
+     "DCDCConverter#17"
     ],
     "CommunicationParent": [
      "PowerCabinet#2"
@@ -2098,7 +2098,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#17"
+     "DCDCConverter#19"
     ],
     "CommunicationParent": [
      "PowerCabinet#2"
@@ -2171,7 +2171,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#18"
+     "DCDCConverter#20"
     ],
     "CommunicationParent": [
      "PowerCabinet#2"
@@ -2244,7 +2244,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#19"
+     "DCDCConverter#22"
     ],
     "CommunicationParent": [
      "PowerCabinet#2"
@@ -2317,7 +2317,7 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "DCDCConverter#20"
+     "DCDCConverter#23"
     ],
     "CommunicationParent": [
      "PowerCabinet#2"
