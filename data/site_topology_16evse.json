@@ -1,30 +1,30 @@
 {
  "schemaVersion": "0.2.0",
  "site": {
-  "id": "Pilot-Site-1",
+  "id": "PILOT1",
   "name": "DC Bus system — 1 station, 16 EVSE × 1 connector (OCPP 2.1 three-tier model)",
-  "timezone": "America/Washington-DC"
+  "timezone": "America/New_York"
  },
  "nodes": [
   {
-   "id": "Pilot-Site-1",
+   "id": "+PILOT1",
    "parent": null,
    "domain": "site",
    "class": "Site",
-   "refDes": "Pilot-Site-1",
+   "refDes": "+PILOT1",
    "label": "Pilot Site 1"
   },
   {
-   "id": "Pilot-Site-1.PAD",
-   "parent": "Pilot-Site-1",
+   "id": "+PILOT1.PAD",
+   "parent": "+PILOT1",
    "domain": "site",
    "class": "Location",
-   "refDes": "Pilot-Site-1.PAD",
+   "refDes": "+PILOT1.PAD",
    "label": "Charging pad"
   },
   {
    "id": "=UTIL-TA1",
-   "parent": "Pilot-Site-1.PAD",
+   "parent": "+PILOT1.PAD",
    "domain": "site",
    "class": "Transformer",
    "refDes": "=UTIL-TA1",
@@ -46,7 +46,7 @@
   },
   {
    "id": "=PWR-QA1",
-   "parent": "Pilot-Site-1.PAD",
+   "parent": "+PILOT1.PAD",
    "domain": "site",
    "class": "CircuitBreaker",
    "refDes": "=PWR-QA1",
@@ -76,7 +76,7 @@
   },
   {
    "id": "CS01::ChargingStation",
-   "parent": "Pilot-Site-1.PAD",
+   "parent": "+PILOT1.PAD",
    "domain": "ocpp",
    "kind": "ChargingStation",
    "ocpp": {
