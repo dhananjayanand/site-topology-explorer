@@ -33,7 +33,7 @@ The owner (DJ) works on EV charging infrastructure at protocol depth: OCPP inter
 | `index.html` | The whole viewer in one file: Cytoscape.js 3.30.2 and fcose 2.2.0 from CDNs, with the sample **embedded** in `<script type="application/json" id="sample">` |
 | `data/site_topology.schema.json` | JSON Schema, draft 2020-12, `$id` `urn:ocpp2-project:site-topology:0.2.0` |
 | `data/site_topology_sample.json` | Sample site "Lot A" (invented data): CS01 DC on OCPP 2.1 and CS02 L2 on OCPP 2.0.1, MSB1 + protection IED, buffer battery, TA2/PP1, EPO, FACP, EMS, LAN switch, LTE gateway, cloud CSMS; 115 nodes, 60 hyperedges |
-| `data/site_topology_16evse.json` | Minimal second sample: one OCPP 2.1 station, 16 EVSE, one connector each (Part 1 §7 numbering: EVSEs 1..16 without gaps, connectors from 1 on each EVSE), fed through one breaker, plus the CSMS. 39 nodes, 3 hyperedges. Selectable in the page's **Sample** menu |
+| `data/site_topology_16evse.json` | Second sample, modelled from the site owner's description (not a drawing): transformer on a pad → switchboard on another pad (2,500 A main; 2 × 1,200 A feeders, 1 × 100 A) → two power cabinets (5 AC-DC + 12 DC-DC modules each, 8 DC-DC → 8 EVSEs, 4 spare) = **one** OCPP station with 16 EVSE × 1 connector, 8 charge posts (2 EVSE each), a site controller on the 100 A feeder holding the CSMS link. 108 nodes, 6 hyperedges + 35 derived. Selectable in the page's **Sample** menu |
 | `data/ocpp21_components.json` | Names only of the 84 standardized components and their variables, generated from the OCPP 2.1 Appendices CSV (`components.csv`, `dm_components_vars.csv`, `variables.csv`). The validator warns on names outside it (vendor-specific names are legal OCPP). Regenerate when the spec changes |
 | `tools/validate_site_topology.py` | The cross-reference rules JSON Schema can't express, plus `--impact`, `--impact-all`, `--incidence` |
 | `tools/embed_sample.py` | Copies both samples into their `<script type="application/json">` tags in `index.html` (`SAMPLES` map at the top) |
@@ -92,6 +92,16 @@ Impact consequence: `DataLink#1` or `ELVSupply#1` failing takes `Controller#1` a
 - Annotated in the samples: Transformer, CircuitBreaker, CurrentTransformer, BatteryStorage. Switchboard / Panelboard are left unannotated on purpose: CIM has no switchboard, only EquipmentContainers (`Substation` / `VoltageLevel` / `Bay`), and which one fits is a modelling choice. No `mRID`s are assigned; a derivation rule (e.g. UUIDv5 of the node id) is an open decision.
 - **IEEE 2030.5 is deliberately not used here.** It models DER, metering and pricing as endpoints, not network topology. The CIM classes `PowerElectronicsConnection` / `BatteryUnit` / `PhotoVoltaicUnit` are the newer power-electronics classes; confirm they exist in the CIM version you export to.
 
+### The 16-EVSE sample's modelling choices
+
+- **Boundary:** three `ElectricalFeed` instances: #1 and #2 are the cabinet feeders (QA2, QA3), #3 is the house-load feed (QA4) for the site controller and the CSMS link. Part 1 says a station with several feeds must represent which feed supplies each EVSE and the house load.
+- **Standardized:** `ChargingStation`, `EVSE`, `Connector` (with a `ConnectorType` variable: `cNACS` / `cCCS1` from the spec's ConnectorEnumType), `AcDcConverter`, `ElectricalFeed`, `DataLink`, `Controller`.
+- **Vendor-specific (the validator warns once per name):** `PowerCabinet`, `DCDCConverter`, `ChargePost`. OCPP 2.1 has no cabinet, DC-DC converter or charge post. They must be OCPP components, because `XxxParent` values can only name components of the same station.
+- **Site controller** = the `Controller#1` component (`LocalController` is the other candidate; confirm). Chain: CSMS → `DataLink#1` → `Controller#1` → cabinets → their EVSEs and posts (`CommunicationParent`).
+- **Electrical:** feed → `PowerCabinet#c` → its AC-DC and DC-DC modules; each EVSE's `ElectricalParent` is its own DC-DC module. **The 5 parallel AC-DC modules and the shared DC bus are not a series chain**, so they are not wired to the DC-DC modules: a failed AC-DC module affects only itself. This is optimistic until redundancy groups (AND/OR) exist.
+- **Physical:** converters → their cabinet; EVSE 2n-1 and 2n → `ChargePost#n`. `PhysicalParent` (`contains`) does not spread failures, so a dead post does not take its two EVSEs down in the impact view.
+- Placeholders: connector types alternate (odd EVSE `cNACS`, even `cCCS1`); the station's location on the site is unstated.
+
 ## Hyperedge types
 
 | Layer | Type | Meaning / allowed ends |
@@ -142,6 +152,7 @@ The impact query is implemented twice, as `Topology.impact()` in the validator a
 - `feeds`, `trips` and containment spread **down**; `gates` gives **inhibited**; `communicates` gives **offline**, and **offline keeps spreading along further `communicates` edges** (LAN switch → IED → measuring LN). Precedence is down > inhibited > offline. Everything else (`contains`, `limits`, `meters`, `controls`, `represents`, `colocated`, all OCPP relationship types) doesn't spread.
 - **Soft containment:** under a *down* parent, `iec61850` nodes and `ocppObject`s go **offline**, not down; OCPP device-model components, including `ConnectedEV`, still share fate. An IED losing supply does not operate its breaker; a ChargingProfile survives a station outage.
 - **Switching LNs:** an XCBR/XSWI logical node in state *down* (queried directly, or reached via `trips`) has *operated*, so the equipment named by its `represents` edge goes down. This is how `PTRC → XCBR LN → =PWR-MSB1-QA3 → CS01` works.
+- **Station-wide state:** only link components (`DataLink`, `NetworkConfiguration`, `Controller`, `LocalController`, `OCPPCommCtrlr`; any of down/inhibited/offline makes the **station offline**) and station-wide sensors / switches (`LocalAvailabilitySensor`, `EmergencyStopSensor`, `Switch`, `UpstreamProtectionTrigger`; inhibited/offline passes to the station) pass their state to the whole station. Any other component going offline (a charge post, a cabinet whose controller is up) affects only what hangs below it. Python `STATION_LINKS` / `STATION_SENSORS` and the same sets in `index.html`.
 - A station whose `ElectricalFeed` is down **and that reports no ElectricalParent hierarchy** is assumed entirely down, and the output says so. This is the OCPP 2.0.1 case (CS02).
 - An inhibited or offline component carries that state to its station.
 - A station whose EVSEs are all down rolls up to down.

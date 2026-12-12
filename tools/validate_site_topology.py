@@ -94,6 +94,10 @@ CIM_CLASS = {
 # SCL ConductingEquipment / PowerTransformer type -> the CIM classes that mean the same thing.
 SCL_TO_CIM = {"CBR": {"Breaker", "LoadBreakSwitch", "Recloser"}, "DIS": {"Disconnector", "GroundDisconnector"}, "CTR": {"CurrentTransformer"},
               "VTR": {"PotentialTransformer"}, "PTR": {"PowerTransformer"}}
+# Only these components pass their state to the whole station. Any other component that goes offline (a charge post,
+# a cabinet whose controller is still up) affects only what hangs below it.
+STATION_LINKS = {"datalink", "networkconfiguration", "controller", "localcontroller", "ocppcommctrlr"}   # losing one cuts the CSMS link
+STATION_SENSORS = {"localavailabilitysensor", "emergencystopsensor", "switch", "upstreamprotectiontrigger"}
 MEASURING_LN = {"TCTR", "TVTR", "MMXU", "MMTR", "MSQI"}
 
 
@@ -499,16 +503,20 @@ class Topology:
         cat = json.load(open(CATALOG_PATH))
         comps = {k.lower(): v for k, v in cat["components"].items()}
         generic = set(cat["genericVariables"]) | set(cat["hierarchyVariables"])
+        vendor = defaultdict(list)                         # one warning per unknown component name, not per node
         for n in self.doc["nodes"]:
             if n["domain"] != "ocpp":
                 continue
             c = n["ocpp"]["component"]["name"]
             if c.lower() not in comps:
-                self.warn(f"{n['id']}: component '{c}' is not in the OCPP 2.1 standardized list (vendor-specific is allowed)")
+                vendor[c].append(n["id"])
                 continue
             v = n["ocpp"].get("variable")
             if v and v["name"] not in generic and v["name"] not in comps[c.lower()]["variables"] and v["name"] not in cat["allVariables"]:
                 self.warn(f"{n['id']}: variable '{v['name']}' is not in the OCPP 2.1 variable list")
+        for c, ids in vendor.items():
+            more = f" and {len(ids) - 1} more" if len(ids) > 1 else ""
+            self.warn(f"{ids[0]}{more}: component '{c}' is not in the OCPP 2.1 standardized list (vendor-specific is allowed)")
 
     def check_hierarchy_acyclic(self):
         """Each XxxParent hierarchy must be a DAG: a component cannot be its own electrical / communication / physical / logical ancestor."""
@@ -609,8 +617,10 @@ class Topology:
                 if cm == "down" and name == "electricalfeed" and cn["ocpp"]["stationId"].lower() not in hier:
                     assumptions.append(f"{cur}: station reports no ElectricalParent hierarchy -> whole {st} assumed down")
                     nxt.append((st, "down"))
-                elif cm in ("inhibited", "offline"):
-                    nxt.append((st, cm))                       # sensor/link state applies to its station
+                elif name in STATION_LINKS and cm in ("down", "inhibited", "offline"):
+                    nxt.append((st, "offline" if cm == "down" else cm))   # the station's CSMS link / controller is lost
+                elif name in STATION_SENSORS and cm in ("inhibited", "offline"):
+                    nxt.append((st, cm))                       # a station-wide sensor or switch applies to its station
             for t, m in nxt:
                 t = self.resolve(t)["id"]
                 if RANK[m] > RANK.get(state.get(t), 0):

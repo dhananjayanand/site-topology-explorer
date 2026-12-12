@@ -14,15 +14,22 @@
    "label": "Pilot Site 1"
   },
   {
-   "id": "+PILOT1.PAD",
+   "id": "+PILOT1.XFMR",
    "parent": "+PILOT1",
    "domain": "site",
    "class": "Location",
-   "label": "Charging pad"
+   "label": "Transformer pad"
+  },
+  {
+   "id": "+PILOT1.SWBD",
+   "parent": "+PILOT1",
+   "domain": "site",
+   "class": "Location",
+   "label": "Switchboard pad"
   },
   {
    "id": "=UTIL-TA1",
-   "parent": "+PILOT1.PAD",
+   "parent": "+PILOT1.XFMR",
    "domain": "site",
    "class": "Transformer",
    "label": "Utility transformer",
@@ -42,18 +49,91 @@
    }
   },
   {
-   "id": "=PWR-QA1",
-   "parent": "+PILOT1.PAD",
+   "id": "=PWR-MSB1",
+   "parent": "+PILOT1.SWBD",
+   "domain": "site",
+   "class": "Switchboard",
+   "label": "Main switchboard",
+   "ratings": {
+    "voltage_V": 480,
+    "phases": 3
+   }
+  },
+  {
+   "id": "=PWR-MSB1-QA1",
+   "parent": "=PWR-MSB1",
    "domain": "site",
    "class": "CircuitBreaker",
-   "label": "Service breaker for CS01",
+   "label": "Main breaker (incoming)",
+   "ratings": {
+    "current_A": 2500,
+    "voltage_V": 480,
+    "phases": 3
+   },
+   "iec61850": {
+    "sclType": "CBR",
+    "voltageLevel": "LV480",
+    "bay": "MSB1"
+   },
+   "cim": {
+    "class": "Breaker"
+   }
+  },
+  {
+   "id": "=PWR-MSB1-QA2",
+   "parent": "=PWR-MSB1",
+   "domain": "site",
+   "class": "CircuitBreaker",
+   "label": "Feeder to power cabinet 1",
    "ratings": {
     "current_A": 1200,
     "voltage_V": 480,
     "phases": 3
    },
    "iec61850": {
-    "sclType": "CBR"
+    "sclType": "CBR",
+    "voltageLevel": "LV480",
+    "bay": "MSB1"
+   },
+   "cim": {
+    "class": "Breaker"
+   }
+  },
+  {
+   "id": "=PWR-MSB1-QA3",
+   "parent": "=PWR-MSB1",
+   "domain": "site",
+   "class": "CircuitBreaker",
+   "label": "Feeder to power cabinet 2",
+   "ratings": {
+    "current_A": 1200,
+    "voltage_V": 480,
+    "phases": 3
+   },
+   "iec61850": {
+    "sclType": "CBR",
+    "voltageLevel": "LV480",
+    "bay": "MSB1"
+   },
+   "cim": {
+    "class": "Breaker"
+   }
+  },
+  {
+   "id": "=PWR-MSB1-QA4",
+   "parent": "=PWR-MSB1",
+   "domain": "site",
+   "class": "CircuitBreaker",
+   "label": "Feeder to site controller",
+   "ratings": {
+    "current_A": 100,
+    "voltage_V": 480,
+    "phases": 3
+   },
+   "iec61850": {
+    "sclType": "CBR",
+    "voltageLevel": "LV480",
+    "bay": "MSB1"
    },
    "cim": {
     "class": "Breaker"
@@ -71,7 +151,7 @@
   },
   {
    "id": "CS01::ChargingStation",
-   "parent": "+PILOT1.PAD",
+   "parent": "+PILOT1",
    "domain": "ocpp",
    "kind": "ChargingStation",
    "ocpp": {
@@ -80,18 +160,1050 @@
      "name": "ChargingStation"
     }
    },
-   "label": "16 EVSE, 1 connector each (OCPP 2.1)"
+   "label": "16 EVSE, 1 connector each (OCPP 2.1)",
+   "notes": "Both power cabinets together are this one station. Where the station sits on the site is not stated. Connector types are placeholders (odd EVSE = cNACS, even = cCCS1)."
   },
   {
-   "id": "CS01::ElectricalFeed",
+   "id": "CS01::ElectricalFeed#1",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
    "kind": "Component",
    "ocpp": {
     "stationId": "CS01",
     "component": {
-     "name": "ElectricalFeed"
+     "name": "ElectricalFeed",
+     "instance": "1"
     }
+   },
+   "reportedLabel": "Feed 1: cabinet 1",
+   "notes": "Supplied by =PWR-MSB1-QA2 (1,200 A)."
+  },
+  {
+   "id": "CS01::ElectricalFeed#2",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ElectricalFeed",
+     "instance": "2"
+    }
+   },
+   "reportedLabel": "Feed 2: cabinet 2",
+   "notes": "Supplied by =PWR-MSB1-QA3 (1,200 A)."
+  },
+  {
+   "id": "CS01::ElectricalFeed#3",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ElectricalFeed",
+     "instance": "3"
+    }
+   },
+   "reportedLabel": "Feed 3: house load",
+   "notes": "Supplied by =PWR-MSB1-QA4 (100 A); powers the site controller and the CSMS link."
+  },
+  {
+   "id": "CS01::DataLink#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DataLink",
+     "instance": "1"
+    }
+   },
+   "reportedLabel": "CSMS link",
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed#3"
+    ]
+   }
+  },
+  {
+   "id": "CS01::Controller#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Controller",
+     "instance": "1"
+    }
+   },
+   "reportedLabel": "Site controller",
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed#3"
+    ],
+    "CommunicationParent": [
+     "DataLink#1"
+    ]
+   },
+   "notes": "External to the power cabinets; holds the cloud connection. Mapped to the standardized 'Controller' component (an embedded logic controller); 'LocalController' is the other candidate."
+  },
+  {
+   "id": "CS01::PowerCabinet#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "PowerCabinet",
+     "instance": "1"
+    }
+   },
+   "reportedLabel": "Power cabinet 1",
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed#1"
+    ],
+    "CommunicationParent": [
+     "Controller#1"
+    ]
+   },
+   "notes": "Vendor-specific component: OCPP 2.1 standardizes no cabinet."
+  },
+  {
+   "id": "CS01::AcDcConverter#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "1"
+    }
+   },
+   "reportedLabel": "C1 AC-DC 1",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AcDcConverter#2",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "2"
+    }
+   },
+   "reportedLabel": "C1 AC-DC 2",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AcDcConverter#3",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "3"
+    }
+   },
+   "reportedLabel": "C1 AC-DC 3",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AcDcConverter#4",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "4"
+    }
+   },
+   "reportedLabel": "C1 AC-DC 4",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AcDcConverter#5",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "5"
+    }
+   },
+   "reportedLabel": "C1 AC-DC 5",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "1"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 01",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   },
+   "notes": "Vendor-specific component: OCPP 2.1 has no DC-DC converter."
+  },
+  {
+   "id": "CS01::DCDCConverter#2",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "2"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 02",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#3",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "3"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 03",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#4",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "4"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 04",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#5",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "5"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 05",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#6",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "6"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 06",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#7",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "7"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 07",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#8",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "8"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 08",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#9",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "9"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 09 (spare)",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   },
+   "notes": "Spare: feeds no EVSE."
+  },
+  {
+   "id": "CS01::DCDCConverter#10",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "10"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 10 (spare)",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   },
+   "notes": "Spare: feeds no EVSE."
+  },
+  {
+   "id": "CS01::DCDCConverter#11",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "11"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 11 (spare)",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   },
+   "notes": "Spare: feeds no EVSE."
+  },
+  {
+   "id": "CS01::DCDCConverter#12",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "12"
+    }
+   },
+   "reportedLabel": "C1 DC-DC 12 (spare)",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#1"
+    ]
+   },
+   "notes": "Spare: feeds no EVSE."
+  },
+  {
+   "id": "CS01::PowerCabinet#2",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "PowerCabinet",
+     "instance": "2"
+    }
+   },
+   "reportedLabel": "Power cabinet 2",
+   "reportedParents": {
+    "ElectricalParent": [
+     "ElectricalFeed#2"
+    ],
+    "CommunicationParent": [
+     "Controller#1"
+    ]
+   },
+   "notes": "Vendor-specific component: OCPP 2.1 standardizes no cabinet."
+  },
+  {
+   "id": "CS01::AcDcConverter#6",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "6"
+    }
+   },
+   "reportedLabel": "C2 AC-DC 1",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AcDcConverter#7",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "7"
+    }
+   },
+   "reportedLabel": "C2 AC-DC 2",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AcDcConverter#8",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "8"
+    }
+   },
+   "reportedLabel": "C2 AC-DC 3",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AcDcConverter#9",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "9"
+    }
+   },
+   "reportedLabel": "C2 AC-DC 4",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::AcDcConverter#10",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "AcDcConverter",
+     "instance": "10"
+    }
+   },
+   "reportedLabel": "C2 AC-DC 5",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#13",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "13"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 01",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#14",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "14"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 02",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#15",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "15"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 03",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#16",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "16"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 04",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#17",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "17"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 05",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#18",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "18"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 06",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#19",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "19"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 07",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#20",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "20"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 08",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::DCDCConverter#21",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "21"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 09 (spare)",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   },
+   "notes": "Spare: feeds no EVSE."
+  },
+  {
+   "id": "CS01::DCDCConverter#22",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "22"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 10 (spare)",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   },
+   "notes": "Spare: feeds no EVSE."
+  },
+  {
+   "id": "CS01::DCDCConverter#23",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "23"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 11 (spare)",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   },
+   "notes": "Spare: feeds no EVSE."
+  },
+  {
+   "id": "CS01::DCDCConverter#24",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "DCDCConverter",
+     "instance": "24"
+    }
+   },
+   "reportedLabel": "C2 DC-DC 12 (spare)",
+   "reportedParents": {
+    "ElectricalParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "PowerCabinet#2"
+    ]
+   },
+   "notes": "Spare: feeds no EVSE."
+  },
+  {
+   "id": "CS01::ChargePost#1",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ChargePost",
+     "instance": "1"
+    }
+   },
+   "reportedLabel": "Charge post 1",
+   "reportedParents": {
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ]
+   },
+   "notes": "Vendor-specific component: OCPP 2.1 standardizes no charge post."
+  },
+  {
+   "id": "CS01::ChargePost#2",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ChargePost",
+     "instance": "2"
+    }
+   },
+   "reportedLabel": "Charge post 2",
+   "reportedParents": {
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::ChargePost#3",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ChargePost",
+     "instance": "3"
+    }
+   },
+   "reportedLabel": "Charge post 3",
+   "reportedParents": {
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::ChargePost#4",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ChargePost",
+     "instance": "4"
+    }
+   },
+   "reportedLabel": "Charge post 4",
+   "reportedParents": {
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ]
+   }
+  },
+  {
+   "id": "CS01::ChargePost#5",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ChargePost",
+     "instance": "5"
+    }
+   },
+   "reportedLabel": "Charge post 5",
+   "reportedParents": {
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::ChargePost#6",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ChargePost",
+     "instance": "6"
+    }
+   },
+   "reportedLabel": "Charge post 6",
+   "reportedParents": {
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::ChargePost#7",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ChargePost",
+     "instance": "7"
+    }
+   },
+   "reportedLabel": "Charge post 7",
+   "reportedParents": {
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ]
+   }
+  },
+  {
+   "id": "CS01::ChargePost#8",
+   "parent": "CS01::ChargingStation",
+   "domain": "ocpp",
+   "kind": "Component",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "ChargePost",
+     "instance": "8"
+    }
+   },
+   "reportedLabel": "Charge post 8",
+   "reportedParents": {
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ]
    }
   },
   {
@@ -110,7 +1222,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#1"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "ChargePost#1"
     ]
    }
   },
@@ -131,6 +1249,37 @@
    }
   },
   {
+   "id": "CS01::1#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::1#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 1,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cNACS",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cNACS",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::2/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -146,7 +1295,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#2"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "ChargePost#1"
     ]
    }
   },
@@ -167,6 +1322,37 @@
    }
   },
   {
+   "id": "CS01::2#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::2#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 2,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cCCS1",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cCCS1",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::3/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -182,7 +1368,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#3"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "ChargePost#2"
     ]
    }
   },
@@ -203,6 +1395,37 @@
    }
   },
   {
+   "id": "CS01::3#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::3#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 3,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cNACS",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cNACS",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::4/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -218,7 +1441,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#4"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "ChargePost#2"
     ]
    }
   },
@@ -239,6 +1468,37 @@
    }
   },
   {
+   "id": "CS01::4#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::4#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 4,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cCCS1",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cCCS1",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::5/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -254,7 +1514,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#5"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "ChargePost#3"
     ]
    }
   },
@@ -275,6 +1541,37 @@
    }
   },
   {
+   "id": "CS01::5#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::5#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 5,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cNACS",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cNACS",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::6/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -290,7 +1587,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#6"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "ChargePost#3"
     ]
    }
   },
@@ -311,6 +1614,37 @@
    }
   },
   {
+   "id": "CS01::6#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::6#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 6,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cCCS1",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cCCS1",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::7/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -326,7 +1660,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#7"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "ChargePost#4"
     ]
    }
   },
@@ -347,6 +1687,37 @@
    }
   },
   {
+   "id": "CS01::7#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::7#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 7,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cNACS",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cNACS",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::8/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -362,7 +1733,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#8"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#1"
+    ],
+    "PhysicalParent": [
+     "ChargePost#4"
     ]
    }
   },
@@ -383,6 +1760,37 @@
    }
   },
   {
+   "id": "CS01::8#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::8#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 8,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cCCS1",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cCCS1",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::9/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -398,7 +1806,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#13"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "ChargePost#5"
     ]
    }
   },
@@ -419,6 +1833,37 @@
    }
   },
   {
+   "id": "CS01::9#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::9#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 9,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cNACS",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cNACS",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::10/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -434,7 +1879,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#14"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "ChargePost#5"
     ]
    }
   },
@@ -455,6 +1906,37 @@
    }
   },
   {
+   "id": "CS01::10#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::10#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 10,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cCCS1",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cCCS1",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::11/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -470,7 +1952,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#15"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "ChargePost#6"
     ]
    }
   },
@@ -491,6 +1979,37 @@
    }
   },
   {
+   "id": "CS01::11#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::11#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 11,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cNACS",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cNACS",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::12/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -506,7 +2025,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#16"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "ChargePost#6"
     ]
    }
   },
@@ -527,6 +2052,37 @@
    }
   },
   {
+   "id": "CS01::12#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::12#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 12,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cCCS1",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cCCS1",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::13/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -542,7 +2098,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#17"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "ChargePost#7"
     ]
    }
   },
@@ -563,6 +2125,37 @@
    }
   },
   {
+   "id": "CS01::13#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::13#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 13,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cNACS",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cNACS",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::14/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -578,7 +2171,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#18"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "ChargePost#7"
     ]
    }
   },
@@ -599,6 +2198,37 @@
    }
   },
   {
+   "id": "CS01::14#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::14#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 14,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cCCS1",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cCCS1",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::15/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -614,7 +2244,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#19"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "ChargePost#8"
     ]
    }
   },
@@ -635,6 +2271,37 @@
    }
   },
   {
+   "id": "CS01::15#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::15#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 15,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cNACS",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cNACS",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
+  },
+  {
    "id": "CS01::16/EVSE",
    "parent": "CS01::ChargingStation",
    "domain": "ocpp",
@@ -650,7 +2317,13 @@
    },
    "reportedParents": {
     "ElectricalParent": [
-     "ElectricalFeed"
+     "DCDCConverter#20"
+    ],
+    "CommunicationParent": [
+     "PowerCabinet#2"
+    ],
+    "PhysicalParent": [
+     "ChargePost#8"
     ]
    }
   },
@@ -669,6 +2342,37 @@
      }
     }
    }
+  },
+  {
+   "id": "CS01::16#1/Connector.ConnectorType@Actual",
+   "parent": "CS01::16#1/Connector",
+   "domain": "ocpp",
+   "kind": "Variable",
+   "ocpp": {
+    "stationId": "CS01",
+    "component": {
+     "name": "Connector",
+     "evse": {
+      "id": 16,
+      "connectorId": 1
+     }
+    },
+    "variable": {
+     "name": "ConnectorType"
+    },
+    "attributeType": "Actual"
+   },
+   "characteristics": {
+    "dataType": "OptionList",
+    "valuesList": "cCCS1",
+    "supportsMonitoring": false
+   },
+   "attribute": {
+    "value": "cCCS1",
+    "mutability": "ReadOnly",
+    "persistent": true,
+    "constant": true
+   }
   }
  ],
  "hyperedges": [
@@ -680,51 +2384,105 @@
     "=UTIL-TA1"
    ],
    "targets": [
-    "=PWR-QA1"
+    "=PWR-MSB1-QA1"
    ],
    "evidence": [
     {
-     "source": "E-101 single-line diagram",
-     "ref": "Rev A"
+     "source": "Topology description from the site owner (not a drawing)"
     }
    ]
   },
   {
    "id": "F1",
    "type": "feeds",
-   "label": "CS01 feeder",
+   "label": "Switchboard bus",
    "sources": [
-    "=PWR-QA1"
+    "=PWR-MSB1-QA1"
    ],
    "targets": [
-    "CS01::ElectricalFeed"
+    "=PWR-MSB1-QA2",
+    "=PWR-MSB1-QA3",
+    "=PWR-MSB1-QA4"
+   ],
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "type": "feeds",
+   "label": "Cabinet 1 feeder",
+   "sources": [
+    "=PWR-MSB1-QA2"
+   ],
+   "targets": [
+    "CS01::ElectricalFeed#1"
    ],
    "attributes": {
-    "circuit": "QA1"
+    "circuit": "QA2"
    },
    "evidence": [
     {
-     "source": "E-101 single-line diagram",
-     "ref": "Rev A"
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "type": "feeds",
+   "label": "Cabinet 2 feeder",
+   "sources": [
+    "=PWR-MSB1-QA3"
+   ],
+   "targets": [
+    "CS01::ElectricalFeed#2"
+   ],
+   "attributes": {
+    "circuit": "QA3"
+   },
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "type": "feeds",
+   "label": "Site controller feeder",
+   "sources": [
+    "=PWR-MSB1-QA4"
+   ],
+   "targets": [
+    "CS01::ElectricalFeed#3"
+   ],
+   "attributes": {
+    "circuit": "QA4"
+   },
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)"
     }
    ]
   },
   {
    "id": "C1",
    "type": "communicates",
-   "label": "OCPP-J WebSocket",
+   "label": "OCPP-J WebSocket to CSMS",
    "sources": [
     "=CLOUD-CSMS1"
    ],
    "targets": [
-    "CS01::ChargingStation"
+    "CS01::DataLink#1"
    ],
    "attributes": {
     "transport": "WebSocket"
    },
    "evidence": [
     {
-     "source": "CSMS station registry"
+     "source": "Topology description from the site owner (not a drawing)"
     }
    ]
   }
