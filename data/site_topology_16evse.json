@@ -3,7 +3,7 @@
  "site": {
   "id": "Pilot-Site-1",
   "name": "DC Bus system — 1 station, 16 EVSE × 1 connector (OCPP 2.1 three-tier model)",
-  "timezone": "America/Washington-DC",
+  "timezone": "America/Washington-DC"
  },
  "nodes": [
   {
