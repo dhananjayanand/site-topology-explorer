@@ -9,7 +9,7 @@ An interactive viewer and JSON format for a charging-site topology, modelled as 
 
 **Live page:** `https://<your-user>.github.io/site-topology-explorer/` (once GitHub Pages is on, see below)
 
-The page opens on a sample site, *Lot A*; the **Sample** menu also offers a minimal one-station, 16-EVSE site. Both are invented for illustration.
+The page opens on the *Example site*; the **Sample** menu also offers the *DC Bus system*, one station with 16 EVSE. Both are invented for illustration.
 
 ## What it does
 

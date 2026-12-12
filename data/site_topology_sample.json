@@ -1,35 +1,35 @@
 {
  "schemaVersion": "0.2.0",
  "site": {
-  "id": "LOTA",
-  "name": "Sample Lot A — 2 stations (DC 2×EVSE on OCPP 2.1, L2 2×EVSE on OCPP 2.0.1), buffer battery, IEC 61850 protection IEDs",
+  "id": "EX1",
+  "name": "Example site — one DC station on OCPP 2.1 behind a switchboard, with IEC 61850 protection, safety interlocks and a cloud CSMS",
   "timezone": "America/Los_Angeles"
  },
  "nodes": [
   {
-   "id": "+LOTA",
+   "id": "+EX1",
    "parent": null,
    "domain": "site",
    "class": "Site",
-   "label": "Lot A"
+   "label": "Example site"
   },
   {
-   "id": "+LOTA.ER",
-   "parent": "+LOTA",
+   "id": "+EX1.ER",
+   "parent": "+EX1",
    "domain": "site",
    "class": "Location",
    "label": "Electrical room"
   },
   {
-   "id": "+LOTA.PAD1",
-   "parent": "+LOTA",
+   "id": "+EX1.PAD",
+   "parent": "+EX1",
    "domain": "site",
    "class": "Location",
    "label": "Charger pad 1"
   },
   {
    "id": "=UTIL-TA1",
-   "parent": "+LOTA",
+   "parent": "+EX1",
    "domain": "site",
    "class": "Transformer",
    "label": "Utility pad-mount transformer",
@@ -51,7 +51,7 @@
   },
   {
    "id": "=UTIL-PG1",
-   "parent": "+LOTA.ER",
+   "parent": "+EX1.ER",
    "domain": "site",
    "class": "Meter",
    "label": "Utility revenue meter",
@@ -61,7 +61,7 @@
   },
   {
    "id": "=PWR-MSB1",
-   "parent": "+LOTA.ER",
+   "parent": "+EX1.ER",
    "domain": "site",
    "class": "Switchboard",
    "label": "Main switchboard",
@@ -94,7 +94,7 @@
    }
   },
   {
-   "id": "=PWR-MSB1-QA3",
+   "id": "=PWR-MSB1-QA2",
    "parent": "=PWR-MSB1",
    "domain": "site",
    "class": "CircuitBreaker",
@@ -112,119 +112,36 @@
    }
   },
   {
-   "id": "=PWR-MSB1-QA4",
-   "parent": "=PWR-MSB1",
-   "domain": "site",
-   "class": "CircuitBreaker",
-   "label": "Feeder to pad transformer TA2 (shunt-trip)",
-   "ratings": {
-    "current_A": 100
-   },
-   "iec61850": {
-    "sclType": "CBR",
-    "voltageLevel": "LV480",
-    "bay": "MSB1"
-   },
-   "cim": {
-    "class": "Breaker"
-   }
-  },
-  {
-   "id": "=PWR-TA2",
-   "parent": "+LOTA.PAD1",
-   "domain": "site",
-   "class": "Transformer",
-   "label": "480→208Y/120 dry-type",
-   "ratings": {
-    "apparentPower_kVA": 45,
-    "voltage_V": 208,
-    "phases": 3
-   },
-   "iec61850": {
-    "sclType": "PTR",
-    "voltageLevel": "LV480"
-   },
-   "cim": {
-    "class": "PowerTransformer"
-   }
-  },
-  {
-   "id": "=PWR-PP1",
-   "parent": "+LOTA.PAD1",
-   "domain": "site",
-   "class": "Panelboard",
-   "label": "Pad panelboard",
-   "ratings": {
-    "current_A": 125,
-    "voltage_V": 208,
-    "phases": 3
-   }
-  },
-  {
-   "id": "=PWR-PP1-QA1",
-   "parent": "=PWR-PP1",
-   "domain": "site",
-   "class": "CircuitBreaker",
-   "label": "Circuit to CS02",
-   "ratings": {
-    "current_A": 80
-   },
-   "iec61850": {
-    "sclType": "CBR",
-    "voltageLevel": "LV208"
-   },
-   "cim": {
-    "class": "Breaker"
-   }
-  },
-  {
-   "id": "=PWR-PP1-QA2",
-   "parent": "=PWR-PP1",
-   "domain": "site",
-   "class": "CircuitBreaker",
-   "label": "Canopy lighting (non-EV load)",
-   "ratings": {
-    "current_A": 20
-   },
-   "iec61850": {
-    "sclType": "CBR",
-    "voltageLevel": "LV208"
-   },
-   "cim": {
-    "class": "Breaker"
-   }
-  },
-  {
    "id": "=SAF-EPO1",
-   "parent": "+LOTA.PAD1",
+   "parent": "+EX1.PAD",
    "domain": "site",
    "class": "EmergencyStop",
    "label": "Pad emergency power-off"
   },
   {
    "id": "=SAF-FACP1",
-   "parent": "+LOTA.ER",
+   "parent": "+EX1.ER",
    "domain": "site",
    "class": "FireAlarmPanel",
    "label": "Fire alarm control panel"
   },
   {
    "id": "=CTL-EMS1",
-   "parent": "+LOTA.ER",
+   "parent": "+EX1.ER",
    "domain": "site",
    "class": "EnergyManagementSystem",
    "label": "Site EMS (service-capacity limiter)"
   },
   {
    "id": "=COM-KF1",
-   "parent": "+LOTA.ER",
+   "parent": "+EX1.ER",
    "domain": "site",
    "class": "CellularGateway",
    "label": "LTE gateway (shared WAN)"
   },
   {
    "id": "CS01::ChargingStation",
-   "parent": "+LOTA.PAD1",
+   "parent": "+EX1.PAD",
    "domain": "ocpp",
    "kind": "ChargingStation",
    "ocpp": {
@@ -462,138 +379,6 @@
    }
   },
   {
-   "id": "CS02::ChargingStation",
-   "parent": "+LOTA.PAD1",
-   "domain": "ocpp",
-   "kind": "ChargingStation",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "ChargingStation"
-    }
-   },
-   "label": "Level 2 dual-port, OCPP 2.0.1"
-  },
-  {
-   "id": "CS02::ElectricalFeed",
-   "parent": "CS02::ChargingStation",
-   "domain": "ocpp",
-   "kind": "Component",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "ElectricalFeed"
-    }
-   }
-  },
-  {
-   "id": "CS02::LocalAvailabilitySensor",
-   "parent": "CS02::ChargingStation",
-   "domain": "ocpp",
-   "kind": "Component",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "LocalAvailabilitySensor"
-    }
-   }
-  },
-  {
-   "id": "CS02::1/EVSE",
-   "parent": "CS02::ChargingStation",
-   "domain": "ocpp",
-   "kind": "EVSE",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "EVSE",
-     "evse": {
-      "id": 1
-     }
-    }
-   }
-  },
-  {
-   "id": "CS02::1#1/Connector",
-   "parent": "CS02::1/EVSE",
-   "domain": "ocpp",
-   "kind": "Connector",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "Connector",
-     "evse": {
-      "id": 1,
-      "connectorId": 1
-     }
-    }
-   }
-  },
-  {
-   "id": "CS02::1/RCD",
-   "parent": "CS02::1/EVSE",
-   "domain": "ocpp",
-   "kind": "Component",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "RCD",
-     "evse": {
-      "id": 1
-     }
-    }
-   }
-  },
-  {
-   "id": "CS02::2/EVSE",
-   "parent": "CS02::ChargingStation",
-   "domain": "ocpp",
-   "kind": "EVSE",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "EVSE",
-     "evse": {
-      "id": 2
-     }
-    }
-   }
-  },
-  {
-   "id": "CS02::2#1/Connector",
-   "parent": "CS02::2/EVSE",
-   "domain": "ocpp",
-   "kind": "Connector",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "Connector",
-     "evse": {
-      "id": 2,
-      "connectorId": 1
-     }
-    }
-   }
-  },
-  {
-   "id": "=PWR-MSB1-QA5",
-   "parent": "=PWR-MSB1",
-   "domain": "site",
-   "class": "CircuitBreaker",
-   "label": "Feeder to buffer battery",
-   "ratings": {
-    "current_A": 200
-   },
-   "iec61850": {
-    "sclType": "CBR",
-    "bay": "MSB1",
-    "voltageLevel": "LV480"
-   },
-   "cim": {
-    "class": "Breaker"
-   }
-  },
-  {
    "id": "=PWR-MSB1-BE1",
    "parent": "=PWR-MSB1",
    "domain": "site",
@@ -624,30 +409,8 @@
    }
   },
   {
-   "id": "=PWR-GB1",
-   "parent": "+LOTA.ER",
-   "domain": "site",
-   "class": "BatteryStorage",
-   "label": "Buffer battery + PCS",
-   "ratings": {
-    "power_kW": 150,
-    "voltage_V": 480,
-    "phases": 3
-   },
-   "asset": {
-    "owner": "Site host"
-   },
-   "iec61850": {
-    "sclType": "BAT",
-    "voltageLevel": "LV480"
-   },
-   "cim": {
-    "class": "PowerElectronicsConnection"
-   }
-  },
-  {
    "id": "=COM-SW1",
-   "parent": "+LOTA.ER",
+   "parent": "+EX1.ER",
    "domain": "site",
    "class": "NetworkSwitch",
    "label": "Substation LAN switch (IEC 61850 MMS)"
@@ -1190,43 +953,6 @@
    }
   },
   {
-   "id": "CS02::SecurityCtrlr",
-   "parent": "CS02::ChargingStation",
-   "domain": "ocpp",
-   "kind": "Component",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "SecurityCtrlr"
-    }
-   }
-  },
-  {
-   "id": "CS02::AuthCtrlr",
-   "parent": "CS02::ChargingStation",
-   "domain": "ocpp",
-   "kind": "Component",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "AuthCtrlr"
-    }
-   }
-  },
-  {
-   "id": "CS02::NetworkConfiguration#1",
-   "parent": "CS02::ChargingStation",
-   "domain": "ocpp",
-   "kind": "Component",
-   "ocpp": {
-    "stationId": "CS02",
-    "component": {
-     "name": "NetworkConfiguration",
-     "instance": "1"
-    }
-   }
-  },
-  {
    "id": "CSMS::IdToken:RFID-04A1B2C3",
    "parent": "=CLOUD-CSMS1",
    "domain": "ocppObject",
@@ -1379,34 +1105,6 @@
    }
   },
   {
-   "id": "CS02::ChargingProfile:102",
-   "parent": "CS02::ChargingStation",
-   "domain": "ocppObject",
-   "kind": "ChargingProfile",
-   "scope": "CS02",
-   "key": "102",
-   "label": "Station cap 80 A",
-   "data": {
-    "id": 102,
-    "stackLevel": 0,
-    "chargingProfilePurpose": "ChargingStationMaxProfile",
-    "chargingProfileKind": "Absolute",
-    "chargingSchedule": [
-     {
-      "id": 102,
-      "chargingRateUnit": "A",
-      "chargingSchedulePeriod": [
-       {
-        "startPeriod": 0,
-        "limit": 80,
-        "numberPhases": 3
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
    "id": "CS01::Certificate:CSMS-ROOT",
    "parent": "CS01::ChargingStation",
    "domain": "ocppObject",
@@ -1480,24 +1178,6 @@
    }
   },
   {
-   "id": "CS02::NetworkConnectionProfile:1",
-   "parent": "CS02::NetworkConfiguration#1",
-   "domain": "ocppObject",
-   "kind": "NetworkConnectionProfile",
-   "scope": "CS02",
-   "key": "1",
-   "label": "Slot 1: WSS, basic auth",
-   "data": {
-    "ocppVersion": "OCPP201",
-    "ocppTransport": "JSON",
-    "ocppCsmsUrl": "wss://csms.example.net/ocpp/CS02",
-    "messageTimeout": 30,
-    "securityProfile": 2,
-    "ocppInterface": "Wired0",
-    "configurationSlot": 1
-   }
-  },
-  {
    "id": "CS01::DERControl:LMD-1",
    "parent": "CS01::1/DCDERCtrlr",
    "domain": "ocppObject",
@@ -1555,61 +1235,27 @@
    "lnInst": "1"
   },
   {
-   "id": "IED_MSB1.LD1/QA3XCBR1",
+   "id": "IED_MSB1.LD1/QA2XCBR1",
    "parent": "IED_MSB1.LD1",
    "domain": "iec61850",
    "kind": "LogicalNode",
    "ied": "IED_MSB1",
    "ldInst": "LD1",
    "lnClass": "XCBR",
-   "lnPrefix": "QA3",
+   "lnPrefix": "QA2",
    "lnInst": "1"
   },
   {
-   "id": "IED_MSB1.LD1/QA4XCBR1",
-   "parent": "IED_MSB1.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_MSB1",
-   "ldInst": "LD1",
-   "lnClass": "XCBR",
-   "lnPrefix": "QA4",
-   "lnInst": "1"
-  },
-  {
-   "id": "IED_MSB1.LD1/QA5XCBR1",
-   "parent": "IED_MSB1.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_MSB1",
-   "ldInst": "LD1",
-   "lnClass": "XCBR",
-   "lnPrefix": "QA5",
-   "lnInst": "1"
-  },
-  {
-   "id": "IED_MSB1.LD1/QA3CSWI1",
+   "id": "IED_MSB1.LD1/QA2CSWI1",
    "parent": "IED_MSB1.LD1",
    "domain": "iec61850",
    "kind": "LogicalNode",
    "ied": "IED_MSB1",
    "ldInst": "LD1",
    "lnClass": "CSWI",
-   "lnPrefix": "QA3",
+   "lnPrefix": "QA2",
    "lnInst": "1",
-   "label": "Control QA3"
-  },
-  {
-   "id": "IED_MSB1.LD1/QA4CSWI1",
-   "parent": "IED_MSB1.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_MSB1",
-   "ldInst": "LD1",
-   "lnClass": "CSWI",
-   "lnPrefix": "QA4",
-   "lnInst": "1",
-   "label": "Control QA4"
+   "label": "Control QA2"
   },
   {
    "id": "IED_MSB1.LD1/QA1PTOC1",
@@ -1624,28 +1270,28 @@
    "label": "Overcurrent 51 main"
   },
   {
-   "id": "IED_MSB1.LD1/QA3PTOC1",
+   "id": "IED_MSB1.LD1/QA2PTOC1",
    "parent": "IED_MSB1.LD1",
    "domain": "iec61850",
    "kind": "LogicalNode",
    "ied": "IED_MSB1",
    "ldInst": "LD1",
    "lnClass": "PTOC",
-   "lnPrefix": "QA3",
+   "lnPrefix": "QA2",
    "lnInst": "1",
    "label": "Overcurrent 51 CS01 feeder"
   },
   {
-   "id": "IED_MSB1.LD1/QA3PTRC1",
+   "id": "IED_MSB1.LD1/QA2PTRC1",
    "parent": "IED_MSB1.LD1",
    "domain": "iec61850",
    "kind": "LogicalNode",
    "ied": "IED_MSB1",
    "ldInst": "LD1",
    "lnClass": "PTRC",
-   "lnPrefix": "QA3",
+   "lnPrefix": "QA2",
    "lnInst": "1",
-   "label": "Trip conditioning QA3"
+   "label": "Trip conditioning QA2"
   },
   {
    "id": "IED_MSB1.LD1/BE1TCTR1",
@@ -1684,117 +1330,20 @@
    "label": "Main measurements"
   },
   {
-   "id": "IED_MSB1.LD1/QA3MMXU1",
+   "id": "IED_MSB1.LD1/QA2MMXU1",
    "parent": "IED_MSB1.LD1",
    "domain": "iec61850",
    "kind": "LogicalNode",
    "ied": "IED_MSB1",
    "ldInst": "LD1",
    "lnClass": "MMXU",
-   "lnPrefix": "QA3",
+   "lnPrefix": "QA2",
    "lnInst": "1",
    "label": "CS01 feeder measurements"
   },
   {
-   "id": "IED_GB1",
-   "parent": "=PWR-GB1",
-   "domain": "iec61850",
-   "kind": "IED",
-   "ied": "IED_GB1",
-   "label": "Battery management / PCS controller"
-  },
-  {
-   "id": "IED_GB1.LD1",
-   "parent": "IED_GB1",
-   "domain": "iec61850",
-   "kind": "LogicalDevice",
-   "ied": "IED_GB1",
-   "ldInst": "LD1"
-  },
-  {
-   "id": "IED_GB1.LD1/ZBAT1",
-   "parent": "IED_GB1.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_GB1",
-   "ldInst": "LD1",
-   "lnClass": "ZBAT",
-   "lnPrefix": "",
-   "lnInst": "1",
-   "label": "Battery"
-  },
-  {
-   "id": "IED_GB1.LD1/ZINV1",
-   "parent": "IED_GB1.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_GB1",
-   "ldInst": "LD1",
-   "lnClass": "ZINV",
-   "lnPrefix": "",
-   "lnInst": "1",
-   "label": "Inverter / PCS"
-  },
-  {
-   "id": "IED_EMS1",
-   "parent": "=CTL-EMS1",
-   "domain": "iec61850",
-   "kind": "IED",
-   "ied": "IED_EMS1",
-   "label": "EMS DER supervisor"
-  },
-  {
-   "id": "IED_EMS1.LD1",
-   "parent": "IED_EMS1",
-   "domain": "iec61850",
-   "kind": "LogicalDevice",
-   "ied": "IED_EMS1",
-   "ldInst": "LD1"
-  },
-  {
-   "id": "IED_EMS1.LD1/DRCC1",
-   "parent": "IED_EMS1.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_EMS1",
-   "ldInst": "LD1",
-   "lnClass": "DRCC",
-   "lnPrefix": "",
-   "lnInst": "1",
-   "label": "DER supervisory control",
-   "namespace": "IEC 61850-7-420"
-  },
-  {
-   "id": "IED_UM1",
-   "parent": "=UTIL-PG1",
-   "domain": "iec61850",
-   "kind": "IED",
-   "ied": "IED_UM1",
-   "label": "Revenue meter (utility)"
-  },
-  {
-   "id": "IED_UM1.LD1",
-   "parent": "IED_UM1",
-   "domain": "iec61850",
-   "kind": "LogicalDevice",
-   "ied": "IED_UM1",
-   "ldInst": "LD1"
-  },
-  {
-   "id": "IED_UM1.LD1/MMTR1",
-   "parent": "IED_UM1.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_UM1",
-   "ldInst": "LD1",
-   "lnClass": "MMTR",
-   "lnPrefix": "",
-   "lnInst": "1",
-   "label": "Revenue energy"
-  },
-  {
    "id": "IED_CS01",
-   "parent": "+LOTA.PAD1",
+   "parent": "+EX1.PAD",
    "domain": "iec61850",
    "kind": "IED",
    "ied": "IED_CS01",
@@ -1873,74 +1422,6 @@
    "lnInst": "1",
    "label": "Connected EV",
    "namespace": "IEC TR 61850-90-8:2016"
-  },
-  {
-   "id": "IED_CS02",
-   "parent": "+LOTA.PAD1",
-   "domain": "iec61850",
-   "kind": "IED",
-   "ied": "IED_CS02",
-   "label": "CS02 virtual IED (OCPP→61850 mapping)"
-  },
-  {
-   "id": "IED_CS02.LD1",
-   "parent": "IED_CS02",
-   "domain": "iec61850",
-   "kind": "LogicalDevice",
-   "ied": "IED_CS02",
-   "ldInst": "LD1"
-  },
-  {
-   "id": "IED_CS02.LD1/DESE1",
-   "parent": "IED_CS02.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_CS02",
-   "ldInst": "LD1",
-   "lnClass": "DESE",
-   "lnPrefix": "",
-   "lnInst": "1",
-   "label": "Supply equipment EVSE 1",
-   "namespace": "IEC TR 61850-90-8:2016"
-  },
-  {
-   "id": "IED_CS02.LD1/DESE2",
-   "parent": "IED_CS02.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_CS02",
-   "ldInst": "LD1",
-   "lnClass": "DESE",
-   "lnPrefix": "",
-   "lnInst": "2",
-   "label": "Supply equipment EVSE 2",
-   "namespace": "IEC TR 61850-90-8:2016"
-  },
-  {
-   "id": "IED_CS02.LD1/DEAO1",
-   "parent": "IED_CS02.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_CS02",
-   "ldInst": "LD1",
-   "lnClass": "DEAO",
-   "lnPrefix": "",
-   "lnInst": "1",
-   "label": "AC outlet 1",
-   "namespace": "IEC TR 61850-90-8:2016"
-  },
-  {
-   "id": "IED_CS02.LD1/DEAO2",
-   "parent": "IED_CS02.LD1",
-   "domain": "iec61850",
-   "kind": "LogicalNode",
-   "ied": "IED_CS02",
-   "ldInst": "LD1",
-   "lnClass": "DEAO",
-   "lnPrefix": "",
-   "lnInst": "2",
-   "label": "AC outlet 2",
-   "namespace": "IEC TR 61850-90-8:2016"
   }
  ],
  "hyperedges": [
@@ -1969,9 +1450,7 @@
     "=PWR-MSB1-QA1"
    ],
    "targets": [
-    "=PWR-MSB1-QA3",
-    "=PWR-MSB1-QA4",
-    "=PWR-MSB1-QA5"
+    "=PWR-MSB1-QA2"
    ],
    "evidence": [
     {
@@ -1985,7 +1464,7 @@
    "type": "feeds",
    "label": "CS01 feeder",
    "sources": [
-    "=PWR-MSB1-QA3"
+    "=PWR-MSB1-QA2"
    ],
    "targets": [
     "CS01::ElectricalFeed"
@@ -2002,61 +1481,6 @@
    ]
   },
   {
-   "id": "F3",
-   "type": "feeds",
-   "label": "TA2 primary",
-   "sources": [
-    "=PWR-MSB1-QA4"
-   ],
-   "targets": [
-    "=PWR-TA2"
-   ],
-   "evidence": [
-    {
-     "source": "E-101 single-line diagram",
-     "ref": "Rev C, ckt MSB1-4"
-    }
-   ]
-  },
-  {
-   "id": "F4",
-   "type": "feeds",
-   "label": "PP1 bus",
-   "sources": [
-    "=PWR-TA2"
-   ],
-   "targets": [
-    "=PWR-PP1-QA1",
-    "=PWR-PP1-QA2"
-   ],
-   "evidence": [
-    {
-     "source": "PP1 panel schedule",
-     "ref": "Rev B"
-    }
-   ]
-  },
-  {
-   "id": "F5",
-   "type": "feeds",
-   "label": "CS02 branch circuit",
-   "sources": [
-    "=PWR-PP1-QA1"
-   ],
-   "targets": [
-    "CS02::ElectricalFeed"
-   ],
-   "attributes": {
-    "circuit": "PP1-1,3"
-   },
-   "evidence": [
-    {
-     "source": "PP1 panel schedule",
-     "ref": "Rev B, ckt 1,3"
-    }
-   ]
-  },
-  {
    "id": "T1",
    "type": "trips",
    "label": "CS01 severe-fault upstream trip",
@@ -2064,7 +1488,7 @@
     "CS01::UpstreamProtectionTrigger"
    ],
    "targets": [
-    "=PWR-MSB1-QA3"
+    "=PWR-MSB1-QA2"
    ],
    "evidence": [
     {
@@ -2081,8 +1505,7 @@
     "=SAF-EPO1"
    ],
    "targets": [
-    "=PWR-MSB1-QA3",
-    "=PWR-MSB1-QA4"
+    "=PWR-MSB1-QA2"
    ],
    "evidence": [
     {
@@ -2099,8 +1522,7 @@
     "=SAF-FACP1"
    ],
    "targets": [
-    "CS01::LocalAvailabilitySensor",
-    "CS02::LocalAvailabilitySensor"
+    "CS01::LocalAvailabilitySensor"
    ],
    "evidence": [
     {
@@ -2117,8 +1539,7 @@
     "=CTL-EMS1"
    ],
    "targets": [
-    "CS01::ChargingStation",
-    "CS02::ChargingStation"
+    "CS01::ChargingStation"
    ],
    "attributes": {
     "limit_A": 400,
@@ -2156,35 +1577,12 @@
    ],
    "targets": [
     "CS01::ChargingStation",
-    "CS02::ChargingStation",
     "=CTL-EMS1"
    ],
    "evidence": [
     {
      "source": "Network as-built",
      "ref": "N-001"
-    }
-   ]
-  },
-  {
-   "id": "F6",
-   "type": "feeds",
-   "label": "Buffer battery branch (bidirectional)",
-   "sources": [
-    "=PWR-MSB1-QA5"
-   ],
-   "targets": [
-    "=PWR-GB1"
-   ],
-   "attributes": {
-    "circuit": "MSB1-5",
-    "bidirectional": true,
-    "connectivityNode": "LOTA/LV480/MSB1/BATBUS"
-   },
-   "evidence": [
-    {
-     "source": "E-101 single-line diagram",
-     "ref": "Rev C"
     }
    ]
   },
@@ -2208,12 +1606,12 @@
   {
    "id": "M3",
    "type": "meters",
-   "label": "CS01 feeder CT measures QA3",
+   "label": "CS01 feeder CT measures QA2",
    "sources": [
     "=PWR-MSB1-BE2"
    ],
    "targets": [
-    "=PWR-MSB1-QA3"
+    "=PWR-MSB1-QA2"
    ],
    "evidence": [
     {
@@ -2241,52 +1639,17 @@
    ]
   },
   {
-   "id": "RP-QA3",
+   "id": "RP-QA2",
    "type": "represents",
-   "label": "LNodes of QA3",
+   "label": "LNodes of QA2",
    "sources": [
-    "IED_MSB1.LD1/QA3XCBR1",
-    "IED_MSB1.LD1/QA3CSWI1",
-    "IED_MSB1.LD1/QA3PTOC1",
-    "IED_MSB1.LD1/QA3PTRC1"
+    "IED_MSB1.LD1/QA2XCBR1",
+    "IED_MSB1.LD1/QA2CSWI1",
+    "IED_MSB1.LD1/QA2PTOC1",
+    "IED_MSB1.LD1/QA2PTRC1"
    ],
    "targets": [
-    "=PWR-MSB1-QA3"
-   ],
-   "evidence": [
-    {
-     "source": "SCL Substation section",
-     "ref": "LNode bindings"
-    }
-   ]
-  },
-  {
-   "id": "RP-QA4",
-   "type": "represents",
-   "label": "LNodes of QA4",
-   "sources": [
-    "IED_MSB1.LD1/QA4XCBR1",
-    "IED_MSB1.LD1/QA4CSWI1"
-   ],
-   "targets": [
-    "=PWR-MSB1-QA4"
-   ],
-   "evidence": [
-    {
-     "source": "SCL Substation section",
-     "ref": "LNode bindings"
-    }
-   ]
-  },
-  {
-   "id": "RP-QA5",
-   "type": "represents",
-   "label": "LNodes of QA5",
-   "sources": [
-    "IED_MSB1.LD1/QA5XCBR1"
-   ],
-   "targets": [
-    "=PWR-MSB1-QA5"
+    "=PWR-MSB1-QA2"
    ],
    "evidence": [
     {
@@ -2328,40 +1691,6 @@
    ]
   },
   {
-   "id": "RP-GB1",
-   "type": "represents",
-   "label": "LNodes of buffer battery",
-   "sources": [
-    "IED_GB1.LD1/ZBAT1",
-    "IED_GB1.LD1/ZINV1"
-   ],
-   "targets": [
-    "=PWR-GB1"
-   ]
-  },
-  {
-   "id": "RP-EMS1",
-   "type": "represents",
-   "label": "DER supervisor",
-   "sources": [
-    "IED_EMS1.LD1/DRCC1"
-   ],
-   "targets": [
-    "=CTL-EMS1"
-   ]
-  },
-  {
-   "id": "RP-PG1",
-   "type": "represents",
-   "label": "Revenue register",
-   "sources": [
-    "IED_UM1.LD1/MMTR1"
-   ],
-   "targets": [
-    "=UTIL-PG1"
-   ]
-  },
-  {
    "id": "RP-CS01-1",
    "type": "represents",
    "label": "CS01 EVSE 1 as 61850 supply equipment + outlet",
@@ -2400,44 +1729,6 @@
    ]
   },
   {
-   "id": "RP-CS02-1",
-   "type": "represents",
-   "label": "CS02 EVSE 1 as 61850 supply equipment + outlet",
-   "sources": [
-    "IED_CS02.LD1/DESE1",
-    "IED_CS02.LD1/DEAO1"
-   ],
-   "targets": [
-    "CS02::1/EVSE",
-    "CS02::1#1/Connector"
-   ],
-   "evidence": [
-    {
-     "source": "OCPP→61850 mapping table",
-     "ref": "IEC TR 61850-90-8 Annex C"
-    }
-   ]
-  },
-  {
-   "id": "RP-CS02-2",
-   "type": "represents",
-   "label": "CS02 EVSE 2 as 61850 supply equipment + outlet",
-   "sources": [
-    "IED_CS02.LD1/DESE2",
-    "IED_CS02.LD1/DEAO2"
-   ],
-   "targets": [
-    "CS02::2/EVSE",
-    "CS02::2#1/Connector"
-   ],
-   "evidence": [
-    {
-     "source": "OCPP→61850 mapping table",
-     "ref": "IEC TR 61850-90-8 Annex C"
-    }
-   ]
-  },
-  {
    "id": "RP-EV1",
    "type": "represents",
    "label": "ConnectedEV as 61850 DEEV",
@@ -2459,47 +1750,22 @@
    "type": "trips",
    "label": "Trip conditioning → breaker LN",
    "sources": [
-    "IED_MSB1.LD1/QA3PTRC1"
+    "IED_MSB1.LD1/QA2PTRC1"
    ],
    "targets": [
-    "IED_MSB1.LD1/QA3XCBR1"
+    "IED_MSB1.LD1/QA2XCBR1"
    ]
   },
   {
    "id": "CT1",
    "type": "controls",
-   "label": "Switch control QA3",
+   "label": "Switch control QA2",
    "sources": [
-    "IED_MSB1.LD1/QA3CSWI1"
+    "IED_MSB1.LD1/QA2CSWI1"
    ],
    "targets": [
-    "IED_MSB1.LD1/QA3XCBR1"
+    "IED_MSB1.LD1/QA2XCBR1"
    ]
-  },
-  {
-   "id": "CT2",
-   "type": "controls",
-   "label": "Switch control QA4",
-   "sources": [
-    "IED_MSB1.LD1/QA4CSWI1"
-   ],
-   "targets": [
-    "IED_MSB1.LD1/QA4XCBR1"
-   ]
-  },
-  {
-   "id": "CT3",
-   "type": "controls",
-   "label": "EMS dispatches the battery PCS",
-   "sources": [
-    "IED_EMS1.LD1/DRCC1"
-   ],
-   "targets": [
-    "IED_GB1.LD1/ZINV1"
-   ],
-   "attributes": {
-    "controlModel": "direct-with-normal-security"
-   }
   },
   {
    "id": "SV1",
@@ -2524,8 +1790,8 @@
     "IED_MSB1.LD1/BE2TCTR1"
    ],
    "targets": [
-    "IED_MSB1.LD1/QA3PTOC1",
-    "IED_MSB1.LD1/QA3MMXU1"
+    "IED_MSB1.LD1/QA2PTOC1",
+    "IED_MSB1.LD1/QA2MMXU1"
    ],
    "attributes": {
     "protocol": "SV (IEC 61850-9-2) or analogue input"
@@ -2536,10 +1802,10 @@
    "type": "communicates",
    "label": "PTOC Op → PTRC",
    "sources": [
-    "IED_MSB1.LD1/QA3PTOC1"
+    "IED_MSB1.LD1/QA2PTOC1"
    ],
    "targets": [
-    "IED_MSB1.LD1/QA3PTRC1"
+    "IED_MSB1.LD1/QA2PTRC1"
    ],
    "attributes": {
     "dataObject": "Op"
@@ -2553,10 +1819,7 @@
     "=COM-SW1"
    ],
    "targets": [
-    "IED_MSB1",
-    "IED_GB1",
-    "IED_UM1",
-    "IED_EMS1"
+    "IED_MSB1"
    ],
    "attributes": {
     "protocol": "IEC 61850 MMS"
@@ -2593,8 +1856,7 @@
     "=CLOUD-CSMS1"
    ],
    "targets": [
-    "CS01::NetworkConfiguration#1",
-    "CS02::NetworkConfiguration#1"
+    "CS01::NetworkConfiguration#1"
    ],
    "attributes": {
     "transport": "WebSocket"
@@ -2614,17 +1876,6 @@
    ],
    "targets": [
     "CS01::NetworkConfiguration#1"
-   ]
-  },
-  {
-   "id": "NC2",
-   "type": "configures",
-   "label": "CS02 slot 1",
-   "sources": [
-    "CS02::NetworkConnectionProfile:1"
-   ],
-   "targets": [
-    "CS02::NetworkConfiguration#1"
    ]
   },
   {
@@ -2670,20 +1921,6 @@
    }
   },
   {
-   "id": "LP4",
-   "type": "limits",
-   "label": "ChargingStationMaxProfile (evseId 0)",
-   "sources": [
-    "CS02::ChargingProfile:102"
-   ],
-   "targets": [
-    "CS02::ChargingStation"
-   ],
-   "attributes": {
-    "evseId": 0
-   }
-  },
-  {
    "id": "CT4",
    "type": "controls",
    "label": "CSMS issues SetChargingProfile / SetDERControl",
@@ -2692,7 +1929,6 @@
    ],
    "targets": [
     "CS01::ChargingProfile:100",
-    "CS02::ChargingProfile:102",
     "CS01::DERControl:LMD-1"
    ],
    "attributes": {
@@ -2732,15 +1968,13 @@
   {
    "id": "AU2",
    "type": "authorizes",
-   "label": "eMAID accepted at CS01 + CS02",
+   "label": "eMAID accepted at CS01",
    "sources": [
     "CSMS::IdToken:eMAID-DEABCC1234567"
    ],
    "targets": [
     "CS01::1/EVSE",
-    "CS01::2/EVSE",
-    "CS02::1/EVSE",
-    "CS02::2/EVSE"
+    "CS01::2/EVSE"
    ],
    "attributes": {
     "status": "Accepted"
@@ -2816,12 +2050,12 @@
   {
    "id": "RS1",
    "type": "reserves",
-   "label": "ReserveNow on CS02 EVSE 2",
+   "label": "ReserveNow on CS01 EVSE 2",
    "sources": [
     "CSMS::IdToken:eMAID-DEABCC1234567"
    ],
    "targets": [
-    "CS02::2/EVSE"
+    "CS01::2/EVSE"
    ],
    "attributes": {
     "reservationId": 7,

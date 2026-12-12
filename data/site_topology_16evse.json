@@ -2443,6 +2443,632 @@
     "persistent": true,
     "constant": true
    }
+  },
+  {
+   "id": "IED_MSB1",
+   "parent": "=PWR-MSB1",
+   "domain": "iec61850",
+   "kind": "IED",
+   "ied": "IED_MSB1",
+   "label": "MSB1 protection & control relay",
+   "notes": "Illustrative: a protection relay was not part of the site description."
+  },
+  {
+   "id": "IED_MSB1.LD1",
+   "parent": "IED_MSB1",
+   "domain": "iec61850",
+   "kind": "LogicalDevice",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA1XCBR1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "XCBR",
+   "lnPrefix": "QA1",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA1CSWI1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "CSWI",
+   "lnPrefix": "QA1",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA1PTOC1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "PTOC",
+   "lnPrefix": "QA1",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA1PTRC1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "PTRC",
+   "lnPrefix": "QA1",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA2XCBR1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "XCBR",
+   "lnPrefix": "QA2",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA2CSWI1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "CSWI",
+   "lnPrefix": "QA2",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA2PTOC1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "PTOC",
+   "lnPrefix": "QA2",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA2PTRC1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "PTRC",
+   "lnPrefix": "QA2",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA3XCBR1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "XCBR",
+   "lnPrefix": "QA3",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA3CSWI1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "CSWI",
+   "lnPrefix": "QA3",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA3PTOC1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "PTOC",
+   "lnPrefix": "QA3",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA3PTRC1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "PTRC",
+   "lnPrefix": "QA3",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA4XCBR1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "XCBR",
+   "lnPrefix": "QA4",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA4CSWI1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "CSWI",
+   "lnPrefix": "QA4",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA4PTOC1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "PTOC",
+   "lnPrefix": "QA4",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_MSB1.LD1/QA4PTRC1",
+   "parent": "IED_MSB1.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_MSB1",
+   "ldInst": "LD1",
+   "lnClass": "PTRC",
+   "lnPrefix": "QA4",
+   "lnInst": "1"
+  },
+  {
+   "id": "IED_CS01",
+   "parent": "+PILOT1",
+   "domain": "iec61850",
+   "kind": "IED",
+   "ied": "IED_CS01",
+   "label": "CS01 virtual IED (OCPP→61850 mapping)",
+   "notes": "Informative mapping per IEC TR 61850-90-8 (E-mobility); CS01 does not natively serve MMS."
+  },
+  {
+   "id": "IED_CS01.LD1",
+   "parent": "IED_CS01",
+   "domain": "iec61850",
+   "kind": "LogicalDevice",
+   "ied": "IED_CS01",
+   "ldInst": "LD1"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE1",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "1",
+   "label": "Supply equipment EVSE 1",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO1",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "1",
+   "label": "DC outlet 1",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE2",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "2",
+   "label": "Supply equipment EVSE 2",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO2",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "2",
+   "label": "DC outlet 2",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE3",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "3",
+   "label": "Supply equipment EVSE 3",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO3",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "3",
+   "label": "DC outlet 3",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE4",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "4",
+   "label": "Supply equipment EVSE 4",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO4",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "4",
+   "label": "DC outlet 4",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE5",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "5",
+   "label": "Supply equipment EVSE 5",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO5",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "5",
+   "label": "DC outlet 5",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE6",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "6",
+   "label": "Supply equipment EVSE 6",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO6",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "6",
+   "label": "DC outlet 6",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE7",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "7",
+   "label": "Supply equipment EVSE 7",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO7",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "7",
+   "label": "DC outlet 7",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE8",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "8",
+   "label": "Supply equipment EVSE 8",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO8",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "8",
+   "label": "DC outlet 8",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE9",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "9",
+   "label": "Supply equipment EVSE 9",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO9",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "9",
+   "label": "DC outlet 9",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE10",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "10",
+   "label": "Supply equipment EVSE 10",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO10",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "10",
+   "label": "DC outlet 10",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE11",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "11",
+   "label": "Supply equipment EVSE 11",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO11",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "11",
+   "label": "DC outlet 11",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE12",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "12",
+   "label": "Supply equipment EVSE 12",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO12",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "12",
+   "label": "DC outlet 12",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE13",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "13",
+   "label": "Supply equipment EVSE 13",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO13",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "13",
+   "label": "DC outlet 13",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE14",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "14",
+   "label": "Supply equipment EVSE 14",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO14",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "14",
+   "label": "DC outlet 14",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE15",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "15",
+   "label": "Supply equipment EVSE 15",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO15",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "15",
+   "label": "DC outlet 15",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DESE16",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DESE",
+   "lnPrefix": "",
+   "lnInst": "16",
+   "label": "Supply equipment EVSE 16",
+   "namespace": "IEC TR 61850-90-8:2016"
+  },
+  {
+   "id": "IED_CS01.LD1/DEDO16",
+   "parent": "IED_CS01.LD1",
+   "domain": "iec61850",
+   "kind": "LogicalNode",
+   "ied": "IED_CS01",
+   "ldInst": "LD1",
+   "lnClass": "DEDO",
+   "lnPrefix": "",
+   "lnInst": "16",
+   "label": "DC outlet 16",
+   "namespace": "IEC TR 61850-90-8:2016"
   }
  ],
  "hyperedges": [
@@ -2713,6 +3339,534 @@
    "evidence": [
     {
      "source": "Topology description from the site owner (not a drawing)"
+    }
+   ]
+  },
+  {
+   "id": "RP-QA1",
+   "type": "represents",
+   "label": "LNodes of QA1",
+   "sources": [
+    "IED_MSB1.LD1/QA1XCBR1",
+    "IED_MSB1.LD1/QA1CSWI1",
+    "IED_MSB1.LD1/QA1PTOC1",
+    "IED_MSB1.LD1/QA1PTRC1"
+   ],
+   "targets": [
+    "=PWR-MSB1-QA1"
+   ],
+   "evidence": [
+    {
+     "source": "SCL Substation section",
+     "ref": "LNode bindings"
+    }
+   ]
+  },
+  {
+   "id": "TR1",
+   "type": "trips",
+   "label": "Trip conditioning QA1 → breaker LN",
+   "sources": [
+    "IED_MSB1.LD1/QA1PTRC1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA1XCBR1"
+   ]
+  },
+  {
+   "id": "CT1",
+   "type": "controls",
+   "label": "Switch control QA1",
+   "sources": [
+    "IED_MSB1.LD1/QA1CSWI1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA1XCBR1"
+   ]
+  },
+  {
+   "id": "OP1",
+   "type": "communicates",
+   "label": "QA1 PTOC Op → PTRC",
+   "sources": [
+    "IED_MSB1.LD1/QA1PTOC1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA1PTRC1"
+   ],
+   "attributes": {
+    "dataObject": "Op"
+   }
+  },
+  {
+   "id": "RP-QA2",
+   "type": "represents",
+   "label": "LNodes of QA2",
+   "sources": [
+    "IED_MSB1.LD1/QA2XCBR1",
+    "IED_MSB1.LD1/QA2CSWI1",
+    "IED_MSB1.LD1/QA2PTOC1",
+    "IED_MSB1.LD1/QA2PTRC1"
+   ],
+   "targets": [
+    "=PWR-MSB1-QA2"
+   ],
+   "evidence": [
+    {
+     "source": "SCL Substation section",
+     "ref": "LNode bindings"
+    }
+   ]
+  },
+  {
+   "id": "TR2",
+   "type": "trips",
+   "label": "Trip conditioning QA2 → breaker LN",
+   "sources": [
+    "IED_MSB1.LD1/QA2PTRC1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA2XCBR1"
+   ]
+  },
+  {
+   "id": "CT2",
+   "type": "controls",
+   "label": "Switch control QA2",
+   "sources": [
+    "IED_MSB1.LD1/QA2CSWI1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA2XCBR1"
+   ]
+  },
+  {
+   "id": "OP2",
+   "type": "communicates",
+   "label": "QA2 PTOC Op → PTRC",
+   "sources": [
+    "IED_MSB1.LD1/QA2PTOC1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA2PTRC1"
+   ],
+   "attributes": {
+    "dataObject": "Op"
+   }
+  },
+  {
+   "id": "RP-QA3",
+   "type": "represents",
+   "label": "LNodes of QA3",
+   "sources": [
+    "IED_MSB1.LD1/QA3XCBR1",
+    "IED_MSB1.LD1/QA3CSWI1",
+    "IED_MSB1.LD1/QA3PTOC1",
+    "IED_MSB1.LD1/QA3PTRC1"
+   ],
+   "targets": [
+    "=PWR-MSB1-QA3"
+   ],
+   "evidence": [
+    {
+     "source": "SCL Substation section",
+     "ref": "LNode bindings"
+    }
+   ]
+  },
+  {
+   "id": "TR3",
+   "type": "trips",
+   "label": "Trip conditioning QA3 → breaker LN",
+   "sources": [
+    "IED_MSB1.LD1/QA3PTRC1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA3XCBR1"
+   ]
+  },
+  {
+   "id": "CT3",
+   "type": "controls",
+   "label": "Switch control QA3",
+   "sources": [
+    "IED_MSB1.LD1/QA3CSWI1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA3XCBR1"
+   ]
+  },
+  {
+   "id": "OP3",
+   "type": "communicates",
+   "label": "QA3 PTOC Op → PTRC",
+   "sources": [
+    "IED_MSB1.LD1/QA3PTOC1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA3PTRC1"
+   ],
+   "attributes": {
+    "dataObject": "Op"
+   }
+  },
+  {
+   "id": "RP-QA4",
+   "type": "represents",
+   "label": "LNodes of QA4",
+   "sources": [
+    "IED_MSB1.LD1/QA4XCBR1",
+    "IED_MSB1.LD1/QA4CSWI1",
+    "IED_MSB1.LD1/QA4PTOC1",
+    "IED_MSB1.LD1/QA4PTRC1"
+   ],
+   "targets": [
+    "=PWR-MSB1-QA4"
+   ],
+   "evidence": [
+    {
+     "source": "SCL Substation section",
+     "ref": "LNode bindings"
+    }
+   ]
+  },
+  {
+   "id": "TR4",
+   "type": "trips",
+   "label": "Trip conditioning QA4 → breaker LN",
+   "sources": [
+    "IED_MSB1.LD1/QA4PTRC1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA4XCBR1"
+   ]
+  },
+  {
+   "id": "CT4",
+   "type": "controls",
+   "label": "Switch control QA4",
+   "sources": [
+    "IED_MSB1.LD1/QA4CSWI1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA4XCBR1"
+   ]
+  },
+  {
+   "id": "OP4",
+   "type": "communicates",
+   "label": "QA4 PTOC Op → PTRC",
+   "sources": [
+    "IED_MSB1.LD1/QA4PTOC1"
+   ],
+   "targets": [
+    "IED_MSB1.LD1/QA4PTRC1"
+   ],
+   "attributes": {
+    "dataObject": "Op"
+   }
+  },
+  {
+   "id": "RP-CS01-1",
+   "type": "represents",
+   "label": "EVSE 1 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE1",
+    "IED_CS01.LD1/DEDO1"
+   ],
+   "targets": [
+    "CS01::1/EVSE",
+    "CS01::1#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-2",
+   "type": "represents",
+   "label": "EVSE 2 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE2",
+    "IED_CS01.LD1/DEDO2"
+   ],
+   "targets": [
+    "CS01::2/EVSE",
+    "CS01::2#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-3",
+   "type": "represents",
+   "label": "EVSE 3 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE3",
+    "IED_CS01.LD1/DEDO3"
+   ],
+   "targets": [
+    "CS01::3/EVSE",
+    "CS01::3#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-4",
+   "type": "represents",
+   "label": "EVSE 4 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE4",
+    "IED_CS01.LD1/DEDO4"
+   ],
+   "targets": [
+    "CS01::4/EVSE",
+    "CS01::4#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-5",
+   "type": "represents",
+   "label": "EVSE 5 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE5",
+    "IED_CS01.LD1/DEDO5"
+   ],
+   "targets": [
+    "CS01::5/EVSE",
+    "CS01::5#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-6",
+   "type": "represents",
+   "label": "EVSE 6 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE6",
+    "IED_CS01.LD1/DEDO6"
+   ],
+   "targets": [
+    "CS01::6/EVSE",
+    "CS01::6#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-7",
+   "type": "represents",
+   "label": "EVSE 7 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE7",
+    "IED_CS01.LD1/DEDO7"
+   ],
+   "targets": [
+    "CS01::7/EVSE",
+    "CS01::7#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-8",
+   "type": "represents",
+   "label": "EVSE 8 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE8",
+    "IED_CS01.LD1/DEDO8"
+   ],
+   "targets": [
+    "CS01::8/EVSE",
+    "CS01::8#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-9",
+   "type": "represents",
+   "label": "EVSE 9 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE9",
+    "IED_CS01.LD1/DEDO9"
+   ],
+   "targets": [
+    "CS01::9/EVSE",
+    "CS01::9#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-10",
+   "type": "represents",
+   "label": "EVSE 10 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE10",
+    "IED_CS01.LD1/DEDO10"
+   ],
+   "targets": [
+    "CS01::10/EVSE",
+    "CS01::10#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-11",
+   "type": "represents",
+   "label": "EVSE 11 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE11",
+    "IED_CS01.LD1/DEDO11"
+   ],
+   "targets": [
+    "CS01::11/EVSE",
+    "CS01::11#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-12",
+   "type": "represents",
+   "label": "EVSE 12 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE12",
+    "IED_CS01.LD1/DEDO12"
+   ],
+   "targets": [
+    "CS01::12/EVSE",
+    "CS01::12#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-13",
+   "type": "represents",
+   "label": "EVSE 13 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE13",
+    "IED_CS01.LD1/DEDO13"
+   ],
+   "targets": [
+    "CS01::13/EVSE",
+    "CS01::13#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-14",
+   "type": "represents",
+   "label": "EVSE 14 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE14",
+    "IED_CS01.LD1/DEDO14"
+   ],
+   "targets": [
+    "CS01::14/EVSE",
+    "CS01::14#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-15",
+   "type": "represents",
+   "label": "EVSE 15 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE15",
+    "IED_CS01.LD1/DEDO15"
+   ],
+   "targets": [
+    "CS01::15/EVSE",
+    "CS01::15#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
+    }
+   ]
+  },
+  {
+   "id": "RP-CS01-16",
+   "type": "represents",
+   "label": "EVSE 16 as 61850 supply equipment + outlet",
+   "sources": [
+    "IED_CS01.LD1/DESE16",
+    "IED_CS01.LD1/DEDO16"
+   ],
+   "targets": [
+    "CS01::16/EVSE",
+    "CS01::16#1/Connector"
+   ],
+   "evidence": [
+    {
+     "source": "OCPP→61850 mapping table",
+     "ref": "IEC TR 61850-90-8 Annex C"
     }
    ]
   }
