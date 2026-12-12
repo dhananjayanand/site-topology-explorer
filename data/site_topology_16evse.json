@@ -1,36 +1,36 @@
 {
  "schemaVersion": "0.2.0",
  "site": {
-  "id": "SIMPLE",
-  "name": "Simple site — 1 station, 16 EVSE × 1 connector (OCPP 2.1 three-tier model)",
-  "timezone": "America/Los_Angeles"
+  "id": "Pilot-Site-1",
+  "name": "DC Bus system — 1 station, 16 EVSE × 1 connector (OCPP 2.1 three-tier model)",
+  "timezone": "America/Washington-DC",
  },
  "nodes": [
   {
-   "id": "+SIMPLE",
+   "id": "Pilot-Site-1",
    "parent": null,
    "domain": "site",
    "class": "Site",
-   "refDes": "+SIMPLE",
-   "label": "Simple site"
+   "refDes": "Pilot-Site-1",
+   "label": "Pilot Site 1"
   },
   {
-   "id": "+SIMPLE.PAD",
-   "parent": "+SIMPLE",
+   "id": "Pilot-Site-1.PAD",
+   "parent": "Pilot-Site-1",
    "domain": "site",
    "class": "Location",
-   "refDes": "+SIMPLE.PAD",
+   "refDes": "Pilot-Site-1.PAD",
    "label": "Charging pad"
   },
   {
    "id": "=UTIL-TA1",
-   "parent": "+SIMPLE",
+   "parent": "Pilot-Site-1.PAD",
    "domain": "site",
    "class": "Transformer",
    "refDes": "=UTIL-TA1",
    "label": "Utility transformer",
    "ratings": {
-    "apparentPower_kVA": 1000,
+    "apparentPower_kVA": 2500,
     "voltage_V": 480,
     "phases": 3
    },
@@ -43,11 +43,11 @@
   },
   {
    "id": "=PWR-QA1",
-   "parent": "+SIMPLE.PAD",
+   "parent": "Pilot-Site-1.PAD",
    "domain": "site",
    "class": "CircuitBreaker",
    "refDes": "=PWR-QA1",
-   "label": "Service breaker to CS01",
+   "label": "Service breaker for CS01",
    "ratings": {
     "current_A": 1200,
     "voltage_V": 480,
@@ -70,7 +70,7 @@
   },
   {
    "id": "CS01::ChargingStation",
-   "parent": "+SIMPLE.PAD",
+   "parent": "Pilot-Site-1.PAD",
    "domain": "ocpp",
    "kind": "ChargingStation",
    "ocpp": {
