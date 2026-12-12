@@ -40,6 +40,7 @@ header.band{padding-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 24px;align-i
   </div>
   <div class="tools">
     <label class="chip">Sample <select id="sampleSel" style="border:0;background:transparent;min-height:34px;font-size:16px"><option value="sample">Lot A: full site</option><option value="sample-16evse">Simple: 1 station, 16 EVSE</option></select></label>
+    <button class="btn" id="dl" title="Download the topology, including your edits, as JSON">Download JSON</button>
     <label class="btn" style="display:inline-flex;align-items:center">Load JSON<input id="file" type="file" accept=".json,application/json" style="display:none"></label>
     <button class="btn" id="fit">Fit</button>
     <button class="btn" id="relayout">Re-layout</button>
@@ -51,6 +52,10 @@ header.band{padding-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 24px;align-i
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);font-size:14px;cursor:pointer;user-select:none}
 .chip input{accent-color:var(--brick);width:16px;height:16px;margin:0}
 .sel{display:inline-flex;gap:4px;margin-left:4px}.sel button,.bar>button{min-height:30px;padding:0 10px;border:1px solid var(--rule);background:var(--panel);border-radius:999px;font-size:12px;color:var(--mute);cursor:pointer}.sel button:hover,.bar>button:hover{background:#eef1fa;color:var(--ink)}
+.ef{display:grid;gap:10px;margin:12px 0}.ef label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.ef input,.ef textarea,.ef select{width:100%;min-height:38px;padding:6px 10px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);font-size:15px}
+.ef textarea{min-height:84px;font:13px/1.45 ui-monospace,Menlo,monospace}.ef h3{margin:6px 0 0}.ef .bad{border-color:var(--brick);background:#fff6f6}
+.erow{display:flex;gap:8px;flex-wrap:wrap}.emsg{color:#b4474a;font-size:13px;min-height:1em}.btn.primary{background:#dfe6fb;border-color:#9fb0e6;color:var(--ink)}
 .lay{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;min-width:9.5em}
 .sw{width:18px;height:0;border-top:2px solid currentColor}
 .sep{width:1px;height:28px;background:var(--rule);margin:0 4px}
@@ -455,7 +460,7 @@ function side(sel) {
   const detail = (n.ocpp ? `<h3>OCPP key</h3>${pre(n.ocpp)}` : '') + (n.reportedParents ? `<h3>Reported hierarchy variables</h3>${pre(n.reportedParents)}` : '') + (n.characteristics ? `<h3>VariableCharacteristics</h3>${pre(n.characteristics)}` : '') +
     (n.attribute ? `<h3>VariableAttribute</h3>${pre(n.attribute)}` : '') + (n.data ? `<h3>OCPP ${esc(n.kind)} data</h3>${pre(n.data)}` : '') +
     (n.dataObjects ? `<h3>Data objects</h3>${pre(n.dataObjects)}` : '') + (n.notes ? `<h3>Notes</h3><p class="res">${esc(n.notes)}</p>` : '');
-  S.innerHTML = `<h2>${esc(n.id)}</h2><p class="hint">${esc(n.label || '')}</p>
+  S.innerHTML = `<h2>${esc(n.id)}</h2><p class="hint">${esc(n.label || '')}</p><p><button class="btn" id="editNode" data-edit="${esc(n.id)}">Edit name and attributes</button></p>
     <dl class="kv"><dt>Domain</dt><dd>${esc(n.domain)}</dd><dt>${n.domain === 'site' ? 'Class' : 'Kind'}</dt><dd>${esc(kindOf(n))}</dd>
     ${kv.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
     <dt>Parent</dt><dd>${n.parent ? memberLinks([n.parent]) : 'root'}</dd>${kids.length ? `<dt>Contains</dt><dd>${memberLinks(kids)}</dd>` : ''}
@@ -465,6 +470,70 @@ function side(sel) {
   if (cy.getElementById(n.id).length) runImpact(n.id); else $('imp').innerHTML = '<p class="hint">Hidden by the current lens.</p>';
 }
 
+// ---- Node editor: edits the loaded document in place; Download JSON saves it. Ids and the hierarchy are not editable here. ----
+let dirty = false;
+const ASSET_F = [['manufacturer', 'Manufacturer'], ['model', 'Model'], ['partNumber', 'Part number'], ['serialNumber', 'Serial number'], ['owner', 'Owner']];
+const RATING_F = [['voltage_V', 'Voltage (V)'], ['current_A', 'Current (A)'], ['power_kW', 'Power (kW)'], ['apparentPower_kVA', 'Apparent power (kVA)'], ['interruptingRating_kA', 'Interrupting rating (kA)']];
+function editNode(id) {
+  const n = R(id), S = $('side'), F = [];   // F: {read() -> {v} | {err}, write(v)}
+  S.textContent = '';
+  const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const form = el('div', {className: 'ef'});
+  const add = (label, input, f) => { form.append(el('label', {}, [label, input])); F.push({input, ...f}); };
+  const text = (label, init, {max, area} = {}) => { const i = el(area ? 'textarea' : 'input', {value: init ?? ''}); if (!area) i.type = 'text'; return [label, i, max]; };
+  const simple = (label, key, opts = {}) => {
+    const [l, i, max] = text(label, n[key], opts);
+    add(l, i, {read: () => { const v = i.value.trim(); return max && v.length > max ? {err: `${label}: at most ${max} characters`} : {v}; }, write: v => { v ? n[key] = v : delete n[key]; }});
+  };
+  simple('Name (label)', 'label', {max: 200});
+  if (n.domain === 'ocpp') simple('OCPP Label variable (reportedLabel)', 'reportedLabel');
+  { const i = el('input', {value: (n.tags || []).join(', ')}); i.type = 'text';
+    add('Tags (comma separated)', i, {read: () => { const t = i.value.split(',').map(x => x.trim()).filter(Boolean); return new Set(t).size !== t.length ? {err: 'Tags must be unique'} : {v: t}; }, write: v => { v.length ? n.tags = v : delete n.tags; }}); }
+  simple('Notes', 'notes', {area: true});
+  if (n.domain === 'site') {
+    form.append(el('h3', {textContent: 'Asset'}));
+    for (const [k, label] of ASSET_F) { const [l, i] = text(label, n.asset?.[k]); add(l, i, {read: () => ({v: i.value.trim()}), write: v => { const a = {...(n.asset || {})}; v ? a[k] = v : delete a[k]; Object.keys(a).length ? n.asset = a : delete n.asset; }}); }
+    form.append(el('h3', {textContent: 'Ratings'}));
+    for (const [k, label] of RATING_F) { const [l, i] = text(label, n.ratings?.[k]); add(l, i, {read: () => { const t = i.value.trim(); if (!t) return {v: undefined}; const v = Number(t); return Number.isFinite(v) && v > 0 ? {v} : {err: `${label}: a number above 0`}; }, write: v => { const r = {...(n.ratings || {})}; v === undefined ? delete r[k] : r[k] = v; Object.keys(r).length ? n.ratings = r : delete n.ratings; }}); }
+    { const sel = el('select', {}, [['', 'not set'], ['1', '1'], ['2', '2'], ['3', '3']].map(([v, t]) => el('option', {value: v, textContent: t}))); sel.value = n.ratings?.phases ? String(n.ratings.phases) : '';
+      add('Phases', sel, {read: () => ({v: sel.value ? Number(sel.value) : undefined}), write: v => { const r = {...(n.ratings || {})}; v === undefined ? delete r.phases : r.phases = v; Object.keys(r).length ? n.ratings = r : delete n.ratings; }}); }
+  }
+  if (n.attribute) {   // an OCPP Variable: edit its reported value, typed by characteristics.dataType
+    form.append(el('h3', {textContent: 'Variable value'}));
+    const dt = n.characteristics?.dataType, [l, i] = text(`Value${dt ? ' (' + dt + ')' : ''}`, n.attribute.value);
+    add(l, i, {read: () => { const t = i.value.trim(); if (t === '') return {v: undefined};
+      if (dt === 'integer') return /^-?\d+$/.test(t) ? {v: Number(t)} : {err: 'Value: a whole number'};
+      if (dt === 'decimal') return Number.isFinite(Number(t)) ? {v: Number(t)} : {err: 'Value: a number'};
+      if (dt === 'boolean') return t === 'true' || t === 'false' ? {v: t === 'true'} : {err: 'Value: true or false'};
+      return {v: t}; }, write: v => { const a = {...n.attribute}; v === undefined ? delete a.value : a.value = v; n.attribute = a; }});
+  }
+  if (n.domain === 'ocppObject' && n.data) {
+    form.append(el('h3', {textContent: `OCPP ${n.kind} data (JSON)`}));
+    const i = el('textarea', {value: JSON.stringify(n.data, null, 2)}); i.style.minHeight = '160px';
+    add('Fields use the OCPP wire names', i, {read: () => { try { const v = JSON.parse(i.value); return v && typeof v === 'object' && !Array.isArray(v) ? {v} : {err: 'Data must be a JSON object'}; } catch (e) { return {err: 'Data is not valid JSON: ' + e.message}; } }, write: v => { n.data = v; }});
+  }
+  const msg = el('div', {className: 'emsg', role: 'alert'});
+  const save = el('button', {className: 'btn primary', textContent: 'Save'}), cancel = el('button', {className: 'btn', textContent: 'Cancel'});
+  cancel.onclick = () => side({node: n.id});
+  save.onclick = () => {
+    const res = F.map(f => f.read()); F.forEach((f, k) => f.input.classList.toggle('bad', !!res[k].err));
+    const errs = res.filter(r => r.err).map(r => r.err);
+    if (errs.length) { msg.textContent = errs.join('. '); return; }
+    F.forEach((f, k) => f.write(res[k].v));
+    dirty = true; $('dl').textContent = 'Download JSON •'; $('paste').value = JSON.stringify(doc, null, 2);
+    const c = cy.getElementById(n.id); if (c.length) c.data('label', shortLabel(n, $('contain').value));
+    side({node: n.id});
+  };
+  S.append(el('h2', {textContent: n.id}), el('p', {className: 'hint', textContent: 'Editing name and attributes. The id and the hierarchy (parents, hyperedges) are fixed here; use Download JSON to keep your changes.'}), form, msg, el('div', {className: 'erow'}, [save, cancel]));
+  form.querySelector('input,textarea')?.focus();
+}
+$('side').addEventListener('click', ev => { const b = ev.target.closest('button[data-edit]'); if (b) editNode(b.dataset.edit); });
+$('dl').onclick = () => {
+  const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2) + '\n'], {type: 'application/json'})), download: 'site_topology_edited.json'});
+  document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(a.href); dirty = false; $('dl').textContent = 'Download JSON';
+};
+const discard = () => !dirty || confirm('You have unsaved edits. Discard them?');
+addEventListener('beforeunload', ev => { if (dirty) ev.preventDefault(); });
 $('side').addEventListener('click', ev => {
   const a = ev.target.closest('a'); if (!a) return;
   if (a.dataset.he) side({he: a.dataset.he});
@@ -496,7 +565,7 @@ $('relayout').onclick = () => cy && layout();
 $('q').addEventListener('change', ev => focus(ev.target.value));
 $('q').addEventListener('keydown', ev => { if (ev.key === 'Enter') focus(ev.target.value); });
 $('file').onchange = async ev => {
-  const f = ev.target.files[0]; if (!f) return;
+  const f = ev.target.files[0]; if (!f || !discard()) return; dirty = false; $('dl').textContent = 'Download JSON';
   try { const t = await f.text(); load(JSON.parse(t)); $('paste').value = t; $('err').textContent = ''; }
   catch (e) { $('pastebox').open = true; $('err').textContent = 'Could not load that file: ' + e.message; }
 };
@@ -518,7 +587,8 @@ function showSample(id) {
   if (window.cytoscape) load(sample);
   else { $('wait').textContent = 'The graph library did not load. Check your connection and reload.'; doc = sample; }
 }
-$('sampleSel').onchange = ev => showSample(ev.target.value);
+let curSample = 'sample';
+$('sampleSel').onchange = ev => { if (!discard()) { ev.target.value = curSample; return; } curSample = ev.target.value; dirty = false; $('dl').textContent = 'Download JSON'; showSample(curSample); };
 showSample('sample');
 }
 </script>

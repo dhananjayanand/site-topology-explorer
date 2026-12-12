@@ -1,5 +1,4 @@
-# CLAUDE.md — site-topology-explorer
-
+#Asset Management Metamodel
 Context for Claude Code sessions working in this repo.
 
 ## What this is
@@ -20,11 +19,10 @@ Four node **domains** (`domain` field):
 | `iec61850` | `IED`, `LogicalDevice`, `LogicalNode` | `IED_X`, `IED_X.LD1`, `IED_X.LD1/<prefix><lnClass><lnInst>` |
 | `site` | Non-OCPP assets; optional `iec61850.sclType` (SCL ConductingEquipment type) and `cim.class` (IEC 61970-301 CIM class) | `=PWR-MSB1-QA3` |
 
-**A transaction is not a node.** It is a `session` hyperedge whose members are one EVSE plus optional Connector, the `ConnectedEV` component, IdToken, ChargingProfile and Tariff (`attributes.transactionId` required). A reservation is a `reserves` hyperedge (IdToken → one EVSE). This is deliberate: those objects *are* relations.
+A transaction is a `session` hyperedge whose members are one EVSE plus optional Connector, the `ConnectedEV` component, IdToken, ChargingProfile and Tariff (`attributes.transactionId` required). 
 
 The live page is published by GitHub Pages from `main` / root at https://dhananjayanand.github.io/site-topology-explorer/. A push to `main` redeploys it in about a minute; there's no build step.
 
-The owner (DJ) works on EV charging infrastructure at protocol depth: OCPP internals, CEC DSA uptime and downtime reporting. Answers and code comments should be grounded in the spec, using exact OCPP field names and section references.
 
 ## Layout
 
@@ -33,7 +31,7 @@ The owner (DJ) works on EV charging infrastructure at protocol depth: OCPP inter
 | `index.html` | The whole viewer in one file: Cytoscape.js 3.30.2 and fcose 2.2.0 from CDNs, with the sample **embedded** in `<script type="application/json" id="sample">` |
 | `data/site_topology.schema.json` | JSON Schema, draft 2020-12, `$id` `urn:ocpp2-project:site-topology:0.2.0` |
 | `data/site_topology_sample.json` | Sample site "Lot A" (invented data): CS01 DC on OCPP 2.1 and CS02 L2 on OCPP 2.0.1, MSB1 + protection IED, buffer battery, TA2/PP1, EPO, FACP, EMS, LAN switch, LTE gateway, cloud CSMS; 115 nodes, 60 hyperedges |
-| `data/site_topology_16evse.json` | Second sample, modelled from the site owner's description (not a drawing): transformer on a pad → switchboard on another pad (2,500 A main; 2 × 1,200 A feeders, 1 × 100 A) → two power cabinets (5 AC-DC + 12 DC-DC modules each; every third DC-DC module is spare, so modules 1, 2, 4, 5, 7, 8, 10, 11 feed that cabinet's 8 EVSEs in order and 3, 6, 9, 12 feed none) = **one** OCPP station with 16 EVSE × 1 connector, 8 charge posts (2 EVSE each), a site controller on the 100 A feeder holding the CSMS link. 118 nodes (10 of them `Base` site nodes), 16 hyperedges + 35 derived. Selectable in the page's **Sample** menu |
+| `data/site_topology_16evse.json` | Second sample, modelled from the site owner's description (not a drawing): transformer on a pad → switchboard on another pad (2,500 A main; 2 × 1,200 A feeders, 1 × 100 A) → two power cabinets (5 AC-DC + 12 DC-DC modules each; every third DC-DC module is spare, so modules 1, 2, 4, 5, 7, 8, 10, 11 feed that cabinet's 8 EVSEs in order and 3, 6, 9, 12 feed none) = **one** OCPP station with 16 EVSE × 1 connector, 8 charge posts (2 EVSE each), a site controller on the 100 A feeder holding the CSMS link. 108 nodes, 6 hyperedges + 35 derived. Selectable in the page's **Sample** menu |
 | `data/ocpp21_components.json` | Names only of the 84 standardized components and their variables, generated from the OCPP 2.1 Appendices CSV (`components.csv`, `dm_components_vars.csv`, `variables.csv`). The validator warns on names outside it (vendor-specific names are legal OCPP). Regenerate when the spec changes |
 | `tools/validate_site_topology.py` | The cross-reference rules JSON Schema can't express, plus `--impact`, `--impact-all`, `--incidence` |
 | `tools/embed_sample.py` | Copies both samples into their `<script type="application/json">` tags in `index.html` (`SAMPLES` map at the top) |
@@ -52,11 +50,11 @@ python3 tools/embed_sample.py --check    # exits 1 if index.html is stale
 python3 -m http.server 8000              # view the page locally at http://localhost:8000/
 ```
 
-**Gotcha:** editing a sample in `data/` does **not** change the page until you run `tools/embed_sample.py`.
+**Editing a sample in `data/` does **not** change the page until you run `tools/embed_sample.py`.**
 
-`schemaVersion` is a `const` (`0.2.0`). A 0.1.0 document is valid 0.2.0 content once you bump that one field.
+`schemaVersion` is a `const` (`0.2.0`).
 
-## Notation (keep it stable)
+## Notation
 
 **OCPP node id:** `<stationId>::[EvseId[#ConnectorId]/]Component[#Instance][.Variable[#varInstance]][@AttributeType]`
 
@@ -92,7 +90,7 @@ Impact consequence: `DataLink#1` or `ELVSupply#1` failing takes `Controller#1` a
 - Annotated in the samples: Transformer, CircuitBreaker, CurrentTransformer, BatteryStorage. Switchboard / Panelboard are left unannotated on purpose: CIM has no switchboard, only EquipmentContainers (`Substation` / `VoltageLevel` / `Bay`), and which one fits is a modelling choice. No `mRID`s are assigned; a derivation rule (e.g. UUIDv5 of the node id) is an open decision.
 - **IEEE 2030.5 is deliberately not used here.** It models DER, metering and pricing as endpoints, not network topology. The CIM classes `PowerElectronicsConnection` / `BatteryUnit` / `PhotoVoltaicUnit` are the newer power-electronics classes; confirm they exist in the CIM version you export to.
 
-### The 16-EVSE sample's modelling choices
+### Pilot site 16-EVSE sample
 
 - **Boundary:** three `ElectricalFeed` instances: #1 and #2 are the cabinet feeders (QA2, QA3), #3 is the house-load feed (QA4) for the site controller and the CSMS link. Part 1 says a station with several feeds must represent which feed supplies each EVSE and the house load.
 - **Standardized:** `ChargingStation`, `EVSE`, `Connector` (with a `ConnectorType` variable: `cNACS` / `cCCS1` from the spec's ConnectorEnumType), `AcDcConverter`, `ElectricalFeed`, `DataLink`, `Controller`.
@@ -100,7 +98,6 @@ Impact consequence: `DataLink#1` or `ELVSupply#1` failing takes `Controller#1` a
 - **Site controller** = the `Controller#1` component (`LocalController` is the other candidate; confirm). Chain: CSMS → `DataLink#1` → `Controller#1` → cabinets → their EVSEs and posts (`CommunicationParent`).
 - **Electrical:** feed → `PowerCabinet#c` → its AC-DC and DC-DC modules; each EVSE's `ElectricalParent` is its own DC-DC module. **The 5 parallel AC-DC modules and the shared DC bus are not a series chain**, so they are not wired to the DC-DC modules: a failed AC-DC module affects only itself. This is optimistic until redundancy groups (AND/OR) exist.
 - **Physical:** converters → their cabinet; EVSE 2n-1 and 2n → `ChargePost#n`. `PhysicalParent` (`contains`) does not spread failures, so a dead post does not take its two EVSEs down in the impact view.
-- **Bases:** each power cabinet and each charge post sits on a `Base` (site class, mechanical; `asset.partNumber` / `serialNumber` / `manufacturer` / `model`), tied to it by a `supports` hyperedge (Base is the source). OCPP components can't have a site node as `parent` (tree tiers are fixed) or `PhysicalParent` (same-station only), so the Base relation has to be a hyperedge. `supports` doesn't spread failures. The ids `=BASE-CAB1/2`, `=BASE-POST1..8` and the lack of part/serial numbers are placeholders.
 - Placeholders: connector types alternate (odd EVSE `cNACS`, even `cCCS1`); the station's location on the site is unstated.
 
 ## Hyperedge types
@@ -120,7 +117,7 @@ Impact consequence: `DataLink#1` or `ELVSupply#1` failing takes `Controller#1` a
 | | `prices` | Tariff → station/EVSE/Connector/IdToken/GroupIdToken |
 | | `signs`, `secures` | issuer Certificate → subject Certificate (acyclic); Certificate → NetworkConnectionProfile / station / component it authenticates |
 | IEC 61850 | `represents` | LogicalNodes → the equipment / OCPP node they model: the SCL `LNode` relation. One edge per equipment lists *all* its LNs. IEC TR 61850-90-8 mapping: DESE → EVSE, DEAO/DEDO → Connector, DEEV → the `ConnectedEV` component |
-| Structure | `contains`, `logical`, `supports`, `colocated` | physical container, logical parent, mechanical support (a site `Base` → the equipment it carries; the Base is only ever a source), undirected grouping |
+| Structure | `contains`, `logical`, `colocated` | physical container, logical parent, undirected grouping |
 
 LN classes the sample uses: XCBR, CSWI, PTOC, PTRC, MMXU, MMTR, TCTR, ZBAT, ZINV (IEC 61850-7-4 / 7-420 families); DRCC = DER supervisory control (7-420); DESE, DEAO, DEDO, DEEV from IEC TR 61850-90-8:2016 Annex C (transitional namespace). Data objects per LN are **not** modelled beyond optional `dataObjects[]`.
 
@@ -174,10 +171,9 @@ python3 tools/validate_site_topology.py $S $D --impact-all /tmp/impact.json
 
 - It stays one self-contained file: no build, no bundler, libraries pinned from cdnjs or jsdelivr. If fcose fails to load, the page falls back to the built-in `cose` layout.
 - Values from loaded JSON are **text, never markup**: use the `esc()` helper or `textContent`.
-- It is light-only (pastel on white) and stacks under 900px.
-- Palette: **pastel on white**, light only (no dark theme): white ground, soft charcoal ink `#3b3f4a`, pastel fills (coral `--brick`, amber, mint `--teal`, lilac `--violet`, sky `--blue` = IEC 61850, rose = OCPP objects), pale lavender-grey for OCPP device-model nodes. Text on filled nodes is ink, never white. Font: Schibsted Grotesk.
+- It reads well in light and dark themes, follows `prefers-color-scheme`, and stacks under 900px.
+- Palette: stone `#e7e4df`, ink, brick `#c8371e`, white panels; night `#171513`; blue = IEC 61850, rose = OCPP objects. Font: Schibsted Grotesk.
 - **Lenses** (select at top) pick an edge-type set; only endpoints of visible edges and their containers are drawn, so each lens is a readable subgraph. `Electrical single-line` uses the **layered** layout (longest-path depth over `feeds`, each top-level container in its own column lane so boxes never overlap). `focus()` widens to "Everything" when a searched node isn't in the current lens.
-- **Select / deselect buttons:** the chip area has an "All edge types" row (Select all / Deselect all) and an `all` / `none` pair at the start of every layer row, including the hierarchy row. They edit the same `shown` / `shownVia` sets as the chips (click handler on `#chips`, `data-sel`).
 - **OCPP 2.1 hierarchy chips:** a fifth chip row (`VIA` in the script) has one chip per hierarchy variable, each with its own colour and line style (ElectricalParent orange solid, CommunicationParent teal dashed, PhysicalParent violet dotted, LogicalParent grey dotted). Derived edges and their diamonds take that colour (heavier line, larger diamond, variable name as label), so they stand out from asserted edges; a chip hides just that variable's edges. With the edge-type chip for `feeds` / `communicates` / `contains` / `logical` also off, nothing of that type is drawn.
 - **Nesting vs. edges:** an `ocppObject` is nested in the nearest ancestor it shares no hyperedge with (`parentOf` / `buildCoEnds`). Otherwise a NetworkConnectionProfile that `configures` its own NetworkConfiguration component would be drawn inside its target and the edge would look sourceless. This only changes the drawing; `parent` in the data is untouched.
 - Edge-type registry (`LAYERS`, `STY`, `LENSES`) is at the top of the script; adding a hyperedge type means a schema enum value, a validator rule, and one entry in each.
