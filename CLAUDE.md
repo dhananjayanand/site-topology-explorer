@@ -4,12 +4,23 @@ Context for Claude Code sessions working in this repo.
 
 ## What this is
 
-A notation, schema, validator and interactive viewer for **charging-site topology**. It joins the OCPP 2.0.1/2.1 device model (station → EVSE → connector, plus components and variables) with non-OCPP site assets: switchgear, transformers, EMS, fire alarm panel, network gateway.
+A notation, schema, validator and interactive viewer for **charging-site topology**. It joins the OCPP 2.0.1/2.1 device model (station → EVSE → connector, plus components and variables) with OCPP operational objects (tokens, charging profiles, tariffs, certificates…), the IEC 61850 information model (IED → logical device → logical node), and non-OCPP site assets: switchgear, transformers, battery, EMS, fire alarm panel, network gear.
 
 The model is a **containment tree plus typed hyperedges**:
 
 - **Containment:** each node's single `parent` field. Never a hyperedge.
-- **Every other relationship:** an entry in `hyperedges[]` with a `type`, `sources` and `targets` (or `members` for undirected `colocated`), plus optional `attributes` and `evidence`.
+- **Every other relationship:** an entry in `hyperedges[]` with a `type`, `sources` and `targets` (or `members` for the undirected `colocated` and `session`), plus optional `attributes` and `evidence`.
+
+Four node **domains** (`domain` field):
+
+| Domain | What | Id |
+|---|---|---|
+| `ocpp` | OCPP device model: `ChargingStation`, `EVSE`, `Connector`, `Component`, `Variable` (with `characteristics` / `attribute` = VariableCharacteristicsType / VariableAttributeType) | `<stationId>::<§2.20 shorthand>[.Var][@Attr]` |
+| `ocppObject` | OCPP operational objects: `IdToken`, `GroupIdToken`, `ChargingProfile`, `Tariff`, `Certificate`, `NetworkConnectionProfile`, `DERControl`, `VariableMonitor`, `Vehicle` | `<stationId\|CSMS>::<Kind>:<key>` |
+| `iec61850` | `IED`, `LogicalDevice`, `LogicalNode` | `IED_X`, `IED_X.LD1`, `IED_X.LD1/<prefix><lnClass><lnInst>` |
+| `site` | Non-OCPP assets, IEC 81346 reference designations; optional `iec61850.sclType` (SCL ConductingEquipment type) | `=PWR-MSB1-QA3` |
+
+**A transaction is not a node.** It is a `session` hyperedge whose members are one EVSE plus optional Connector, IdToken, ChargingProfile, Tariff and Vehicle (`attributes.transactionId` required). A reservation is a `reserves` hyperedge (IdToken → one EVSE). This is deliberate: those objects *are* relations.
 
 The live page is published by GitHub Pages from `main` / root at https://dhananjayanand.github.io/site-topology-explorer/. A push to `main` redeploys it in about a minute; there's no build step.
 
@@ -20,9 +31,9 @@ The owner (DJ) works on EV charging infrastructure at protocol depth: OCPP inter
 | Path | Role |
 |---|---|
 | `index.html` | The whole viewer in one file: Cytoscape.js 3.30.2 and fcose 2.2.0 from CDNs, with the sample **embedded** in `<script type="application/json" id="sample">` |
-| `data/site_topology.schema.json` | JSON Schema, draft 2020-12, `$id` `urn:ocpp2-project:site-topology:0.1.0` |
-| `data/site_topology_sample.json` | Sample site "Lot A" (invented data): 2 stations (CS01 DC on OCPP 2.1, CS02 L2 on OCPP 2.0.1), MSB1, TA2/PP1, EPO, FACP, EMS, LTE gateway |
-| `tools/validate_site_topology.py` | The cross-reference rules JSON Schema can't express, plus `--impact` and `--incidence` |
+| `data/site_topology.schema.json` | JSON Schema, draft 2020-12, `$id` `urn:ocpp2-project:site-topology:0.2.0` |
+| `data/site_topology_sample.json` | Sample site "Lot A" (invented data): CS01 DC on OCPP 2.1 and CS02 L2 on OCPP 2.0.1, MSB1 + protection IED, buffer battery, TA2/PP1, EPO, FACP, EMS, LAN switch, LTE gateway, cloud CSMS; 115 nodes, 60 hyperedges |
+| `tools/validate_site_topology.py` | The cross-reference rules JSON Schema can't express, plus `--impact`, `--impact-all`, `--incidence` |
 | `tools/embed_sample.py` | Copies `data/site_topology_sample.json` into `index.html` |
 
 ## Commands
@@ -32,6 +43,7 @@ pip install jsonschema                     # only dependency for the tools
 S=data/site_topology.schema.json; D=data/site_topology_sample.json
 python3 tools/validate_site_topology.py $S $D                    # expect: 0 errors, 0 warnings
 python3 tools/validate_site_topology.py $S $D --impact =SAF-EPO1 # down / inhibited / offline sets
+python3 tools/validate_site_topology.py $S $D --impact-all out.json  # impact of every node, for the JS parity check
 python3 tools/validate_site_topology.py $S $D --incidence out.csv
 python3 tools/embed_sample.py            # after editing the sample, then commit both files
 python3 tools/embed_sample.py --check    # exits 1 if index.html is stale
@@ -39,6 +51,8 @@ python3 -m http.server 8000              # view the page locally at http://local
 ```
 
 **Gotcha:** editing `data/site_topology_sample.json` does **not** change the page until you run `tools/embed_sample.py`.
+
+`schemaVersion` is a `const` (`0.2.0`). A 0.1.0 document is valid 0.2.0 content once you bump that one field.
 
 ## Notation (keep it stable)
 
@@ -50,17 +64,46 @@ python3 -m http.server 8000              # view the page locally at http://local
 - `/ # @ . :` and whitespace are reserved in names and instances. The OCPP wire schema allows them; escaping is not implemented.
 - OCPP names are case-insensitive, so id uniqueness and lookups are case-insensitive.
 
+**OCPP object id:** `<scope>::<Kind>:<key>`, scope = a stationId (stored on / negotiated with that station) or `CSMS` (owned by the CSMS, shared across stations). The `:` after the kind can't clash with device-model ids because `:` is reserved there. Station-scoped objects are contained in a node of the same station (Vehicle: in its Connector); CSMS-scoped ones in a site node. `data` mirrors OCPP field names (`ChargingProfileType`, `IdTokenType`, `NetworkConnectionProfileType`, `VariableMonitoringType`, …).
+
+**IEC 61850 id:** IED `IED_MSB1`; LD `IED_MSB1.LD1`; LN `IED_MSB1.LD1/QA3XCBR1` where the LN name is `lnPrefix + lnClass + lnInst` (IEC 61850-7-2). Not the standard's concatenated `LDName/LNName` object reference; `.` and `/` here are just separators. Every LD would also hold LLN0/LPHD; the sample omits them.
+
 **Site node id:** an IEC 81346-style reference designation (`=` function, `-` product, `+` location), e.g. `=PWR-MSB1-QA3`. The letter codes in the sample are illustrative.
 
 **`ocpp` object:** the wire `ComponentType` / `VariableType` copied exactly (name and instance maxLength 50). The schema is deliberately stricter than the wire on one point: `evse.id` and `connectorId` must be ≥ 1, as the Information Model says, while the wire schema only says "integer".
 
+## Hyperedge types
+
+| Layer | Type | Meaning / allowed ends |
+|---|---|---|
+| Electrical | `feeds` | directed energy flow. **One edge = one IEC 61850 ConnectivityNode** (put its SCL path in `attributes.connectivityNode`); `attributes.bidirectional` marks V2X / BESS paths |
+| | `protects`, `trips`, `gates`, `meters` | protective device covers / can open / allows-inhibits / measures. `trips` from a PTRC LN must hit an XCBR/XSWI LN; `meters` from an LN must be TCTR/TVTR/MMXU/MMTR/MSQI |
+| Control & data | `limits` | EMS or **ChargingProfile** → ChargingStation/EVSE. Purpose rule (Part 2 §K01): `ChargingStationMaxProfile` / `ChargingStationExternalConstraints` → the station (`evseId` 0); `TxProfile` → an EVSE; `TxDefaultProfile` → either |
+| | `controls` | CSWI → XCBR/XSWI; CSMS (site) → ChargingProfile/DERControl; DERControl → station/EVSE |
+| | `configures`, `monitors` | NetworkConnectionProfile → NetworkConfiguration component; VariableMonitor → Variable/Component |
+| | `communicates` | data path; sources are the hub whose loss takes targets offline |
+| OCPP | `authorizes` | IdToken/GroupIdToken → EVSE/Connector/ChargingStation where accepted |
+| | `groups` | GroupIdToken → member IdTokens |
+| | `session` | **members**: exactly one EVSE, ≤1 Connector (on that EVSE), ≤1 IdToken, ≤1 Vehicle, any ChargingProfiles/Tariff; all one station; a TxProfile's `data.transactionId` must equal `attributes.transactionId` |
+| | `reserves` | ≤1 IdToken + ≤1 GroupIdToken → exactly one EVSE |
+| | `prices` | Tariff → station/EVSE/Connector/IdToken/GroupIdToken |
+| | `signs`, `secures` | issuer Certificate → subject Certificate (acyclic); Certificate → NetworkConnectionProfile / station / component it authenticates |
+| | `couples` | Vehicle → Connector/EVSE (ISO 15118 link) |
+| IEC 61850 | `represents` | LogicalNodes → the equipment / OCPP node they model: the SCL `LNode` relation. One edge per equipment lists *all* its LNs. IEC TR 61850-90-8 mapping: DESE → EVSE, DEAO/DEDO → Connector, DEEV → Vehicle |
+| Structure | `contains`, `logical`, `colocated` | physical container, logical parent, undirected grouping |
+
+LN classes the sample uses: XCBR, CSWI, PTOC, PTRC, MMXU, MMTR, TCTR, ZBAT, ZINV (IEC 61850-7-4 / 7-420 families); DRCC = DER supervisory control (7-420); DESE, DEAO, DEDO, DEEV from IEC TR 61850-90-8:2016 Annex C (transitional namespace). Data objects per LN are **not** modelled beyond optional `dataObjects[]`.
+
+**Unverified against the spec text** (flagged in node `notes`): the OCPP 2.1 component names `DERCtrlr` and `V2XChargingCtrlr`, and the `PriorityCharging` / `LocalGeneration` ChargingProfilePurpose values. Check them against Part 2 before relying on them.
+
 ## Invariants the validator enforces (don't weaken them)
 
-1. An OCPP node's `id` equals the canonical id derived from its `ocpp` key.
-2. Tier parents are fixed: Variable → its component; Component → the tier its `evse` field names; Connector → EVSE; EVSE → ChargingStation. A ChargingStation's parent may be a site node (or null). A site node can never sit inside an OCPP node.
+1. A node's `id` equals the canonical id derived from its own keys (`ocpp`; `scope`+`kind`+`key`; `ied`/`ldInst`/`lnClass`…).
+2. Tier parents are fixed: Variable → its component; Component → the tier its `evse` field names; Connector → EVSE; EVSE → ChargingStation. A ChargingStation's parent may be a site node (or null). A site node can never sit inside a non-site node. IED → site node; LD → its IED; LN → its LD. Station-scoped objects sit in their own station.
 3. The containment tree is acyclic. Every reference resolves.
 4. `reportedParents` (OCPP 2.1 XxxParent values, one array entry per variable instance) are lifted into **derived** hyperedges, one per (type, parent): ElectricalParent→`feeds`, CommunicationParent→`communicates`, PhysicalParent→`contains`, LogicalParent→`logical`. Derived ids start with `~`.
-5. **Boundary landing (warning):** a hyperedge with both site and OCPP members must land on the right OCPP components:
+5. **Endpoint kinds** per type (table above) are **errors**.
+6. **Boundary landing (warning):** a hyperedge with both site and OCPP members must land on the right OCPP components:
 
    | Type | Allowed OCPP ends |
    |---|---|
@@ -70,37 +113,57 @@ python3 -m http.server 8000              # view the page locally at http://local
    | `limits` | ChargingStation, EVSE, LocalController |
    | `communicates` | ChargingStation, LocalController, DataLink, NetworkConfiguration |
 
-6. **Evidence (warning):** a site↔OCPP hyperedge with no `evidence` is flagged, because OCPP can't observe these links. This is where CEC DSA excluded-downtime attestation hangs.
+7. **Evidence (warning):** a site↔OCPP hyperedge with no `evidence` is flagged, because OCPP can't observe these links. This is where CEC DSA excluded-downtime attestation hangs.
+8. **IEC 61850 (warnings):** an XCBR must be bound to a CircuitBreaker, TCTR to a CurrentTransformer, ZBAT to BatteryStorage, etc.; DESE/DEAO/DEDO/DEEV to the matching OCPP kind; `iec61850.sclType` must suit the site class; two profiles with the same (target, purpose, stackLevel) are ambiguous.
 
 ## Impact semantics (Python and JS must agree)
 
-The impact query is implemented twice, as `Topology.impact()` in the validator and `impact()` in `index.html`. Change both together, and check the results match for `=SAF-EPO1`, `=PWR-MSB1-QA4`, `CS01::AcDcConverter#1`, `=SAF-FACP1` and `=COM-KF1`.
+The impact query is implemented twice, as `Topology.impact()` in the validator and `impact()` in `index.html`. Change both together, then run the parity check below.
 
-- `feeds`, `trips` and containment spread **down**; `gates` gives **inhibited**; `communicates` gives **offline**. Precedence is down > inhibited > offline. `contains`, `limits`, `meters` and `colocated` don't spread.
+- `feeds`, `trips` and containment spread **down**; `gates` gives **inhibited**; `communicates` gives **offline**, and **offline keeps spreading along further `communicates` edges** (LAN switch → IED → measuring LN). Precedence is down > inhibited > offline. Everything else (`contains`, `limits`, `meters`, `controls`, `represents`, `colocated`, all OCPP relationship types) doesn't spread.
+- **Soft containment:** under a *down* parent, `iec61850` nodes and `ocppObject`s (except `Vehicle`, which shares its Connector's fate) go **offline**, not down. An IED losing supply does not operate its breaker; a ChargingProfile survives a station outage.
+- **Switching LNs:** an XCBR/XSWI logical node in state *down* (queried directly, or reached via `trips`) has *operated*, so the equipment named by its `represents` edge goes down. This is how `PTRC → XCBR LN → =PWR-MSB1-QA3 → CS01` works.
 - A station whose `ElectricalFeed` is down **and that reports no ElectricalParent hierarchy** is assumed entirely down, and the output says so. This is the OCPP 2.0.1 case (CS02).
 - An inhibited or offline component carries that state to its station.
 - A station whose EVSEs are all down rolls up to down.
+- **Affected:** every `session` or `reserves` hyperedge with a down member/target is listed (a transaction is interrupted, a reservation can't be honoured).
 
-Expected on the sample: `=SAF-EPO1` takes both stations and all 4 EVSEs down, plus QA3, QA4, TA2, PP1-QA1 and PP1-QA2. `CS01::AcDcConverter#1` takes only `CS01::1/EVSE` down.
+Expected on the sample: `=SAF-EPO1` takes both stations and all 4 EVSEs down, plus QA3, QA4, TA2, PP1-QA1 and PP1-QA2, and affects TXN1 and RS1. `CS01::AcDcConverter#1` takes only `CS01::1/EVSE` down. `IED_MSB1.LD1/QA3PTRC1` takes `=PWR-MSB1-QA3`, CS01 and TXN1 down.
+
+**Parity check** (run after any impact change; the page exposes `window.__impact(id)` for it):
+
+```bash
+python3 tools/validate_site_topology.py $S $D --impact-all /tmp/impact.json
+# serve the repo, copy /tmp/impact.json beside index.html, then in the page console:
+#   const py = await (await fetch('/impact.json')).json();
+#   Object.entries(py).filter(([id, w]) => JSON.stringify(Object.entries(__impact(id).state).sort()) !== JSON.stringify(Object.entries(w.state).sort())).length   // expect 0
+```
 
 ## Page conventions (`index.html`)
 
 - It stays one self-contained file: no build, no bundler, libraries pinned from cdnjs or jsdelivr. If fcose fails to load, the page falls back to the built-in `cose` layout.
 - Values from loaded JSON are **text, never markup**: use the `esc()` helper or `textContent`.
 - It reads well in light and dark themes, follows `prefers-color-scheme`, and stacks under 900px.
-- Palette: stone `#e7e4df`, ink, brick `#c8371e`, white panels; night `#171513`. Font: Schibsted Grotesk.
-- Test it headless with Playwright: load `index.html`, check there are no `pageerror` events and that `#stats` shows the counts, then type a node id into `#q` and read `#imp`.
+- Palette: stone `#e7e4df`, ink, brick `#c8371e`, white panels; night `#171513`; blue = IEC 61850, rose = OCPP objects. Font: Schibsted Grotesk.
+- **Lenses** (select at top) pick an edge-type set; only endpoints of visible edges and their containers are drawn, so each lens is a readable subgraph. `Electrical single-line` uses the **layered** layout (longest-path depth over `feeds`, each top-level container in its own column lane so boxes never overlap). `focus()` widens to "Everything" when a searched node isn't in the current lens.
+- Edge-type registry (`LAYERS`, `STY`, `LENSES`) is at the top of the script; adding a hyperedge type means a schema enum value, a validator rule, and one entry in each.
+- Test it with the built-in browser or Playwright: load `index.html`, check there are no console errors and that `#stats` shows the counts, switch `#lens`, then type a node id into `#q` and read `#imp`.
 
 ## Spec references
 
 - OCPP 2.1 Ed.2 Part 1 ch. 4, "Device Model hierarchy" (new in 2.1): the four XxxParent variables, plus `Label`.
-- OCPP 2.1 Ed.2 Part 2 §2.20: their value format and read-only variable definitions.
+- OCPP 2.1 Ed.2 Part 2 §2.20: their value format and read-only variable definitions. §K01: ChargingProfile purposes and stack levels.
 - OCPP 2.0.1 Ed.4 Part 1: the 3-tier model and ComponentType / VariableType / EVSEType.
 - Boundary components (`ElectricalFeed`, `UpstreamProtectionTrigger`, `LocalAvailabilitySensor`, `OverCurrentProtection`, `RCD`, `PowerContactor`, `AcDcConverter`, `DistributionPanel`, `LocalController`) come from the standardized component list.
+- IEC 61850-6 (SCL): Substation / VoltageLevel / Bay / ConductingEquipment / Terminal / ConnectivityNode / LNode. IEC 61850-7-4, -7-420 (DER LNs), IEC TR 61850-90-8:2016 (E-mobility: DESE, DEAO, DEDO, DEEV). IEC 63584-210:2025 is OCPP 2.1.
+- OCA whitepaper "OCPP and IEC 61850: a winning team" (2023) on combining the two.
 
 ## Open items / next steps
 
+- Export IEC 61850 SCL (`Substation` section from `site` nodes + `feeds` as ConnectivityNodes + `represents` as `LNode`). The mapping was designed to make this mechanical.
 - Warn when a `contains` hyperedge only repeats a node's `parent`.
 - Add `--export dot` (Graphviz clusters plus diamond hyperedge nodes), `--export cyjs` (Cytoscape Desktop; compound nodes won't import there, use Groups) and `--export hif` (HyperNetX/XGI; containment becomes `contains` hyperedges).
+- Model Data Objects/Attributes of key LNs (`Pos`, `Beh`, `Health`) and bind OCPP Variables to them with a `represents` edge (variable-level mapping, not just component-level).
+- Verify the unverified OCPP 2.1 names listed above; add the rest of the 2.1 objects (battery swap, payment, periodic event streams, dynamic schedules).
 - Design an escaping scheme for reserved characters in OCPP names.
-- Add a CI workflow that runs the validator on `data/` and `tools/embed_sample.py --check`.
+- Add a CI workflow that runs the validator on `data/`, `tools/embed_sample.py --check`, and the impact parity check.

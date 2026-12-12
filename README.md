@@ -1,6 +1,11 @@
 # Site topology explorer
 
-An interactive viewer for a charging-site topology modelled as a containment tree plus typed hyperedges. It shows OCPP 2.0.1/2.1 device-model components (station → EVSE → connector) together with non-OCPP site assets: switchgear, transformers, EMS, fire alarm panel, network gateway.
+An interactive viewer and JSON format for a charging-site topology, modelled as a containment tree plus typed hyperedges. It joins four views of the same site:
+
+- the **OCPP 2.0.1/2.1 device model** (station → EVSE → connector → components → variables),
+- **OCPP operational objects** (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor, Vehicle), with transactions and reservations as hyperedges,
+- the **IEC 61850** information model (IED → logical device → logical node), bound to equipment the way SCL `LNode` does,
+- **site assets**: switchgear, transformers, battery, EMS, fire alarm panel, network gear.
 
 **Live page:** `https://<your-user>.github.io/site-topology-explorer/` (once GitHub Pages is on, see below)
 
@@ -8,10 +13,11 @@ The page opens on a sample site, *Lot A*. Its data is invented for illustration.
 
 ## What it does
 
-- **Containment** draws as nested boxes: OCPP stations hold their EVSEs and components. You can switch to whole-site nesting or none.
-- **Hyperedges** draw as diamonds joined to their members, with arrows pointing at targets. The types are `feeds`, `trips`, `gates`, `limits`, `communicates`, `meters`, `contains`, `logical` and `colocated`, and each can be turned on or off.
+- **Lenses** isolate one layer: Electrical single-line (layered top-down flow), IEC 61850 bindings, OCPP device model, OCPP sessions & smart charging, Security & network, or Everything.
+- **Containment** draws as nested boxes: OCPP stations hold their EVSEs, components and objects; IEDs hold their logical devices and nodes. You can switch to whole-site nesting or none.
+- **Hyperedges** draw as diamonds joined to their members, with arrows pointing at targets. 22 types in five layers (electrical, control & data, OCPP relationships, IEC 61850, structure); each can be turned on or off.
 - **Derived hyperedges** are built from a station's own OCPP 2.1 `ElectricalParent` / `CommunicationParent` / `PhysicalParent` / `LogicalParent` values. They draw as faded diamonds.
-- **Impact query:** tap any node to see what goes *down* (de-energized), *inhibited* (gated) or *offline* (lost data path) if it fails or operates.
+- **Impact query:** tap any node to see what goes *down* (de-energized or opened), *inhibited* (gated) or *offline* (lost data path) if it fails or operates, which IEC 61850 logical nodes lose function, and which transactions and reservations are affected. For example, tapping the protection-trip LN `QA3PTRC1` opens `QA3XCBR1`, then breaker `=PWR-MSB1-QA3`, then de-energizes CS01 and interrupts its session.
 - **Your own data:** use **Load JSON**, or paste a file that follows `data/site_topology.schema.json`.
 
 ## Repository layout
@@ -19,9 +25,10 @@ The page opens on a sample site, *Lot A*. Its data is invented for illustration.
 | Path | What it is |
 |---|---|
 | `index.html` | The page. Self-contained, with the sample embedded. Loads Cytoscape.js and fcose from public CDNs. |
-| `data/site_topology.schema.json` | JSON Schema (draft 2020-12) for the topology format |
+| `data/site_topology.schema.json` | JSON Schema (draft 2020-12) for the topology format, version 0.2.0 |
 | `data/site_topology_sample.json` | The sample site shown by the page |
 | `tools/validate_site_topology.py` | Cross-reference validator, impact query and incidence-table export |
+| `tools/embed_sample.py` | Copies the sample into `index.html` |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are |
 
 ## Publish with GitHub Pages
@@ -47,14 +54,21 @@ pip install jsonschema
 python3 tools/validate_site_topology.py data/site_topology.schema.json data/site_topology_sample.json
 python3 tools/validate_site_topology.py data/site_topology.schema.json data/site_topology_sample.json --impact =PWR-MSB1-QA4
 python3 tools/validate_site_topology.py data/site_topology.schema.json data/site_topology_sample.json --incidence incidence.csv
+python3 tools/embed_sample.py   # after editing the sample
 ```
 
 ## Notation
 
-- **OCPP nodes:** `<stationId>::[EvseId[#ConnectorId]/]Component[#Instance]`, which is the OCPP 2.1 Part 2 §2.20 hierarchy shorthand with a station prefix. Examples: `CS01::ChargingStation`, `CS01::1/EVSE`, `CS01::1#1/Connector`, `CS01::AcDcConverter#1`. Variables append `.Variable[#instance][@AttributeType]`, e.g. `CS01::1/EVSE.Power@MaxSet`.
-- **Site nodes:** IEC 81346-style reference designations, e.g. `=PWR-MSB1-QA3`. The letter codes in the sample are illustrative.
+- **OCPP device-model nodes:** `<stationId>::[EvseId[#ConnectorId]/]Component[#Instance]`, which is the OCPP 2.1 Part 2 §2.20 hierarchy shorthand with a station prefix. Examples: `CS01::ChargingStation`, `CS01::1/EVSE`, `CS01::1#1/Connector`, `CS01::AcDcConverter#1`. Variables append `.Variable[#instance][@AttributeType]`, e.g. `CS01::1/EVSE.Power@MaxSet`.
+- **OCPP objects:** `<stationId|CSMS>::<Kind>:<key>`, e.g. `CS01::ChargingProfile:100`, `CSMS::IdToken:RFID-04A1B2C3`. The `data` field uses OCPP's own field names.
+- **IEC 61850 nodes:** `IED_MSB1`, `IED_MSB1.LD1`, `IED_MSB1.LD1/QA3XCBR1` (LN name = prefix + class + instance).
+- **Site nodes:** IEC 81346-style reference designations, e.g. `=PWR-MSB1-QA3`, with an optional `iec61850.sclType` such as `CBR` or `PTR`. The letter codes in the sample are illustrative.
 - **Containment:** each node's single `parent`.
-- **Every other relationship:** an entry in `hyperedges[]` with `type`, `sources`/`targets` (or `members` for `colocated`), plus optional `attributes` and `evidence`.
+- **Every other relationship:** an entry in `hyperedges[]` with `type`, `sources`/`targets` (or `members` for `colocated` and `session`), plus optional `attributes` and `evidence`.
+- **Transactions and reservations are hyperedges, not nodes.** A `session` edge ties one EVSE to its connector, IdToken, charging profile, tariff and vehicle.
+- **A `feeds` edge is one IEC 61850 ConnectivityNode.** The `represents` edge is the SCL `LNode` binding between logical nodes and the equipment (or OCPP EVSE/connector, per IEC TR 61850-90-8) they model.
+
+See `CLAUDE.md` for the full list of hyperedge types, the rules the validator enforces, and the impact semantics.
 
 ## Third-party libraries
 

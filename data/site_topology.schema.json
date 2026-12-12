@@ -1,25 +1,47 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ocpp2-project:site-topology:0.1.0",
+  "$id": "urn:ocpp2-project:site-topology:0.2.0",
   "title": "SiteTopology",
-  "description": "Charging-site topology = containment tree (nodes[].parent) + typed hyperedges. OCPP nodes reuse OCPP ComponentType/VariableType keys verbatim, and their ids extend the OCPP 2.1 device-model hierarchy shorthand '[EvseId[#ConnectorId]/]Component[#Instance]' (Part 2 §2.20) with a station prefix so they are unique site-wide. Non-OCPP assets (switchgear, transformers, EMS, safety systems) use IEC 81346-style reference designations. Cross-reference rules (ids resolve, canonical OCPP ids, acyclic tree, reported-parent lifting, boundary landing) are not expressible in JSON Schema and are enforced by validate_site_topology.py.",
+  "description": "Charging-site topology = containment tree (nodes[].parent) + typed hyperedges, in four node domains. 'ocpp': the OCPP 2.1 device model (ChargingStation / EVSE / Connector / Component / Variable); ids extend the Part 2 §2.20 shorthand '[EvseId[#ConnectorId]/]Component[#Instance]' with a station prefix. 'ocppObject': OCPP operational objects that device-model hierarchy cannot hold but that take part in relationships (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor, Vehicle); ids are '<stationId|CSMS>::<Kind>:<key>'. 'iec61850': the IEC 61850 information model (IED > LogicalDevice > LogicalNode), bound to equipment by 'represents' hyperedges (the SCL LNode relation). 'site': non-OCPP assets with IEC 81346-style reference designations, optionally annotated with their IEC 61850 SCL ConductingEquipment type. A transaction is not a node: it is a 'session' hyperedge over EVSE, Connector, IdToken, ChargingProfile, Tariff and Vehicle. A reservation is a 'reserves' hyperedge. Cross-reference rules (ids resolve, canonical ids, acyclic tree, endpoint kinds per edge type, reported-parent lifting, boundary landing) are not expressible in JSON Schema and are enforced by validate_site_topology.py.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "site", "nodes", "hyperedges"],
+  "required": [
+    "schemaVersion",
+    "site",
+    "nodes",
+    "hyperedges"
+  ],
   "properties": {
-    "schemaVersion": { "const": "0.1.0" },
+    "schemaVersion": {
+      "const": "0.2.0"
+    },
     "site": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name"],
+      "required": [
+        "id",
+        "name"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "name": { "type": "string", "maxLength": 200 },
-        "timezone": { "type": "string", "description": "IANA zone, e.g. America/Los_Angeles" },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA zone, e.g. America/Los_Angeles"
+        },
         "programIds": {
           "type": "array",
           "description": "Program / grant identifiers this site reports under.",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -28,17 +50,28 @@
       "minItems": 1,
       "items": {
         "oneOf": [
-          { "$ref": "#/$defs/OcppNode" },
-          { "$ref": "#/$defs/SiteNode" }
+          {
+            "$ref": "#/$defs/OcppNode"
+          },
+          {
+            "$ref": "#/$defs/OcppObjectNode"
+          },
+          {
+            "$ref": "#/$defs/IecNode"
+          },
+          {
+            "$ref": "#/$defs/SiteNode"
+          }
         ]
       }
     },
     "hyperedges": {
       "type": "array",
-      "items": { "$ref": "#/$defs/Hyperedge" }
+      "items": {
+        "$ref": "#/$defs/Hyperedge"
+      }
     }
   },
-
   "$defs": {
     "NodeId": {
       "type": "string",
@@ -47,39 +80,66 @@
       "pattern": "^\\S+$",
       "description": "OCPP node: '<stationId>::<OCPP 2.1 shorthand>[.<Variable>[#<varInstance>]][@<AttributeType>]', e.g. 'CS01::ChargingStation', 'CS01::2/EVSE', 'CS01::2#1/Connector', 'CS01::2/Meter#1', 'CS01::ElectricalFeed.Power@MaxSet'. Must equal the canonical id the validator derives from 'ocpp'. Site node: its reference designation, e.g. '=PWR-MSB1-QA3'."
     },
-
     "OcppShorthand": {
       "type": "string",
       "description": "OCPP 2.1 Part 2 §2.20 value format for XxxParent variables: [EvseId[#ConnectorId]/]Component[#Instance]. Station-scoped: it cannot point outside its own Charging Station.",
       "pattern": "^(?:[1-9][0-9]*(?:#[1-9][0-9]*)?/)?[^/#\\s]+(?:#[^/#\\s]+)?$"
     },
-
     "CommonNodeProps": {
       "type": "object",
       "properties": {
-        "id": { "$ref": "#/$defs/NodeId" },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
         "parent": {
           "description": "Single containment/addressing parent. OCPP nodes: the OCPP tier parent (Variable→Component→Connector/EVSE/Station tier); a ChargingStation's parent may be a site node (pad, room). Site nodes: physical location containment. null only for roots.",
-          "oneOf": [ { "$ref": "#/$defs/NodeId" }, { "type": "null" } ]
+          "oneOf": [
+            {
+              "$ref": "#/$defs/NodeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
-        "label": { "type": "string", "maxLength": 200 },
-        "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
-        "notes": { "type": "string" }
+        "label": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string"
+        }
       },
-      "required": ["id", "parent"]
+      "required": [
+        "id",
+        "parent"
+      ]
     },
-
     "EVSEType": {
       "description": "Mirrors OCPP EVSEType. The wire schema types id as a bare integer; the Information Model says id > 0, enforced here.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "properties": {
-        "id": { "type": "integer", "minimum": 1 },
-        "connectorId": { "type": "integer", "minimum": 1 }
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "connectorId": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
-
     "OcppName": {
       "type": "string",
       "minLength": 1,
@@ -87,32 +147,46 @@
       "pattern": "^[^/#@.\\s]+$",
       "description": "OCPP name/instance (maxLength 50, case-insensitive). '/', '#', '@', '.' and whitespace are reserved by the shorthand notation; the OCPP wire schema itself does not forbid them, so a station using them cannot be represented without escaping."
     },
-
     "ComponentType": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
-        "name": { "$ref": "#/$defs/OcppName" },
-        "instance": { "$ref": "#/$defs/OcppName" },
-        "evse": { "$ref": "#/$defs/EVSEType" }
+        "name": {
+          "$ref": "#/$defs/OcppName"
+        },
+        "instance": {
+          "$ref": "#/$defs/OcppName"
+        },
+        "evse": {
+          "$ref": "#/$defs/EVSEType"
+        }
       }
     },
-
     "VariableType": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
-        "name": { "$ref": "#/$defs/OcppName" },
-        "instance": { "$ref": "#/$defs/OcppName" }
+        "name": {
+          "$ref": "#/$defs/OcppName"
+        },
+        "instance": {
+          "$ref": "#/$defs/OcppName"
+        }
       }
     },
-
     "OcppRef": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["stationId", "component"],
+      "required": [
+        "stationId",
+        "component"
+      ],
       "properties": {
         "stationId": {
           "type": "string",
@@ -121,128 +195,437 @@
           "pattern": "^[^/#@.:\\s]+$",
           "description": "Charging Station identity as carried in the WebSocket URL path (there is no payload field for it)."
         },
-        "component": { "$ref": "#/$defs/ComponentType" },
-        "variable": { "$ref": "#/$defs/VariableType" },
-        "attributeType": { "enum": ["Actual", "Target", "MinSet", "MaxSet"] }
+        "component": {
+          "$ref": "#/$defs/ComponentType"
+        },
+        "variable": {
+          "$ref": "#/$defs/VariableType"
+        },
+        "attributeType": {
+          "enum": [
+            "Actual",
+            "Target",
+            "MinSet",
+            "MaxSet"
+          ]
+        }
       },
-      "dependentRequired": { "attributeType": ["variable"] }
+      "dependentRequired": {
+        "attributeType": [
+          "variable"
+        ]
+      }
     },
-
     "ReportedParents": {
       "type": "object",
       "description": "Values of the OCPP 2.1 hierarchy variables as reported by the station (GetVariables / NotifyReport). One array entry per variable instance. The validator lifts each into a derived hyperedge: electrical→feeds, communication→communicates, physical→contains, logical→logical.",
       "additionalProperties": false,
       "properties": {
-        "ElectricalParent": { "type": "array", "items": { "$ref": "#/$defs/OcppShorthand" }, "minItems": 1, "uniqueItems": true },
-        "CommunicationParent": { "type": "array", "items": { "$ref": "#/$defs/OcppShorthand" }, "minItems": 1, "uniqueItems": true },
-        "PhysicalParent": { "type": "array", "items": { "$ref": "#/$defs/OcppShorthand" }, "minItems": 1, "uniqueItems": true },
-        "LogicalParent": { "type": "array", "items": { "$ref": "#/$defs/OcppShorthand" }, "minItems": 1, "uniqueItems": true }
+        "ElectricalParent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OcppShorthand"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "CommunicationParent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OcppShorthand"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "PhysicalParent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OcppShorthand"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "LogicalParent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OcppShorthand"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
       }
     },
-
     "OcppNode": {
       "type": "object",
-      "allOf": [ { "$ref": "#/$defs/CommonNodeProps" } ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonNodeProps"
+        }
+      ],
       "unevaluatedProperties": false,
-      "required": ["domain", "kind", "ocpp"],
+      "required": [
+        "domain",
+        "kind",
+        "ocpp"
+      ],
       "properties": {
-        "domain": { "const": "ocpp" },
-        "kind": { "enum": ["ChargingStation", "EVSE", "Connector", "Component", "Variable"] },
-        "ocpp": { "$ref": "#/$defs/OcppRef" },
-        "reportedParents": { "$ref": "#/$defs/ReportedParents" },
-        "id": true, "parent": true, "label": true, "tags": true, "notes": true
+        "domain": {
+          "const": "ocpp"
+        },
+        "kind": {
+          "enum": [
+            "ChargingStation",
+            "EVSE",
+            "Connector",
+            "Component",
+            "Variable"
+          ]
+        },
+        "ocpp": {
+          "$ref": "#/$defs/OcppRef"
+        },
+        "reportedParents": {
+          "$ref": "#/$defs/ReportedParents"
+        },
+        "id": true,
+        "parent": true,
+        "label": true,
+        "tags": true,
+        "notes": true,
+        "characteristics": {
+          "type": "object",
+          "description": "OCPP VariableCharacteristicsType (GetReport / NotifyReport). Variable nodes only.",
+          "additionalProperties": false,
+          "properties": {
+            "dataType": {
+              "enum": [
+                "string",
+                "decimal",
+                "integer",
+                "dateTime",
+                "boolean",
+                "OptionList",
+                "SequenceList",
+                "MemberList"
+              ]
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 16
+            },
+            "minLimit": {
+              "type": "number"
+            },
+            "maxLimit": {
+              "type": "number"
+            },
+            "maxElements": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "valuesList": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "supportsMonitoring": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "dataType",
+            "supportsMonitoring"
+          ]
+        },
+        "attribute": {
+          "type": "object",
+          "description": "OCPP VariableAttributeType for the attributeType named in the id. Variable nodes only.",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            "mutability": {
+              "enum": [
+                "ReadOnly",
+                "WriteOnly",
+                "ReadWrite"
+              ]
+            },
+            "persistent": {
+              "type": "boolean"
+            },
+            "constant": {
+              "type": "boolean"
+            }
+          }
+        }
       },
       "$comment": "Topology nodes are the OCPP ChargingStation / EVSE / Connector components themselves.",
       "oneOf": [
         {
           "properties": {
-            "kind": { "const": "ChargingStation" },
+            "kind": {
+              "const": "ChargingStation"
+            },
             "ocpp": {
-              "not": { "required": ["variable"] },
+              "not": {
+                "required": [
+                  "variable"
+                ]
+              },
               "properties": {
                 "component": {
-                  "properties": { "name": { "const": "ChargingStation" } },
-                  "not": { "anyOf": [ { "required": ["evse"] }, { "required": ["instance"] } ] }
-                }
-              }
-            }
-          }
-        },
-        {
-          "properties": {
-            "kind": { "const": "EVSE" },
-            "ocpp": {
-              "not": { "required": ["variable"] },
-              "properties": {
-                "component": {
-                  "required": ["evse"],
                   "properties": {
-                    "name": { "const": "EVSE" },
-                    "evse": { "not": { "required": ["connectorId"] } }
+                    "name": {
+                      "const": "ChargingStation"
+                    }
                   },
-                  "not": { "required": ["instance"] }
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "evse"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "instance"
+                        ]
+                      }
+                    ]
+                  }
                 }
               }
             }
-          }
-        },
-        {
-          "properties": {
-            "kind": { "const": "Connector" },
-            "ocpp": {
-              "not": { "required": ["variable"] },
-              "properties": {
-                "component": {
-                  "required": ["evse"],
-                  "properties": {
-                    "name": { "const": "Connector" },
-                    "evse": { "required": ["connectorId"] }
-                  },
-                  "not": { "required": ["instance"] }
-                }
-              }
-            }
-          }
-        },
-        {
-          "properties": {
-            "kind": { "const": "Component" },
-            "ocpp": {
-              "not": { "required": ["variable"] },
-              "properties": {
-                "component": {
-                  "properties": { "name": { "not": { "enum": ["ChargingStation", "EVSE", "Connector"] } } }
-                }
-              }
-            }
-          }
-        },
-        {
-          "properties": {
-            "kind": { "const": "Variable" },
-            "ocpp": { "required": ["variable"] }
           },
-          "not": { "required": ["reportedParents"] }
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "characteristics"
+                ]
+              },
+              {
+                "required": [
+                  "attribute"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "EVSE"
+            },
+            "ocpp": {
+              "not": {
+                "required": [
+                  "variable"
+                ]
+              },
+              "properties": {
+                "component": {
+                  "required": [
+                    "evse"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "EVSE"
+                    },
+                    "evse": {
+                      "not": {
+                        "required": [
+                          "connectorId"
+                        ]
+                      }
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "instance"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "characteristics"
+                ]
+              },
+              {
+                "required": [
+                  "attribute"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "Connector"
+            },
+            "ocpp": {
+              "not": {
+                "required": [
+                  "variable"
+                ]
+              },
+              "properties": {
+                "component": {
+                  "required": [
+                    "evse"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "Connector"
+                    },
+                    "evse": {
+                      "required": [
+                        "connectorId"
+                      ]
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "instance"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "characteristics"
+                ]
+              },
+              {
+                "required": [
+                  "attribute"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "Component"
+            },
+            "ocpp": {
+              "not": {
+                "required": [
+                  "variable"
+                ]
+              },
+              "properties": {
+                "component": {
+                  "properties": {
+                    "name": {
+                      "not": {
+                        "enum": [
+                          "ChargingStation",
+                          "EVSE",
+                          "Connector"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "characteristics"
+                ]
+              },
+              {
+                "required": [
+                  "attribute"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "Variable"
+            },
+            "ocpp": {
+              "required": [
+                "variable"
+              ]
+            }
+          },
+          "not": {
+            "required": [
+              "reportedParents"
+            ]
+          }
         }
       ]
     },
-
     "SiteNode": {
       "type": "object",
-      "allOf": [ { "$ref": "#/$defs/CommonNodeProps" } ],
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonNodeProps"
+        }
+      ],
       "unevaluatedProperties": false,
-      "required": ["domain", "class"],
+      "required": [
+        "domain",
+        "class"
+      ],
       "properties": {
-        "domain": { "const": "site" },
+        "domain": {
+          "const": "site"
+        },
         "class": {
           "enum": [
-            "Site", "Location", "ParkingBay",
-            "UtilityService", "Transformer", "Switchboard", "Panelboard", "Busbar",
-            "CircuitBreaker", "Disconnector", "Fuse", "Contactor", "TransferSwitch",
-            "Meter", "CurrentTransformer",
-            "EnergyManagementSystem", "BatteryStorage", "PVInverter", "Generator",
-            "FireAlarmPanel", "EmergencyStop", "ShuntTripDevice",
-            "NetworkSwitch", "CellularGateway", "CSMS", "PaymentTerminal",
+            "Site",
+            "Location",
+            "ParkingBay",
+            "UtilityService",
+            "Transformer",
+            "Switchboard",
+            "Panelboard",
+            "Busbar",
+            "CircuitBreaker",
+            "Disconnector",
+            "Fuse",
+            "Contactor",
+            "TransferSwitch",
+            "Meter",
+            "CurrentTransformer",
+            "VoltageTransformer",
+            "EnergyManagementSystem",
+            "BatteryStorage",
+            "PVInverter",
+            "Generator",
+            "FireAlarmPanel",
+            "EmergencyStop",
+            "ShuntTripDevice",
+            "NetworkSwitch",
+            "CellularGateway",
+            "CSMS",
+            "PaymentTerminal",
             "Other"
           ]
         },
@@ -255,82 +638,850 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "voltage_V": { "type": "number", "exclusiveMinimum": 0 },
-            "current_A": { "type": "number", "exclusiveMinimum": 0 },
-            "power_kW": { "type": "number", "exclusiveMinimum": 0 },
-            "apparentPower_kVA": { "type": "number", "exclusiveMinimum": 0 },
-            "phases": { "enum": [1, 2, 3] },
-            "interruptingRating_kA": { "type": "number", "exclusiveMinimum": 0 }
+            "voltage_V": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "current_A": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "power_kW": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "apparentPower_kVA": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "phases": {
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            },
+            "interruptingRating_kA": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
           }
         },
         "asset": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "manufacturer": { "type": "string" },
-            "model": { "type": "string" },
-            "serialNumber": { "type": "string" },
-            "owner": { "type": "string", "description": "Responsible party (utility, site host, CPO) — the input to excluded-downtime attribution." }
+            "manufacturer": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "serialNumber": {
+              "type": "string"
+            },
+            "owner": {
+              "type": "string",
+              "description": "Responsible party (utility, site host, CPO) — the input to excluded-downtime attribution."
+            }
           }
         },
-        "id": true, "parent": true, "label": true, "tags": true, "notes": true
+        "id": true,
+        "parent": true,
+        "label": true,
+        "tags": true,
+        "notes": true,
+        "iec61850": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "IEC 61850-6 (SCL) view of this equipment. 'sclType' is the ConductingEquipment type (CBR circuit breaker, DIS disconnector, CTR current transformer, VTR voltage transformer, BAT battery, GEN generator, CON converter, IFL infeed line, ...) or PTR for a PowerTransformer. 'bay' and 'voltageLevel' name the SCL Bay / VoltageLevel the equipment belongs to. Logical nodes are bound through 'represents' hyperedges.",
+          "properties": {
+            "sclType": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "bay": {
+              "type": "string"
+            },
+            "voltageLevel": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sclType"
+          ]
+        }
       }
     },
-
     "Evidence": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["source"],
+      "required": [
+        "source"
+      ],
       "properties": {
-        "source": { "type": "string", "description": "System or document of record: single-line diagram, panel schedule, EMS config export, OCPP NotifyReport." },
-        "ref": { "type": "string", "description": "Sheet / revision / circuit number / requestId." },
-        "asOf": { "type": "string", "format": "date" }
+        "source": {
+          "type": "string",
+          "description": "System or document of record: single-line diagram, panel schedule, EMS config export, OCPP NotifyReport."
+        },
+        "ref": {
+          "type": "string",
+          "description": "Sheet / revision / circuit number / requestId."
+        },
+        "asOf": {
+          "type": "string",
+          "format": "date"
+        }
       }
     },
-
     "Hyperedge": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "type"],
+      "required": [
+        "id",
+        "type"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$", "maxLength": 64 },
-        "type": {
-          "description": "feeds: energy flow, sources→targets (one edge = one bus / ConnectivityNode). protects: protective device covers targets. trips: sources can open targets (shunt trip, UpstreamProtectionTrigger). meters: sources measure targets. limits: sources impose power/current limits on targets. gates: sources allow/inhibit operation of targets (dry contact, fire alarm). communicates: data-flow source→targets. contains: physical container→contents (beyond the main tree). logical: logical parent→children. colocated: undirected grouping (shared canopy, maintenance contract).",
-          "enum": ["feeds", "protects", "trips", "meters", "limits", "gates", "communicates", "contains", "logical", "colocated"]
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "maxLength": 64
         },
-        "label": { "type": "string", "maxLength": 200 },
-        "sources": { "$ref": "#/$defs/NodeSet" },
-        "targets": { "$ref": "#/$defs/NodeSet" },
-        "members": { "$ref": "#/$defs/NodeSet" },
+        "type": {
+          "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), groups (GroupIdToken -> member IdTokens), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff, Vehicle), reserves (IdToken -> EVSE, one Reservation), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate), secures (Certificate -> what it authenticates), couples (Vehicle -> Connector, ISO 15118 link). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected).",
+          "enum": [
+            "feeds",
+            "protects",
+            "trips",
+            "meters",
+            "limits",
+            "gates",
+            "communicates",
+            "controls",
+            "configures",
+            "monitors",
+            "authorizes",
+            "groups",
+            "session",
+            "reserves",
+            "prices",
+            "signs",
+            "secures",
+            "couples",
+            "represents",
+            "contains",
+            "logical",
+            "colocated"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "sources": {
+          "$ref": "#/$defs/NodeSet"
+        },
+        "targets": {
+          "$ref": "#/$defs/NodeSet"
+        },
+        "members": {
+          "$ref": "#/$defs/NodeSet"
+        },
         "attributes": {
           "type": "object",
           "description": "Type-specific parameters, e.g. limits: {limit_A, mechanism}; feeds: {circuit, conductor}.",
-          "additionalProperties": { "type": ["string", "number", "boolean"] }
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
         },
-        "evidence": { "type": "array", "items": { "$ref": "#/$defs/Evidence" } }
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        }
       },
       "oneOf": [
         {
-          "required": ["sources", "targets"],
-          "not": { "required": ["members"] },
-          "properties": { "type": { "not": { "const": "colocated" } } }
+          "required": [
+            "sources",
+            "targets"
+          ],
+          "not": {
+            "required": [
+              "members"
+            ]
+          },
+          "properties": {
+            "type": {
+              "not": {
+                "enum": [
+                  "colocated",
+                  "session"
+                ]
+              }
+            }
+          }
         },
         {
-          "required": ["members"],
-          "not": { "anyOf": [ { "required": ["sources"] }, { "required": ["targets"] } ] },
+          "required": [
+            "members"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "sources"
+                ]
+              },
+              {
+                "required": [
+                  "targets"
+                ]
+              }
+            ]
+          },
           "properties": {
-            "type": { "const": "colocated" },
-            "members": { "minItems": 2 }
+            "type": {
+              "enum": [
+                "colocated",
+                "session"
+              ]
+            },
+            "members": {
+              "minItems": 2
+            }
           }
         }
       ]
     },
-
     "NodeSet": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "$ref": "#/$defs/NodeId" }
+      "items": {
+        "$ref": "#/$defs/NodeId"
+      }
+    },
+    "IecNode": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonNodeProps"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "required": [
+        "domain",
+        "kind",
+        "ied"
+      ],
+      "description": "IEC 61850 information model. Ids: IED 'IED_X'; LogicalDevice 'IED_X.LD1'; LogicalNode 'IED_X.LD1/<prefix><lnClass><lnInst>' (the LN name of IEC 61850-7-2). Parents: IED -> site node (or null), LogicalDevice -> IED, LogicalNode -> LogicalDevice.",
+      "properties": {
+        "domain": {
+          "const": "iec61850"
+        },
+        "kind": {
+          "enum": [
+            "IED",
+            "LogicalDevice",
+            "LogicalNode"
+          ]
+        },
+        "ied": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+        },
+        "ldInst": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]{1,64}$"
+        },
+        "lnClass": {
+          "type": "string",
+          "pattern": "^[A-Z]{4}$",
+          "description": "Four-letter LN class, e.g. XCBR, CSWI, PTOC, PTRC, MMXU, MMTR, TCTR, ZBAT, ZINV, DRCC, DESE, DEAO, DEDO, DEEV."
+        },
+        "lnPrefix": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]{0,11}$"
+        },
+        "lnInst": {
+          "type": "string",
+          "pattern": "^[0-9]{0,12}$"
+        },
+        "namespace": {
+          "type": "string",
+          "description": "Defining standard, e.g. 'IEC 61850-7-4', 'IEC 61850-7-420', 'IEC TR 61850-90-8:2016' (transitional namespace for E-mobility)."
+        },
+        "dataObjects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "cdc": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "id": true,
+        "parent": true,
+        "label": true,
+        "tags": true,
+        "notes": true
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "IED"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "ldInst"
+                ]
+              },
+              {
+                "required": [
+                  "lnClass"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "LogicalDevice"
+            }
+          },
+          "required": [
+            "ldInst"
+          ],
+          "not": {
+            "required": [
+              "lnClass"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "LogicalNode"
+            }
+          },
+          "required": [
+            "ldInst",
+            "lnClass",
+            "lnInst"
+          ]
+        }
+      ]
+    },
+    "OcppObjectKind": {
+      "enum": [
+        "IdToken",
+        "GroupIdToken",
+        "ChargingProfile",
+        "Tariff",
+        "Certificate",
+        "NetworkConnectionProfile",
+        "DERControl",
+        "VariableMonitor",
+        "Vehicle"
+      ]
+    },
+    "OcppObjectNode": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/CommonNodeProps"
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "IdToken",
+                  "GroupIdToken"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/IdTokenData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ChargingProfile"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/ChargingProfileData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "Tariff"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/TariffData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "Certificate"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/CertificateData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "NetworkConnectionProfile"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/NetworkConnectionProfileData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "DERControl"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/DERControlData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "VariableMonitor"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/VariableMonitorData"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "required": [
+        "domain",
+        "kind",
+        "scope",
+        "key"
+      ],
+      "description": "OCPP operational object. id = '<scope>::<kind>:<key>' where scope is a stationId (object stored on / negotiated with that station) or 'CSMS' (object owned by the CSMS and shared across stations). Station-scoped objects are contained in a node of the same station; CSMS-scoped ones in a site node (or null). 'data' mirrors the OCPP field names of the corresponding type.",
+      "properties": {
+        "domain": {
+          "const": "ocppObject"
+        },
+        "kind": {
+          "$ref": "#/$defs/OcppObjectKind"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[^/#@.:\\s]+$"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "data": {
+          "type": "object"
+        },
+        "id": true,
+        "parent": true,
+        "label": true,
+        "tags": true,
+        "notes": true
+      }
+    },
+    "IdTokenData": {
+      "type": "object",
+      "description": "OCPP IdTokenType.",
+      "required": [
+        "idToken",
+        "type"
+      ],
+      "properties": {
+        "idToken": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "type": {
+          "type": "string",
+          "description": "IdTokenEnumType: Central, eMAID, ISO14443, ISO15693, KeyCode, Local, MacAddress, NoAuthorization (OCPP 2.1 may add values)."
+        }
+      }
+    },
+    "ChargingProfileData": {
+      "type": "object",
+      "description": "OCPP ChargingProfileType (field names exact).",
+      "required": [
+        "id",
+        "stackLevel",
+        "chargingProfilePurpose",
+        "chargingProfileKind",
+        "chargingSchedule"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "stackLevel": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chargingProfilePurpose": {
+          "enum": [
+            "ChargingStationExternalConstraints",
+            "ChargingStationMaxProfile",
+            "TxDefaultProfile",
+            "TxProfile",
+            "PriorityCharging",
+            "LocalGeneration"
+          ]
+        },
+        "chargingProfileKind": {
+          "enum": [
+            "Absolute",
+            "Recurring",
+            "Relative",
+            "Dynamic"
+          ]
+        },
+        "recurrencyKind": {
+          "enum": [
+            "Daily",
+            "Weekly"
+          ]
+        },
+        "validFrom": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "validTo": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "transactionId": {
+          "type": "string",
+          "maxLength": 36
+        },
+        "chargingSchedule": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "chargingRateUnit",
+              "chargingSchedulePeriod"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "startSchedule": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "chargingRateUnit": {
+                "enum": [
+                  "W",
+                  "A"
+                ]
+              },
+              "minChargingRate": {
+                "type": "number"
+              },
+              "chargingSchedulePeriod": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startPeriod",
+                    "limit"
+                  ],
+                  "properties": {
+                    "startPeriod": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "limit": {
+                      "type": "number"
+                    },
+                    "numberPhases": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "phaseToUse": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "TariffData": {
+      "type": "object",
+      "description": "OCPP 2.1 tariff (abridged).",
+      "properties": {
+        "tariffId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3
+        }
+      }
+    },
+    "CertificateData": {
+      "type": "object",
+      "description": "Installed certificate (InstallCertificate / GetInstalledCertificateIds).",
+      "properties": {
+        "certificateType": {
+          "type": "string",
+          "description": "e.g. CSMSRootCertificate, ChargingStationCertificate, V2GRootCertificate, V2GCertificate, MORootCertificate, ManufacturerRootCertificate"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "notAfter": {
+          "type": "string",
+          "format": "date"
+        },
+        "selfSigned": {
+          "type": "boolean"
+        },
+        "hashData": {
+          "type": "object",
+          "properties": {
+            "hashAlgorithm": {
+              "enum": [
+                "SHA256",
+                "SHA384",
+                "SHA512"
+              ]
+            },
+            "serialNumber": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "NetworkConnectionProfileData": {
+      "type": "object",
+      "description": "OCPP NetworkConnectionProfileType.",
+      "required": [
+        "securityProfile",
+        "ocppCsmsUrl"
+      ],
+      "properties": {
+        "ocppVersion": {
+          "type": "string"
+        },
+        "ocppTransport": {
+          "enum": [
+            "JSON",
+            "SOAP"
+          ]
+        },
+        "ocppCsmsUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "messageTimeout": {
+          "type": "integer"
+        },
+        "securityProfile": {
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "ocppInterface": {
+          "type": "string"
+        },
+        "configurationSlot": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "DERControlData": {
+      "type": "object",
+      "description": "OCPP 2.1 DER control (abridged).",
+      "required": [
+        "controlId",
+        "controlType"
+      ],
+      "properties": {
+        "controlId": {
+          "type": "string",
+          "maxLength": 36
+        },
+        "controlType": {
+          "type": "string",
+          "description": "DERControlEnumType, e.g. EnterService, FreqDroop, FreqWatt, FixedPFAbsorb, FixedPFInject, FixedVar, Gradients, HFMustTrip, HFMayTrip, HVMustTrip, LFMustTrip, LVMustTrip, LimitMaxDischarge, PowerMonitoringMustTrip, VoltVar, VoltWatt, WattPF, WattVar"
+        },
+        "isDefault": {
+          "type": "boolean"
+        }
+      }
+    },
+    "VariableMonitorData": {
+      "type": "object",
+      "description": "OCPP VariableMonitoringType.",
+      "required": [
+        "id",
+        "type",
+        "severity"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "transaction": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "number"
+        },
+        "type": {
+          "enum": [
+            "UpperThreshold",
+            "LowerThreshold",
+            "Delta",
+            "Periodic",
+            "PeriodicClockAligned"
+          ]
+        },
+        "severity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        }
+      }
     }
   }
 }
