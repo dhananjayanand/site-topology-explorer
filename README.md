@@ -15,7 +15,8 @@ The page opens on the *Example site*; the **Model** menu also offers the *DC Bus
 
 ## What it does
 
-- **Lenses** isolate one layer: Electrical single-line (layered top-down flow), IEC 61850 bindings, OCPP device model, OCPP sessions & smart charging, Security & network, or Everything.
+- **Lenses** isolate one layer: Electrical single-line (layered top-down flow), Reliability & redundancy, IEC 61850 bindings, OCPP device model, OCPP sessions & smart charging, Security & network, or Everything.
+- The **Reliability & redundancy** lens shades each unit by the EVSE-hours a year that would be recovered if it never failed, outlines the units with no spare (failing alone takes an EVSE out), marks redundancy-group members, and lists the groups and the biggest causes of downtime.
 - **Containment** draws as nested boxes: OCPP stations hold their EVSEs, components and objects; IEDs hold their logical devices and nodes. You can switch to whole-site nesting or none.
 - **Hyperedges** draw as diamonds joined to their members, with arrows pointing at targets. 20 types in six layers (electrical, control & data, OCPP relationships, IEC 61850, reliability, structure); each can be turned on or off.
 - **Derived hyperedges** (OCPP 2.1 Part 2 §2.21) are built from a station's own OCPP 2.1 `ElectricalParent` / `CommunicationParent` / `PhysicalParent` / `LogicalParent` values. They draw as faded diamonds.

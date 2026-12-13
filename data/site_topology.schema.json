@@ -156,6 +156,7 @@
           "enum": [
             "all",
             "elec",
+            "rel",
             "iec",
             "ocppdm",
             "ocppobj",
