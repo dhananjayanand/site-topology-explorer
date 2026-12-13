@@ -3,37 +3,78 @@
 An interactive viewer and JSON format for a charging-site topology, modelled as a containment tree plus typed hyperedges. It joins four views of the same site:
 
 - the **OCPP 2.0.1/2.1 device model** (station → EVSE → connector → components → variables),
-- **OCPP operational objects** (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor), with transactions and reservations as hyperedges,
+- **OCPP operational objects** (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor), with transactions as hyperedges,
 - the **IEC 61850** information model (IED → logical device → logical node), bound to equipment the way SCL `LNode` does,
 - **site assets**: switchgear, transformers, battery, EMS, fire alarm panel, network gear.
 
-Assets carry part numbers, serial numbers and reliability data (a shared `assetModels` catalog), and **redundancy groups** express OR / k-of-n dependencies, so the impact query can tell a degraded bank from a failed one.
+**Redundancy groups** express OR / k-of-n dependencies, and every physical node has a **Weibull failure model**, so the page rolls up **availability per EVSE** and shows what contributes most to its downtime. The sample failure parameters are placeholders, not datasheet or field values.
 
 **Live page:** `https://<your-user>.github.io/site-topology-explorer/` (once GitHub Pages is on, see below)
 
-The page opens on the *Example site*; the **Sample** menu also offers the *DC Bus system*, one station with 16 EVSE. Both are invented for illustration.
+The page opens on the *Example site*; the **Model** menu also offers the *DC Bus system* (one station, 16 EVSE) and a *Starter template*. All are invented for illustration.
 
 ## What it does
 
 - **Lenses** isolate one layer: Electrical single-line (layered top-down flow), IEC 61850 bindings, OCPP device model, OCPP sessions & smart charging, Security & network, or Everything.
 - **Containment** draws as nested boxes: OCPP stations hold their EVSEs, components and objects; IEDs hold their logical devices and nodes. You can switch to whole-site nesting or none.
-- **Hyperedges** draw as diamonds joined to their members, with arrows pointing at targets. 22 types in five layers (electrical, control & data, OCPP relationships, IEC 61850, structure); each can be turned on or off.
+- **Hyperedges** draw as diamonds joined to their members, with arrows pointing at targets. 20 types in six layers (electrical, control & data, OCPP relationships, IEC 61850, reliability, structure); each can be turned on or off.
 - **Derived hyperedges** (OCPP 2.1 Part 2 §2.21) are built from a station's own OCPP 2.1 `ElectricalParent` / `CommunicationParent` / `PhysicalParent` / `LogicalParent` values. They draw as faded diamonds.
-- **Impact query:** tap any node to see what goes *down* (de-energized or opened), *inhibited* (gated) or *offline* (lost data path) if it fails or operates, which IEC 61850 logical nodes lose function, and which transactions and reservations are affected. For example, tapping the protection-trip LN `QA3PTRC1` opens `QA3XCBR1`, then breaker `=PWR-MSB1-QA3`, then de-energizes CS01 and interrupts its session.
-- **Your own data:** use **Load JSON**, or paste a file that follows `data/site_topology.schema.json`.
+- **Impact query:** tap any node to see what goes *down* (de-energized or opened), *inhibited* (gated) or *offline* (lost data path) if it fails or operates, which IEC 61850 logical nodes lose function, and which transactions are affected. Shift-click to fail several at once. For example, on the Example site, tapping the protection-trip LN `QA2PTRC1` opens `QA2XCBR1`, then breaker `=PWR-MSB1-QA2`, then de-energizes CS01 and interrupts its session.
+- **Your own site:** see below. **Load JSON** opens a file from disk; **Edit name and attributes** changes a node and **Download JSON** saves the file in the same compact form.
+
+## Make your own topology
+
+1. Copy `data/template.json` to `data/my_site.json`.
+2. Run it locally and open `http://localhost:8000/?model=my_site.json`:
+
+```bash
+python3 -m http.server 8000
+```
+
+3. Check it after each change (mistyped ids get a suggestion):
+
+```bash
+python3 tools/validate_site_topology.py data/my_site.json
+```
+
+4. To put it in the page's menu, add one line to `data/models.json`.
+
+A model file only needs what can't be worked out:
+
+| You write | It stands for |
+|---|---|
+| `{"id": "CS01::1/EVSE"}` | the OCPP EVSE 1 of station CS01, inside its ChargingStation |
+| `{"id": "CS01::AcDcConverter#{1..5}", "reportedLabel": "AC-DC {i}"}` | five modules; `{i}` is the number (also `{01..12}`, `{2,4,6}`, or two ranges in one id) |
+| `"sources": ["CS01::AcDcConverter#{1..5}"]` | five list items in a hyperedge or `XxxParent` list |
+| `{"id": "IED_MSB1.LD1/QA{1..4}{XCBR,PTRC}1"}` | eight IEC 61850 logical nodes |
+| `{"id": "=QA1", "class": "CircuitBreaker", "parent": "+NEW1"}` | a site asset (`class` is what makes it one) |
+| `"overrides": {"CS01::AcDcConverter#3": {"asset": {"serialNumber": "A123"}}}` | data for one unit that came from a range |
+
+`site` assets and each `ChargingStation` take an explicit `parent`; everything else follows from the id. Editors that read JSON Schema (VS Code and others) use the `$schema` line for completion. `--expand out.json` shows the full document a model stands for.
+
+### Failure models
+
+Every physical node has a Weibull time-to-failure: shape `beta`, scale `eta_h` (hours), optional `gamma_h`, plus `mttr_h`. Put real values where they belong; the most specific one wins:
+
+1. `asset.reliability` on one unit (or in `overrides`),
+2. `reliability` on its `assetModels` entry (part number),
+3. `reliabilityDefaults.site.<class>`, `.ocpp.<component>` or `.iec61850.IED`.
+
+Add `asset.installDate` to a unit to have the next-12-month figure use its age. `beta` 1 means a constant failure rate (`eta_h` is then the MTBF).
 
 ## Repository layout
 
 | Path | What it is |
 |---|---|
-| `index.html` | The page. Self-contained, with the sample embedded. Loads Cytoscape.js and fcose from public CDNs. |
-| `data/site_topology.schema.json` | JSON Schema (draft 2020-12) for the topology format, version 0.2.0 |
-| `data/site_topology_sample.json` | The sample site shown by the page |
-| `data/site_topology_16evse.json` | Second sample: transformer, switchboard, two power cabinets and a site controller feeding one 16-EVSE station |
+| `index.html` | The page. One file, no build. Loads models from `data/` and libraries from public CDNs. |
+| `data/*.json` | The models: the two samples and `template.json`; `models.json` is the page's menu |
+| `data/site_topology.schema.json` | JSON Schema (draft 2020-12) for the format, version 0.3.0 |
 | `data/ocpp21_components.json` | The OCPP 2.1 standardized component and variable names (from the spec's Appendices CSV), used by the validator |
-| `tools/validate_site_topology.py` | Cross-reference validator, impact query and incidence-table export |
-| `tools/embed_sample.py` | Copies the samples into `index.html` |
+| `tools/validate_site_topology.py` | Cross-reference validator, impact and availability queries, incidence-table export |
+| `tools/expand_model.py` | Fills in what a compact model leaves out |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are |
+
+The page has to be served over HTTP (GitHub Pages or `http.server`); opening `index.html` from disk shows no models until you use **Load JSON**.
 
 ## Publish with GitHub Pages
 
@@ -51,14 +92,13 @@ gh repo create site-topology-explorer --public --source . --push
 gh api -X POST repos/{owner}/site-topology-explorer/pages -f "source[branch]=main" -f "source[path]=/"
 ```
 
-## Validate a topology file
+## Queries
 
 ```bash
 pip install jsonschema
-python3 tools/validate_site_topology.py data/site_topology.schema.json data/site_topology_sample.json
-python3 tools/validate_site_topology.py data/site_topology.schema.json data/site_topology_sample.json --impact =PWR-MSB1-QA4
-python3 tools/validate_site_topology.py data/site_topology.schema.json data/site_topology_sample.json --incidence incidence.csv
-python3 tools/embed_sample.py   # after editing the sample
+python3 tools/validate_site_topology.py data/site_topology_sample.json --impact =PWR-MSB1-QA2
+python3 tools/validate_site_topology.py data/site_topology_sample.json --availability
+python3 tools/validate_site_topology.py data/site_topology_sample.json --incidence incidence.csv
 ```
 
 ## Notation
@@ -69,7 +109,7 @@ python3 tools/embed_sample.py   # after editing the sample
 - **Site nodes:** Non-OCPP assets with a free-form unique tag, e.g. `=PWR-MSB1-QA3`, with an optional `iec61850.sclType` such as `CBR` or `PTR`, and an optional `cim.class` (IEC 61970-301 CIM topology class such as `Breaker`, `PowerTransformer`). The letter codes in the sample are illustrative.
 - **Containment:** each node's single `parent`.
 - **Every other relationship:** an entry in `hyperedges[]` with `type`, `sources`/`targets` (or `members` for `colocated` and `session`), plus optional `attributes` and `evidence`.
-- **Transactions and reservations are hyperedges, not nodes.** A `session` edge ties one EVSE to its connector, IdToken, charging profile, tariff and vehicle.
+- **Transactions are hyperedges, not nodes.** A `session` edge ties one EVSE to its connector, IdToken, charging profile, tariff and vehicle.
 - **A `feeds` edge is one IEC 61850 ConnectivityNode.** The `represents` edge is the SCL `LNode` binding between logical nodes and the equipment (or OCPP EVSE/connector, per IEC TR 61850-90-8) they model.
 
 See `CLAUDE.md` for the full list of hyperedge types, the rules the validator enforces, and the impact semantics.

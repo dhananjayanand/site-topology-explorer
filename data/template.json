@@ -1,0 +1,39 @@
+{
+ "$schema": "./site_topology.schema.json",
+ "schemaVersion": "0.3.0",
+ "site": {"id": "NEW1", "name": "New site — starter template"},
+ "view": {"lens": "elec", "layout": "layered"},
+ "reliabilityDefaults": {
+  "site": {
+   "Transformer": {"beta": 1.5, "eta_h": 2200000, "mttr_h": 168, "basis": "assumed"},
+   "CircuitBreaker": {"beta": 1.5, "eta_h": 1100000, "mttr_h": 24, "basis": "assumed"},
+   "CSMS": {"beta": 1, "eta_h": 20000, "mttr_h": 1, "basis": "assumed"}
+  },
+  "ocpp": {
+   "ChargingStation": {"beta": 1, "eta_h": 500000, "mttr_h": 24, "basis": "assumed"},
+   "ElectricalFeed": {"beta": 1, "eta_h": 2000000, "mttr_h": 24, "basis": "assumed"},
+   "DataLink": {"beta": 1, "eta_h": 50000, "mttr_h": 8, "basis": "assumed"},
+   "AcDcConverter": {"beta": 1.3, "eta_h": 108000, "mttr_h": 72, "basis": "assumed"},
+   "EVSE": {"beta": 1, "eta_h": 150000, "mttr_h": 24, "basis": "assumed"},
+   "Connector": {"beta": 2, "eta_h": 28200, "mttr_h": 48, "basis": "assumed"}
+  }
+ },
+ "nodes": [
+  {"id": "+NEW1", "class": "Site", "label": "New site"},
+  {"id": "=UTIL-TA1", "parent": "+NEW1", "class": "Transformer", "label": "Utility transformer"},
+  {"id": "=QA1", "parent": "+NEW1", "class": "CircuitBreaker", "label": "Feeder breaker"},
+  {"id": "=CSMS1", "class": "CSMS", "label": "CSMS"},
+  {"id": "CS01::ChargingStation", "parent": "+NEW1", "label": "2 EVSE"},
+  {"id": "CS01::ElectricalFeed"},
+  {"id": "CS01::DataLink#1", "reportedParents": {"ElectricalParent": ["ElectricalFeed"]}},
+  {"id": "CS01::AcDcConverter#{1..3}", "reportedLabel": "AC-DC {i}", "reportedParents": {"ElectricalParent": ["ElectricalFeed"]}},
+  {"id": "CS01::{1..2}/EVSE", "reportedParents": {"CommunicationParent": ["DataLink#1"]}},
+  {"id": "CS01::{1..2}#1/Connector"}
+ ],
+ "hyperedges": [
+  {"id": "F0", "type": "feeds", "sources": ["=UTIL-TA1"], "targets": ["=QA1"]},
+  {"id": "F1", "type": "feeds", "sources": ["=QA1"], "targets": ["CS01::ElectricalFeed"], "evidence": [{"source": "As-built drawing number here"}]},
+  {"id": "RG1", "type": "redundancy", "label": "EVSEs need 2 of the 3 AC-DC modules", "sources": ["CS01::AcDcConverter#{1..3}"], "targets": ["CS01::{1..2}/EVSE"], "attributes": {"minWorking": 2}},
+  {"id": "C1", "type": "communicates", "sources": ["=CSMS1"], "targets": ["CS01::DataLink#1"], "evidence": [{"source": "Network drawing number here"}]}
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "models": [
+  {"file": "site_topology_sample.json", "name": "Example site"},
+  {"file": "site_topology_16evse.json", "name": "DC Bus system: 1 station, 16 EVSE"},
+  {"file": "template.json", "name": "Starter template"}
+ ]
+}

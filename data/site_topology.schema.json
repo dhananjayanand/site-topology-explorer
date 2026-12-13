@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ocpp2-project:site-topology:0.2.0",
+  "$id": "urn:ocpp2-project:site-topology:0.3.0",
   "title": "SiteTopology",
-  "description": "Charging-site topology = containment tree (nodes[].parent) + typed hyperedges, in four node domains. 'ocpp': the OCPP 2.1 device model (ChargingStation / EVSE / Connector / Component / Variable); ids extend the Part 2 §2.21 shorthand '[EvseId[#ConnectorId]/]Component[#Instance]' with a station prefix. 'ocppObject': OCPP operational objects that device-model hierarchy cannot hold but that take part in relationships (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor); ids are '<stationId|CSMS>::<Kind>:<key>'. 'iec61850': the IEC 61850 information model (IED > LogicalDevice > LogicalNode), bound to equipment by 'represents' hyperedges (the SCL LNode relation). 'site': non-OCPP assets, optionally annotated with their IEC 61850 SCL ConductingEquipment type. A transaction is not a node: it is a 'session' hyperedge over EVSE, Connector, IdToken, ChargingProfile, Tariff and the ConnectedEV component. A reservation is a 'reserves' hyperedge. Cross-reference rules (ids resolve, canonical ids, acyclic tree, endpoint kinds per edge type, reported-parent lifting, boundary landing) are not expressible in JSON Schema and are enforced by validate_site_topology.py.",
+  "description": "Charging-site topology = containment tree (nodes[].parent) + typed hyperedges, in four node domains. 'ocpp': the OCPP 2.1 device model (ChargingStation / EVSE / Connector / Component / Variable); ids extend the Part 2 §2.21 shorthand '[EvseId[#ConnectorId]/]Component[#Instance]' with a station prefix. 'ocppObject': OCPP operational objects that device-model hierarchy cannot hold but that take part in relationships (IdToken, GroupIdToken, ChargingProfile, Tariff, Certificate, NetworkConnectionProfile, DERControl, VariableMonitor); ids are '<stationId|CSMS>::<Kind>:<key>'. 'iec61850': the IEC 61850 information model (IED > LogicalDevice > LogicalNode), bound to equipment by 'represents' hyperedges (the SCL LNode relation). 'site': non-OCPP assets, optionally annotated with their IEC 61850 SCL ConductingEquipment type. A transaction is not a node: it is a 'session' hyperedge over EVSE, Connector, IdToken, ChargingProfile, Tariff and the ConnectedEV component. Files may be written compactly (ids only, ranges like {1..8}, class-level reliabilityDefaults, overrides); tools/expand_model.py fills in the rest. Cross-reference rules (ids resolve, canonical ids, acyclic tree, endpoint kinds per edge type, reported-parent lifting, boundary landing) are not expressible in JSON Schema and are enforced by validate_site_topology.py.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,7 +13,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": "0.2.0"
+      "const": "0.3.0"
     },
     "site": {
       "type": "object",
@@ -61,6 +61,9 @@
           },
           {
             "$ref": "#/$defs/SiteNode"
+          },
+          {
+            "$ref": "#/$defs/CompactNode"
           }
         ]
       }
@@ -76,6 +79,109 @@
       "description": "Catalog of part numbers (datasheet and reliability data), referenced by nodes[].asset.modelRef.",
       "items": {
         "$ref": "#/$defs/AssetModel"
+      }
+    },
+    "reliabilityDefaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Weibull model per kind of physical node, used when a unit and its part number have none. site: by class. ocpp: by component name (ChargingStation, EVSE, Connector, AcDcConverter, ...). iec61850: IED.",
+      "properties": {
+        "site": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Reliability"
+          },
+          "propertyNames": {
+            "enum": [
+              "Site",
+              "Location",
+              "ParkingBay",
+              "UtilityService",
+              "Transformer",
+              "Switchboard",
+              "Panelboard",
+              "Busbar",
+              "CircuitBreaker",
+              "Disconnector",
+              "Fuse",
+              "Contactor",
+              "TransferSwitch",
+              "Meter",
+              "CurrentTransformer",
+              "VoltageTransformer",
+              "EnergyManagementSystem",
+              "BatteryStorage",
+              "PVInverter",
+              "Generator",
+              "FireAlarmPanel",
+              "EmergencyStop",
+              "ShuntTripDevice",
+              "NetworkSwitch",
+              "CellularGateway",
+              "CSMS",
+              "PaymentTerminal",
+              "Base",
+              "Other"
+            ]
+          }
+        },
+        "ocpp": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Reliability"
+          }
+        },
+        "iec61850": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Reliability"
+          },
+          "propertyNames": {
+            "enum": [
+              "IED"
+            ]
+          }
+        }
+      }
+    },
+    "$schema": {
+      "type": "string"
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the page first draws this model.",
+      "properties": {
+        "lens": {
+          "enum": [
+            "all",
+            "elec",
+            "iec",
+            "ocppdm",
+            "ocppobj",
+            "sec"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "layered",
+            "force"
+          ]
+        },
+        "contain": {
+          "enum": [
+            "stations",
+            "full",
+            "none"
+          ]
+        }
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "description": "Per-node changes merged in after ranges are expanded, keyed by node id. Objects merge; null deletes.",
+      "additionalProperties": {
+        "type": "object"
       }
     }
   },
@@ -749,11 +855,11 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\{[^{}]*\\})*$",
           "maxLength": 64
         },
         "type": {
-          "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), groups (GroupIdToken -> member IdTokens), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff), reserves (IdToken -> EVSE, one Reservation), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate), secures (Certificate -> what it authenticates). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected). Mechanical: supports (sources physically carry targets: a site 'Base' under a power cabinet or charge post; directed, does not spread failures). Reliability: redundancy (a k-of-n group: the targets depend on at least attributes.minWorking of the sources; minWorking 1 = OR / parallel, minWorking n = AND / series; attributes.effect = down (default), inhibited or offline is what the targets suffer when fewer than k sources work). Several separate inbound edges to one target are always AND.",
+          "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected). Mechanical: supports (sources physically carry targets: a site 'Base' under a power cabinet or charge post; directed, does not spread failures). Reliability: redundancy (a k-of-n group: the targets depend on at least attributes.minWorking of the sources; minWorking 1 = OR / parallel, minWorking n = AND / series; attributes.effect = down (default), inhibited or offline is what the targets suffer when fewer than k sources work). Several separate inbound edges to one target are always AND.",
           "enum": [
             "feeds",
             "protects",
@@ -766,12 +872,9 @@
             "configures",
             "monitors",
             "authorizes",
-            "groups",
             "session",
-            "reserves",
             "prices",
             "signs",
-            "secures",
             "represents",
             "contains",
             "logical",
@@ -1680,12 +1783,16 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "reliability": {
+          "$ref": "#/$defs/Reliability",
+          "description": "Failure model fitted for this particular unit; overrides the part number and class default."
         }
       }
     },
     "AssetModel": {
       "type": "object",
-      "description": "One part number's shared data: datasheet ratings and reliability parameters. Units point to it with asset.modelRef.",
+      "description": "One part number's shared data: datasheet ratings and Weibull failure model. Units point to it with asset.modelRef.",
       "additionalProperties": false,
       "required": [
         "id",
@@ -1710,41 +1817,105 @@
           "$ref": "#/$defs/Ratings"
         },
         "reliability": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "Inherent-availability inputs: A = MTBF / (MTBF + MTTR). 'basis' says where the numbers come from.",
-          "properties": {
-            "mtbf_h": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "description": "Mean time between failures, hours."
-            },
-            "mttr_h": {
-              "type": "number",
-              "minimum": 0,
-              "description": "Mean time to repair / restore, hours."
-            },
-            "designLife_y": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "warranty_y": {
-              "type": "number",
-              "minimum": 0
-            },
-            "basis": {
-              "enum": [
-                "predicted",
-                "handbook",
-                "vendor",
-                "field"
-              ]
-            },
-            "source": {
-              "type": "string"
-            }
-          }
+          "$ref": "#/$defs/Reliability"
         }
+      }
+    },
+    "Reliability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "beta",
+        "eta_h",
+        "mttr_h"
+      ],
+      "description": "Weibull time-to-failure: R(t) = exp(-((t - gamma_h) / eta_h) ^ beta). beta < 1 infant mortality, 1 constant rate (eta_h is then the MTBF), > 1 wear-out. mttr_h is the mean time to repair. Replace assumed values with fitted field data.",
+      "properties": {
+        "beta": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Weibull shape."
+        },
+        "eta_h": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Weibull scale (characteristic life), hours."
+        },
+        "gamma_h": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Weibull location (failure-free period), hours. Default 0."
+        },
+        "mttr_h": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mean time to repair / restore, hours."
+        },
+        "designLife_y": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "warranty_y": {
+          "type": "number",
+          "minimum": 0
+        },
+        "basis": {
+          "enum": [
+            "assumed",
+            "predicted",
+            "handbook",
+            "vendor",
+            "field"
+          ],
+          "description": "Where the numbers come from."
+        },
+        "source": {
+          "type": "string"
+        },
+        "asOf": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "CompactNode": {
+      "type": "object",
+      "description": "A node written compactly: domain and the id-derived fields are left out. The id may hold ranges such as {1..8}.",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/Asset"
+        },
+        "attribute": true,
+        "characteristics": true,
+        "cim": true,
+        "class": true,
+        "data": true,
+        "dataObjects": true,
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "iec61850": true,
+        "ied": true,
+        "key": true,
+        "kind": true,
+        "label": true,
+        "ldInst": true,
+        "lnClass": true,
+        "lnInst": true,
+        "lnPrefix": true,
+        "namespace": true,
+        "notes": true,
+        "ocpp": true,
+        "parent": true,
+        "ratings": true,
+        "reportedLabel": true,
+        "reportedParents": true,
+        "scope": true,
+        "tags": true
       }
     }
   }

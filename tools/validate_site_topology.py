@@ -16,22 +16,34 @@ JSON Schema covers shape; this script covers what JSON Schema cannot:
   - redundancy groups: >= 2 distinct sources, 1 <= minWorking <= n, no node both source and target
   - assets: asset.modelRef resolves to assetModels[]; part number / manufacturer agree with the model (warning); unused models (warning)
   - cross-domain edges carry evidence (warning: these links are not observable over OCPP)
+  - every physical node has a Weibull failure model (warning), from the unit, its part number or its class
+
+A model file may be written compactly (ids only, ranges, class-level reliability); see tools/expand_model.py.
+The checks and queries all run on the expanded document.
 
 Usage:
-  validate_site_topology.py SCHEMA DOC                 validate, print summary
-  validate_site_topology.py SCHEMA DOC --impact NODE[,NODE...]   what goes down / is inhibited / offline if NODE fails or operates
-  validate_site_topology.py SCHEMA DOC --incidence OUT.csv   write node x hyperedge incidence table
-  validate_site_topology.py SCHEMA DOC --impact-all OUT.json write the impact result for every node (parity test with index.html)
+  validate_site_topology.py [SCHEMA] MODEL                      validate, print summary (SCHEMA defaults to data/)
+  ... MODEL --impact NODE[,NODE...]      what goes down / is inhibited / offline if NODE fails or operates
+  ... MODEL --availability [OUT.json]    availability of every EVSE (long run, and the next 12 months)
+  ... MODEL --as-of 2027-01-01           the date ages are measured from (default: today)
+  ... MODEL --expand OUT.json            write the full document a compact model stands for
+  ... MODEL --incidence OUT.csv          node x hyperedge incidence table
+  ... MODEL --impact-all OUT.json        impact of every node (parity test with index.html)
 Exit code 1 on errors (warnings do not fail).
 """
 import argparse
 import csv
+import datetime
+import difflib
 import json
+import math
 import sys
 from collections import defaultdict, deque
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
+
+from expand_model import expand
 
 # OCPP components a cross-domain (site <-> ocpp) edge of each type should land on (case-insensitive).
 # Physical links from site equipment can only reach a station through these device-model stubs;
@@ -45,7 +57,8 @@ BOUNDARY = {
     "communicates": {"chargingstation", "localcontroller", "datalink", "networkconfiguration"},
 }
 
-CATALOG_PATH = Path(__file__).resolve().parent.parent / "data" / "ocpp21_components.json"
+DATA = Path(__file__).resolve().parent.parent / "data"
+CATALOG_PATH = DATA / "ocpp21_components.json"
 
 LIFT = {  # OCPP 2.1 hierarchy variable -> hyperedge type
     "ElectricalParent": "feeds",
@@ -61,7 +74,7 @@ RANK = {"offline": 1, "inhibited": 2, "down": 3}
 # supply does not operate its breaker, and a ChargingProfile survives a station outage. OCPP device-model
 # components (including ConnectedEV) share fate as before.
 SWITCHING_LN = {"XCBR", "XSWI"}      # an LN of these classes in state 'down' has opened its equipment
-AFFECTED_TYPES = ("session", "reserves")
+AFFECTED_TYPES = ("session",)
 
 # --- IEC 61850 mapping tables ---
 # LN class -> site classes it may be bound to by 'represents' (only classes that identify one device type).
@@ -170,6 +183,63 @@ def canonical_parent(node):
     return f"{st}::ChargingStation"
 
 
+# Nodes that are hardware and can fail. Logical OCPP components, objects, variables and 61850 LDs / LNs are not.
+NOT_PHYSICAL_CLASSES = {"Site", "Location", "ParkingBay"}
+LOGICAL_COMPONENTS = {"networkconfiguration", "connectedev"}       # plus every *Ctrlr
+
+
+def is_physical(n):
+    if n["domain"] == "site":
+        return n["class"] not in NOT_PHYSICAL_CLASSES
+    if n["domain"] == "iec61850":
+        return n["kind"] == "IED"
+    if n["domain"] != "ocpp" or n["kind"] == "Variable":
+        return False
+    name = n["ocpp"]["component"]["name"].lower()
+    return not (name.endswith("ctrlr") or name in LOGICAL_COMPONENTS)
+
+
+def type_key(n):
+    """The key a node is looked up by in reliabilityDefaults[domain]: site class, OCPP component name or 61850 kind."""
+    if n["domain"] == "site":
+        return n["class"]
+    return n["ocpp"]["component"]["name"] if n["domain"] == "ocpp" else n.get("kind", "")
+
+
+def reliability_of(doc, n):
+    """(Weibull model, where it came from): this unit's own, else its part number's, else its class default."""
+    own = n.get("asset", {}).get("reliability")
+    if own:
+        return own, "this unit"
+    ref = (n.get("asset", {}).get("modelRef") or "").lower()
+    for m in doc.get("assetModels", []):
+        if ref and m["id"].lower() == ref and "reliability" in m:
+            return m["reliability"], f"part number {m['partNumber']}"
+    if is_physical(n):
+        table = doc.get("reliabilityDefaults", {}).get(n["domain"], {})
+        for key, r in table.items():
+            if key.lower() == type_key(n).lower():
+                return r, f"default for {key}"
+    return None, None
+
+
+def weibull_mttf(r):
+    return r.get("gamma_h", 0) + r["eta_h"] * math.gamma(1 + 1 / r["beta"])
+
+
+def cumulative_hazard(r, t):
+    return (max(0.0, t - r.get("gamma_h", 0)) / r["eta_h"]) ** r["beta"]
+
+
+def unavailability(r, age_h=None):
+    """Probability of being failed. Without an age: long run, MTTR / (MTTF + MTTR). With one: over the next year,
+    using the average Weibull failure rate between age and age + 8760 h (repair restores function, not age)."""
+    if age_h is None:
+        return r["mttr_h"] / (weibull_mttf(r) + r["mttr_h"])
+    rate = (cumulative_hazard(r, age_h + 8760) - cumulative_hazard(r, age_h)) / 8760
+    return rate * r["mttr_h"] / (1 + rate * r["mttr_h"])
+
+
 def kind_of(n):
     """The node's kind (ocpp / ocppObject / iec61850) or its class (site)."""
     return n.get("kind") or n.get("class")
@@ -193,12 +263,17 @@ class Topology:
         self.errors, self.warnings = [], []
         self.nodes = {}          # lower(id) -> node
         self.derived = []        # lifted hyperedges
+        self._index = None
 
     def err(self, m): self.errors.append(m)
     def warn(self, m): self.warnings.append(m)
 
     def resolve(self, nid):
         return self.nodes.get(nid.lower())
+
+    def hint(self, nid):
+        near = difflib.get_close_matches(nid.lower(), list(self.nodes), n=2, cutoff=0.6)
+        return f" (did you mean {' or '.join(repr(self.nodes[x]['id']) for x in near)}?)" if near else ""
 
     # ---------- validation ----------
     def check(self):
@@ -217,7 +292,7 @@ class Topology:
                 self.err(f"{n['id']}: id must be canonical '{want}'")
             pn = self.resolve(p) if p is not None else None
             if p is not None and pn is None:
-                self.err(f"{n['id']}: parent '{p}' does not exist")
+                self.err(f"{n['id']}: parent '{p}' does not exist{self.hint(p)}")
             if dom == "ocpp":
                 exp = canonical_parent(n)
                 if exp is not None:
@@ -290,7 +365,7 @@ class Topology:
                     pid = f"{n['ocpp']['stationId']}::{v}"
                     pn = self.resolve(pid)
                     if pn is None:
-                        self.err(f"{n['id']}: {var}='{v}' does not resolve to a node ({pid})")
+                        self.err(f"{n['id']}: {var}='{v}' does not resolve to a node ({pid}){self.hint(pid)}")
                         continue
                     grouped[(var, pn["id"])].append(n["id"])
         for (var, src), tgts in grouped.items():
@@ -307,7 +382,7 @@ class Topology:
             ends = e.get("sources", []) + e.get("targets", []) + e.get("members", [])
             missing = [m for m in ends if self.resolve(m) is None]
             for m in missing:
-                self.err(f"hyperedge {e['id']}: unknown node '{m}'")
+                self.err(f"hyperedge {e['id']}: unknown node '{m}'{self.hint(m)}")
             if missing:
                 continue
             if "sources" in e:
@@ -331,6 +406,7 @@ class Topology:
         self.check_signs_acyclic()
         self.check_catalog()
         self.check_assets()
+        self.check_reliability()
         self.check_hierarchy_acyclic()
 
     # ---------- endpoint rules ----------
@@ -347,27 +423,14 @@ class Topology:
 
         if t == "authorizes":
             need("source", S, {"IdToken", "GroupIdToken"}); need("target", T, {"ChargingStation", "EVSE", "Connector"})
-        elif t == "groups":
-            need("source", S, {"GroupIdToken"}); need("target", T, {"IdToken"})
         elif t == "prices":
             need("source", S, {"Tariff"}); need("target", T, {"ChargingStation", "EVSE", "Connector", "IdToken", "GroupIdToken"})
         elif t == "signs":
             need("source", S, {"Certificate"}); need("target", T, {"Certificate"})
-        elif t == "secures":
-            need("source", S, {"Certificate"}); need("target", T, {"NetworkConnectionProfile", "ChargingStation", "EVSE", "Connector", "Component"})
         elif t == "configures":
             need("source", S, {"NetworkConnectionProfile"}); need("target", T, {"Component"}, "ocpp")
         elif t == "monitors":
             need("source", S, {"VariableMonitor"}); need("target", T, {"Variable", "Component", "EVSE", "Connector", "ChargingStation"}, "ocpp")
-        elif t == "reserves":
-            need("source", S, {"IdToken", "GroupIdToken"}); need("target", T, {"EVSE", "ChargingStation"}, "ocpp")
-            if len(T) != 1:   # ReserveNowRequest.evseId is optional: omitted = any EVSE of the station
-                self.err(f"hyperedge {eid} (reserves): a reservation names one EVSE, or the ChargingStation when evseId is omitted (got {len(T)} targets)")
-            for k in ("IdToken", "GroupIdToken"):
-                if sum(kind_of(n) == k for n in S) > 1:
-                    self.err(f"hyperedge {eid} (reserves): at most one {k} per reservation")
-            if T and S:
-                self.same_station(eid, S + T)
         elif t == "session":
             self.check_session(e, M)
         elif t == "represents":
@@ -510,10 +573,6 @@ class Topology:
                 kind, comp = LN_OCPP[c]
                 if not any(x["domain"] == "ocpp" and kind_of(x) == kind and (comp is None or x["ocpp"]["component"]["name"].lower() == comp) for x in T):
                     self.warn(f"hyperedge {eid} (represents): {c} '{n['id']}' (IEC TR 61850-90-8) should be bound to an OCPP {comp or kind}")
-                if c in ("DESE", "DEAO", "DEDO"):
-                    sts = {station_of(x) for x in T if station_of(x)}
-                    if sts and any(n["ied"].lower() != f"ied_{s}" for s in sts):
-                        self.warn(f"hyperedge {eid}: {n['id']} is in IED '{n['ied']}' but binds to station(s) {sorted(sts)}")
 
     def check_assets(self):
         """asset.modelRef must name an assetModels[] entry; part number / manufacturer should agree with it."""
@@ -540,6 +599,15 @@ class Topology:
         for k, m in models.items():
             if k not in used:
                 self.warn(f"assetModels '{m['id']}' is not referenced by any node")
+
+    def check_reliability(self):
+        missing = defaultdict(int)
+        for n in self.doc["nodes"]:
+            if is_physical(n) and reliability_of(self.doc, n)[0] is None:
+                missing[f"{n['domain']}:{type_key(n)}"] += 1
+        if missing:
+            self.warn(f"{sum(missing.values())} physical node(s) have no Weibull model and are assumed never to fail: "
+                      + ", ".join(f"{k} ({v})" for k, v in sorted(missing.items())))
 
     def check_catalog(self):
         """Component / variable names against the OCPP 2.1 standardized list. Vendor-specific names are legal OCPP, so warn only."""
@@ -616,6 +684,34 @@ class Topology:
                 ch[n["parent"].lower()].append(n["id"])
         return ch
 
+    def _build_index(self):
+        """Everything impact() looks up, built once per document."""
+        gin, rep, out = defaultdict(list), defaultdict(list), defaultdict(list)
+        for e in self.doc["hyperedges"]:
+            if e["type"] == "redundancy":
+                for s in e["sources"]:
+                    gin[self.resolve(s)["id"].lower()].append(e["id"])
+            elif e["type"] == "represents":
+                for s in e["sources"]:
+                    rep[s.lower()].append(e)
+        for e in self.all_edges():
+            if e["type"] in MODE_OF and "sources" in e:
+                for s in e["sources"]:
+                    out[s.lower()].append(e)
+        ch = self.children()
+        hier = {n["ocpp"]["stationId"].lower() for n in self.doc["nodes"]
+                if n["domain"] == "ocpp" and "ElectricalParent" in n.get("reportedParents", {})}
+        rollups = []
+        for parent, child in (("EVSE", "Connector"), ("ChargingStation", "EVSE")):
+            for n in self.doc["nodes"]:
+                if n.get("kind") == parent and n["domain"] == "ocpp":
+                    kids = [c for c in ch[n["id"].lower()] if self.resolve(c).get("kind") == child]
+                    if kids:
+                        rollups.append((n["id"], kids))
+        watched = [(e["id"], [self.resolve(m)["id"] for m in e.get("members", []) + e.get("targets", [])])
+                   for e in self.doc["hyperedges"] if e["type"] in AFFECTED_TYPES]
+        return gin, ch, out, rep, hier, rollups, watched
+
     def impact(self, start):
         """Effect of `start` (a node id, or a list of ids failing together) failing/operating.
         A `redundancy` hyperedge is a k-of-n group: its targets suffer attributes.effect once fewer than minWorking sources remain.
@@ -624,7 +720,7 @@ class Topology:
         Precedence down > inhibited > offline.
         Containment shares fate, except that iec61850 nodes and ocppObjects under a *down* parent
         only lose function (offline): an IED losing its supply does not operate its breaker.
-        Returns (state, assumptions, affected) where affected lists the session / reserves hyperedges touching a down node."""
+        Returns (state, assumptions, affected, groups) where affected lists the session hyperedges touching a down node."""
         starts = [start] if isinstance(start, str) else list(start)
         sns = []
         for s0 in starts:
@@ -632,82 +728,175 @@ class Topology:
             if sn0 is None:
                 raise SystemExit(f"unknown node: {s0}")
             sns.append(sn0)
-        # Redundancy groups (k-of-n): a member that enters any non-normal state is lost for the group; once fewer
-        # than k members remain, the group's targets suffer attributes.effect (default down). Separate inbound
-        # edges to one target stay AND: any one of them failing is enough.
-        grp, gin = {}, defaultdict(list)
-        for e in self.doc["hyperedges"]:
-            if e["type"] == "redundancy":
-                a = e.get("attributes", {})
-                grp[e["id"]] = {"e": e, "n": len(e["sources"]), "k": int(a["minWorking"]), "effect": a.get("effect", "down"), "lost": 0, "failed": False}
-                for s1 in e["sources"]:
-                    gin[self.resolve(s1)["id"].lower()].append(e["id"])
-        ch = self.children()
-        out = defaultdict(list)
-        for e in self.all_edges():
-            if e["type"] in MODE_OF and "sources" in e:
-                for s in e["sources"]:
-                    out[s.lower()].append(e)
-        rep = defaultdict(list)           # LN id -> represents edges
-        for e in self.doc["hyperedges"]:
-            if e["type"] == "represents":
-                for s in e["sources"]:
-                    rep[s.lower()].append(e)
-        hier = {n["ocpp"]["stationId"].lower() for n in self.doc["nodes"]
-                if n["domain"] == "ocpp" and "ElectricalParent" in n.get("reportedParents", {})}
+        if self._index is None:
+            self._index = self._build_index()
+        gin, ch, out, rep, hier, rollups, watched = self._index
+        # Redundancy groups (k-of-n): a member that goes down or inhibited is lost for the group; a member that is
+        # merely offline is lost only if the group's effect is offline (a silent power module still delivers power).
+        # Once fewer than k members remain, the group's targets suffer attributes.effect (default down). Separate
+        # inbound edges to one target stay AND: any one of them failing is enough.
+        grp = {e["id"]: {"e": e, "n": len(e["sources"]), "k": int(e["attributes"]["minWorking"]),
+                         "effect": e["attributes"].get("effect", "down"), "lost": 0, "failed": False}
+               for e in self.doc["hyperedges"] if e["type"] == "redundancy"}
         state, assumptions = {sn["id"]: "down" for sn in sns}, []
         q = deque(state)
-        counted = set()
+        counted, silent = set(), set()
         while q:
             cur = q.popleft()
             cm = state[cur]
             cn = self.resolve(cur)
             nxt = []
-            if cur not in counted:
-                counted.add(cur)
-                for gid in gin[cur.lower()]:
-                    g = grp[gid]
+            for gid in gin[cur.lower()]:
+                g = grp[gid]
+                if (gid, cur) not in counted and (cm != "offline" or g["effect"] == "offline"):
+                    counted.add((gid, cur))
                     g["lost"] += 1
                     if not g["failed"] and g["n"] - g["lost"] < g["k"]:
                         g["failed"] = True
                         nxt += [(t, g["effect"]) for t in g["e"]["targets"]]
-            for c in ch[cur.lower()]:                                  # containment shares fate
-                cc = self.resolve(c)
-                soft = cm == "down" and cc["domain"] in ("iec61850", "ocppObject")
-                nxt.append((c, "offline" if soft else cm))
-            for e in out[cur.lower()]:
-                if cm == "down" or (cm == "offline" and e["type"] == "communicates"):
-                    nxt += [(t, MODE_OF[e["type"]]) for t in e["targets"]]
-            if cm == "down" and lnc(cn) in SWITCHING_LN:               # the LN has opened its equipment
-                for e in rep[cur.lower()]:
-                    nxt += [(t, "down") for t in e["targets"]]
-            if cn["domain"] == "ocpp" and cn["kind"] == "Component":
-                st = f"{cn['ocpp']['stationId']}::ChargingStation"
-                name = cn["ocpp"]["component"]["name"].lower()
-                if cm == "down" and name == "electricalfeed" and cn["ocpp"]["stationId"].lower() not in hier:
-                    assumptions.append(f"{cur}: station reports no ElectricalParent hierarchy -> whole {st} assumed down")
-                    nxt.append((st, "down"))
-                elif name in STATION_LINKS and cm in ("down", "inhibited", "offline"):
-                    nxt.append((st, "offline" if cm == "down" else cm))   # the station's CSMS link / controller is lost
-                elif name in STATION_SENSORS and cm in ("inhibited", "offline"):
-                    nxt.append((st, cm))                       # a station-wide sensor or switch applies to its station
+            # A node that is both gated and cut off shows 'inhibited' but still behaves as offline too, so that one more
+            # failure can never make anything downstream look healthier.
+            for cm in [cm] + (["offline"] if cm == "inhibited" and cur in silent else []):
+                for c in ch[cur.lower()]:                                  # containment shares fate
+                    cc = self.resolve(c)
+                    soft = cm == "down" and cc["domain"] in ("iec61850", "ocppObject")
+                    nxt.append((c, "offline" if soft else cm))
+                for e in out[cur.lower()]:
+                    if cm == "down" or (cm == "offline" and e["type"] == "communicates"):
+                        nxt += [(t, MODE_OF[e["type"]]) for t in e["targets"]]
+                if cm == "down" and lnc(cn) in SWITCHING_LN:               # the LN has opened its equipment
+                    for e in rep[cur.lower()]:
+                        nxt += [(t, "down") for t in e["targets"]]
+                if cn["domain"] == "ocpp" and cn["kind"] == "Component":
+                    st = f"{cn['ocpp']['stationId']}::ChargingStation"
+                    name = cn["ocpp"]["component"]["name"].lower()
+                    if cm == "down" and name == "electricalfeed" and cn["ocpp"]["stationId"].lower() not in hier:
+                        assumptions.append(f"{cur}: station reports no ElectricalParent hierarchy -> whole {st} assumed down")
+                        nxt.append((st, "down"))
+                    elif name in STATION_LINKS and cm in ("down", "inhibited", "offline"):
+                        nxt.append((st, "offline" if cm == "down" else cm))   # the station's CSMS link / controller is lost
+                    elif name in STATION_SENSORS:     # operated, failed (fail-safe) or gated: applies to its station
+                        nxt.append((st, "inhibited" if cm == "down" else cm))
             for t, m in nxt:
                 t = self.resolve(t)["id"]
+                newly_silent = m == "offline" and t not in silent
+                if newly_silent:
+                    silent.add(t)
                 if RANK[m] > RANK.get(state.get(t), 0):
                     state[t] = m; q.append(t)
-        # roll-up: a station whose EVSEs are all down is down
-        for n in self.doc["nodes"]:
-            if n.get("kind") == "ChargingStation" and n["domain"] == "ocpp":
-                evses = [c for c in ch[n["id"].lower()] if self.resolve(c).get("kind") == "EVSE"]
-                if evses and all(state.get(c) == "down" for c in evses):
-                    state[n["id"]] = "down"
-        affected = sorted(e["id"] for e in self.doc["hyperedges"] if e["type"] in AFFECTED_TYPES and
-                          any(state.get(self.resolve(m)["id"]) == "down"
-                              for m in e.get("members", []) + e.get("targets", [])))
+                elif newly_silent and state[t] == "inhibited":
+                    q.append(t)
+        # roll-up: an EVSE whose connectors are all down is down; then a station whose EVSEs are all down is down
+        for nid, kids in rollups:
+            if all(state.get(c) == "down" for c in kids):
+                state[nid] = "down"
+        affected = sorted(eid for eid, ids in watched if any(state.get(x) == "down" for x in ids))
         for sn in sns:
             state.pop(sn["id"], None)
         groups = {gid: {"lost": g["lost"], "of": g["n"], "needs": g["k"], "failed": g["failed"]} for gid, g in sorted(grp.items()) if g["lost"]}
         return state, assumptions, affected, groups
+
+    def availability(self, as_of=None):
+        """Availability of every EVSE, using impact() as the structure function, so series paths, redundancy groups
+        and station-wide links count exactly as they do in the impact query.
+
+        Each node's Weibull model (reliability_of) gives it an unavailability; failures are independent. Two figures:
+        'availability' long run, and 'next12_availability' for the year after `as_of`, from each unit's age
+        (asset.installDate; units without one use the long-run value). Nodes without a model never fail.
+        Exact: factoring over minimal cut sets, no sampling. 'availability' counts down, inhibited and offline as
+        out; 'power_availability' ignores offline."""
+        as_of = as_of or datetime.date.today().isoformat()
+        today = datetime.date.fromisoformat(as_of)
+        q, q_next, order, modelled, dated = {}, {}, {}, set(), 0
+        for i, n in enumerate(self.doc["nodes"]):
+            order[n["id"]] = i
+            r = reliability_of(self.doc, n)[0]
+            if r is None:
+                continue
+            modelled.add(n["id"])
+            if r["mttr_h"] <= 0:
+                continue
+            installed = n.get("asset", {}).get("installDate")
+            age = max(0, (today - datetime.date.fromisoformat(installed)).days) * 24 if installed else None
+            dated += installed is not None
+            q[n["id"]] = unavailability(r)
+            q_next[n["id"]] = unavailability(r, age)
+        cache = {}
+
+        def order_of(ids):
+            return sorted(ids, key=order.get)
+
+        def states(failed):
+            if failed not in cache:
+                cache[failed] = self.impact(order_of(failed))[0]
+            return cache[failed]
+
+        comps = order_of(q)
+
+        def factor(evse, out_states):
+            """Disjoint (is_down, failed, working) terms that partition every combination of component states."""
+            def bad(failed):
+                return evse in failed or states(failed).get(evse) in out_states
+
+            def minimal(base, cands):          # QuickXplain: a minimal S of cands with bad(base | S)
+                def qx(b, grew, c):
+                    if grew and bad(b):
+                        return []
+                    if len(c) == 1:
+                        return list(c)
+                    c1, c2 = c[:len(c) // 2], c[len(c) // 2:]
+                    d2 = qx(b | frozenset(c1), True, c2)
+                    d1 = qx(b | frozenset(d2), bool(d2), c1)
+                    return d1 + d2
+                return qx(base, False, cands)
+
+            terms = []
+
+            def rec(failed, working):
+                if len(terms) > 200000:
+                    raise SystemExit("availability: too many terms; the structure is too large for exact evaluation")
+                if bad(failed):
+                    terms.append((True, failed, working)); return
+                free = [c for c in comps if c not in failed and c not in working]
+                if not bad(failed | frozenset(free)):
+                    terms.append((False, failed, working)); return
+                earlier = frozenset()
+                cut = order_of(minimal(failed, free))
+                for c in cut:                  # first member of the cut set that still works
+                    rec(failed | earlier, working | {c}); earlier |= {c}
+                terms.append((True, failed | earlier, working))
+
+            rec(frozenset(), frozenset())
+            return terms
+
+        def unavail(terms, prob, perfect=None):
+            total = 0.0
+            for down, failed, working in terms:
+                if not down or perfect in failed:
+                    continue
+                p = 1.0
+                for c in order_of(failed): p *= prob[c]
+                for c in order_of(working):
+                    if c != perfect: p *= 1 - prob[c]
+                total += p
+            return total
+
+        unmodelled = [n["id"] for n in self.doc["nodes"] if n["id"] not in modelled and is_physical(n)]
+        rows = {}
+        for n in self.doc["nodes"]:
+            if not (n["domain"] == "ocpp" and n["kind"] == "EVSE"):
+                continue
+            e = n["id"]
+            terms = factor(e, ("down", "inhibited", "offline"))
+            u = unavail(terms, q)
+            used = order_of({c for _, failed, _ in terms for c in failed if c in q})
+            contrib = [{"id": c, "downtime_h_y": (u - unavail(terms, q, c)) * 8760} for c in used]
+            contrib.sort(key=lambda x: (-round(x["downtime_h_y"], 9), order[x["id"]]))
+            power = unavail(factor(e, ("down", "inhibited")), q)
+            rows[e] = {"availability": 1 - u, "downtime_h_y": u * 8760, "power_availability": 1 - power,
+                       "next12_availability": 1 - unavail(terms, q_next), "contributors": contrib,
+                       "unmodelled_single_points": [h for h in unmodelled if h == e or states(frozenset([h])).get(e)]}
+        return {"asOf": as_of, "modelled": len(modelled), "dated": dated, "evse": rows}
 
     def incidence(self, path):
         edges = self.all_edges()
@@ -726,18 +915,48 @@ class Topology:
                 w.writerow(row)
 
 
+def where(doc, path):
+    """A schema error path in terms of the node or hyperedge id, not its position."""
+    path = list(path)
+    if len(path) >= 2 and path[0] in ("nodes", "hyperedges") and isinstance(path[1], int):
+        who = doc[path[0]][path[1]].get("id", path[1])
+        return f"{path[0][:-1]} {who} /" + "/".join(map(str, path[2:]))
+    return "/" + "/".join(map(str, path))
+
+
+def load(model, schema=DATA / "site_topology.schema.json"):
+    """(expanded document, list of 'SCHEMA'/'MODEL' problems)."""
+    raw = json.loads(Path(model).read_text(encoding="utf-8"))
+    doc, problems = expand(raw)
+    problems = [f"MODEL   {m}" for m in problems]
+    for n in doc["nodes"]:
+        if not isinstance(n.get("id"), str) or "domain" not in n or "parent" not in n:
+            problems.append(f"MODEL   node {n.get('id')!r}: cannot tell what it is; give 'class' (site), a '::' id (OCPP), "
+                            f"an IEC 61850 id, or 'domain'")
+    if not problems:
+        v = Draft202012Validator(json.loads(Path(schema).read_text(encoding="utf-8")), format_checker=Draft202012Validator.FORMAT_CHECKER)
+        for e in sorted(v.iter_errors(doc), key=lambda e: list(map(str, e.absolute_path))):
+            best = max(e.context, key=lambda c: len(c.absolute_path), default=e) if e.context else e
+            problems.append(f"SCHEMA  {where(doc, best.absolute_path)}: {best.message[:200]}")
+    return doc, problems
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("schema"); ap.add_argument("doc")
-    ap.add_argument("--impact"); ap.add_argument("--incidence"); ap.add_argument("--impact-all")
+    ap.add_argument("files", nargs="+", metavar="[SCHEMA] MODEL")
+    ap.add_argument("--impact"); ap.add_argument("--incidence"); ap.add_argument("--impact-all"); ap.add_argument("--expand")
+    ap.add_argument("--availability", nargs="?", const="-", metavar="OUT.json")
+    ap.add_argument("--as-of", metavar="YYYY-MM-DD")
     a = ap.parse_args()
-    schema = json.load(open(a.schema)); doc = json.load(open(a.doc))
-    v = Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
-    serr = sorted(v.iter_errors(doc), key=lambda e: list(e.absolute_path))
-    for e in serr:
-        print(f"SCHEMA  /{'/'.join(map(str, e.absolute_path))}: {e.message[:200]}")
-    if serr:
+    if len(a.files) > 2:
+        ap.error("give one model, optionally preceded by the schema")
+    doc, problems = load(a.files[-1], *a.files[:-1])
+    for m in problems: print(m)
+    if problems:
         sys.exit(1)
+    if a.expand:
+        Path(a.expand).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"expanded document -> {a.expand}")
     t = Topology(doc); t.check()
     for m in t.errors: print("ERROR  ", m)
     for m in t.warnings: print("WARN   ", m)
@@ -757,6 +976,20 @@ def main():
             res[n["id"]] = {"state": dict(sorted(st.items())), "affected": af, "groups": gr}
         json.dump(res, open(a.impact_all, "w"), indent=1, sort_keys=True)
         print(f"impact of every node -> {a.impact_all}")
+    if a.availability:
+        res = t.availability(a.as_of)
+        if a.availability != "-":
+            json.dump(res, open(a.availability, "w"), indent=1, sort_keys=True)
+            print(f"availability of every EVSE -> {a.availability}")
+        else:
+            print(f"\nEVSE AVAILABILITY (independent Weibull failures; {res['modelled']} nodes modelled, {res['dated']} with an install date)")
+            print(f"  {'EVSE':16} {'long run':>10} {'out h/yr':>9} {'power only':>11} {'next 12 mo':>11}  biggest contributors (h/yr)")
+            for e, r in res["evse"].items():
+                top = ", ".join(f"{c['id']} {c['downtime_h_y']:.2f}" for c in r["contributors"][:3]) or "no reliability data"
+                print(f"  {e:16} {r['availability']:10.4%} {r['downtime_h_y']:9.2f} {r['power_availability']:11.4%} "
+                      f"{r['next12_availability']:11.4%}  {top}")
+            gaps = sorted({x for r in res["evse"].values() for x in r["unmodelled_single_points"]})
+            if gaps: print(f"  no Weibull model, assumed never to fail ({len(gaps)} single points):", ", ".join(gaps))
     if a.impact:
         state, assume, affected, groups = t.impact([x.strip() for x in a.impact.split(",") if x.strip()])
         pick = lambda m, f: sorted(x for x, v in state.items() if v == m and f(t.resolve(x)))
@@ -771,7 +1004,7 @@ def main():
             if lns: print(f"  61850 LNs {m}: {len(lns)}", lns if len(lns) <= 6 else lns[:6] + ["…"])
         for gid, g in groups.items():
             print(f"  redundancy {gid}: {g['lost']} of {g['of']} sources lost, needs {g['needs']} -> " + ("GROUP FAILED" if g["failed"] else "degraded, still supplying"))
-        if affected: print("  sessions / reservations affected:", affected)
+        if affected: print("  sessions affected:", affected)
         for m in assume: print("  assumption:", m)
 
 if __name__ == "__main__":
