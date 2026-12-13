@@ -881,7 +881,7 @@ function editNode(id) {
     form.append(el('h3', {textContent: 'Failure model for this unit (Weibull)'}));
     const own = n.asset?.reliability, [now, from] = reliabilityOf(n);
     if (!own) form.append(el('p', {className: 'hint', textContent: now ? `Now using ${from}. Fill in β, η and MTTR to override it for this unit.` : 'No model applies to this unit yet.'}));
-    const fields = [['beta', 'Shape β', v => v > 0], ['eta_h', 'Scale η (hours)', v => v > 0], ['gamma_h', 'Location γ (hours, optional)', v => v >= 0], ['mttr_h', 'Mean time to repair (hours)', v => v >= 0]];
+    const fields = [['beta', 'Shape β', v => v > 0], ['eta_h', 'Scale η (hours)', v => v > 0], ['gamma_h', 'Distribution offset (location) γ (hours, optional)', v => v >= 0], ['mttr_h', 'Mean time to repair (hours)', v => v >= 0]];
     const inputs = fields.map(([k, label]) => { const i = el('input', {value: own?.[k] ?? '', placeholder: now?.[k] ?? ''}); i.type = 'text'; form.append(el('label', {}, [label, i])); return i; });
     const basis = el('select', {}, ['', 'field', 'vendor', 'handbook', 'predicted', 'assumed'].map(v => el('option', {value: v, textContent: v || 'not stated'}))); basis.value = own?.basis || '';
     const source = el('input', {value: own?.source ?? ''}); source.type = 'text';

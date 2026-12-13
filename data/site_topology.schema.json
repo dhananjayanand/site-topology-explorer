@@ -2326,7 +2326,7 @@
         "gamma_h": {
           "type": "number",
           "minimum": 0,
-          "description": "Weibull location (failure-free period), hours. Default 0."
+          "description": "Weibull distribution offset (location): failure-free period, hours. Default 0."
         },
         "mttr_h": {
           "type": "number",
