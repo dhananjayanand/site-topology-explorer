@@ -49,21 +49,122 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "oneOf": [
+        "type": "object",
+        "if": {
+          "required": [
+            "domain"
+          ]
+        },
+        "then": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OcppNode"
+            },
+            {
+              "$ref": "#/$defs/OcppObjectNode"
+            },
+            {
+              "$ref": "#/$defs/IecNode"
+            },
+            {
+              "$ref": "#/$defs/SiteNode"
+            }
+          ]
+        },
+        "else": {
+          "$ref": "#/$defs/CompactNode"
+        },
+        "defaultSnippets": [
           {
-            "$ref": "#/$defs/OcppNode"
+            "label": "Node: site asset",
+            "description": "Breaker, transformer, meter, gateway...",
+            "body": {
+              "id": "=${1:QA1}",
+              "parent": "${2:+SITE}",
+              "class": "${3|CircuitBreaker,Transformer,Switchboard,Meter,Disconnector,Fuse,Contactor,Base,NetworkSwitch,CellularGateway,CSMS,EnergyManagementSystem,BatteryStorage,PVInverter,EmergencyStop,Other|}",
+              "label": "${4:Name}"
+            }
           },
           {
-            "$ref": "#/$defs/OcppObjectNode"
+            "label": "Node: charging station",
+            "description": "OCPP ChargingStation",
+            "body": {
+              "id": "${1:CS01}::ChargingStation",
+              "parent": "${2:+SITE}",
+              "label": "${3:Name}"
+            }
           },
           {
-            "$ref": "#/$defs/IecNode"
+            "label": "Nodes: EVSEs",
+            "description": "One or several OCPP EVSEs",
+            "body": {
+              "id": "${1:CS01}::{1..${2:2}}/EVSE",
+              "reportedParents": {
+                "ElectricalParent": [
+                  "${3:ElectricalFeed}"
+                ]
+              }
+            }
           },
           {
-            "$ref": "#/$defs/SiteNode"
+            "label": "Nodes: connectors",
+            "description": "One connector on each EVSE",
+            "body": {
+              "id": "${1:CS01}::{1..${2:2}}#1/Connector"
+            }
           },
           {
-            "$ref": "#/$defs/CompactNode"
+            "label": "Node: station component",
+            "description": "OCPP component on the station (range for several)",
+            "body": {
+              "id": "${1:CS01}::${2|AcDcConverter,ElectricalFeed,DataLink,Controller,OverCurrentProtection,ELVSupply,AirCoolingSystem,Display,TokenReader,LocalController|}#${3:1}",
+              "reportedParents": {
+                "ElectricalParent": [
+                  "${4:ElectricalFeed}"
+                ]
+              }
+            }
+          },
+          {
+            "label": "Node: EVSE component",
+            "description": "OCPP component inside an EVSE",
+            "body": {
+              "id": "${1:CS01}::${2:1}/${3|PowerContactor,Display,TokenReader,AcDcConverter,OverCurrentProtection,RCD|}"
+            }
+          },
+          {
+            "label": "Node: IEC 61850 IED",
+            "description": "Protection relay or controller",
+            "body": {
+              "id": "${1:IED_1}",
+              "parent": "${2:+SITE}",
+              "label": "${3:Name}"
+            }
+          },
+          {
+            "label": "Node: IEC 61850 logical device",
+            "description": "Inside an IED",
+            "body": {
+              "id": "${1:IED_1}.${2:LD1}"
+            }
+          },
+          {
+            "label": "Node: IEC 61850 logical node",
+            "description": "Inside a logical device",
+            "body": {
+              "id": "${1:IED_1}.${2:LD1}/${3:QA1}${4|XCBR,CSWI,PTOC,PTRC,MMXU,MMTR,TCTR,XSWI|}${5:1}"
+            }
+          },
+          {
+            "label": "Node: IdToken",
+            "description": "OCPP IdTokenType",
+            "body": {
+              "id": "CSMS::IdToken:${1:RFID-001}",
+              "data": {
+                "idToken": "${1:RFID-001}",
+                "type": "${2|ISO14443,ISO15693,Central,eMAID,KeyCode,Local,MacAddress,VIN,NoAuthorization,EVCCID,DirectPayment|}"
+              }
+            }
           }
         ]
       }
@@ -71,14 +172,134 @@
     "hyperedges": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Hyperedge"
+        "$ref": "#/$defs/Hyperedge",
+        "defaultSnippets": [
+          {
+            "label": "Edge: connection (choose type)",
+            "description": "Any sources → targets relationship",
+            "body": {
+              "id": "${1:E1}",
+              "type": "${4|feeds,protects,trips,meters,limits,gates,communicates,controls,configures,monitors,authorizes,prices,signs,represents,contains,logical,supports|}",
+              "sources": [
+                "${2:source-id}"
+              ],
+              "targets": [
+                "${3:target-id}"
+              ]
+            }
+          },
+          {
+            "label": "Edge: feeds (power)",
+            "description": "Energy flow",
+            "body": {
+              "id": "${1:F1}",
+              "type": "feeds",
+              "sources": [
+                "${2:source-id}"
+              ],
+              "targets": [
+                "${3:target-id}"
+              ]
+            }
+          },
+          {
+            "label": "Edge: communicates (data)",
+            "description": "Data path",
+            "body": {
+              "id": "${1:C1}",
+              "type": "communicates",
+              "sources": [
+                "${2:source-id}"
+              ],
+              "targets": [
+                "${3:target-id}"
+              ]
+            }
+          },
+          {
+            "label": "Edge: redundancy group (k of n)",
+            "description": "Targets need k of the sources",
+            "body": {
+              "id": "${1:RG1}",
+              "type": "redundancy",
+              "label": "${2:what needs what}",
+              "sources": [
+                "${3:CS01}::AcDcConverter#{1..${4:5}}"
+              ],
+              "targets": [
+                "${5:target-id}"
+              ],
+              "attributes": {
+                "minWorking": "^${6:3}"
+              }
+            }
+          },
+          {
+            "label": "Edge: represents (IEC 61850)",
+            "description": "Logical nodes → equipment",
+            "body": {
+              "id": "${1:RP1}",
+              "type": "represents",
+              "sources": [
+                "${2:IED_1.LD1/QA1XCBR1}"
+              ],
+              "targets": [
+                "${3:=QA1}"
+              ]
+            }
+          },
+          {
+            "label": "Edge: session (transaction)",
+            "description": "One transaction",
+            "body": {
+              "id": "${1:TXN1}",
+              "type": "session",
+              "members": [
+                "${2:CS01::1/EVSE}",
+                "${3:CS01::1#1/Connector}"
+              ],
+              "attributes": {
+                "transactionId": "${4:TX-0001}"
+              }
+            }
+          },
+          {
+            "label": "Edge: colocated",
+            "description": "Undirected grouping",
+            "body": {
+              "id": "${1:CO1}",
+              "type": "colocated",
+              "members": [
+                "${2:node-1}",
+                "${3:node-2}"
+              ]
+            }
+          }
+        ]
       }
     },
     "assetModels": {
       "type": "array",
       "description": "Catalog of part numbers (datasheet and reliability data), referenced by nodes[].asset.modelRef.",
       "items": {
-        "$ref": "#/$defs/AssetModel"
+        "$ref": "#/$defs/AssetModel",
+        "defaultSnippets": [
+          {
+            "label": "Part number",
+            "description": "Shared data and failure model for one part",
+            "body": {
+              "id": "${1:PN-001}",
+              "manufacturer": "${2:Maker}",
+              "partNumber": "${3:part number}",
+              "reliability": {
+                "beta": "^${4:1}",
+                "eta_h": "^${5:100000}",
+                "mttr_h": "^${6:24}",
+                "basis": "${7|assumed,predicted,handbook,vendor,field|}"
+              }
+            }
+          }
+        ]
       }
     },
     "reliabilityDefaults": {
@@ -88,58 +309,288 @@
       "properties": {
         "site": {
           "type": "object",
-          "additionalProperties": {
-            "$ref": "#/$defs/Reliability"
-          },
-          "propertyNames": {
-            "enum": [
-              "Site",
-              "Location",
-              "ParkingBay",
-              "UtilityService",
-              "Transformer",
-              "Switchboard",
-              "Panelboard",
-              "Busbar",
-              "CircuitBreaker",
-              "Disconnector",
-              "Fuse",
-              "Contactor",
-              "TransferSwitch",
-              "Meter",
-              "CurrentTransformer",
-              "VoltageTransformer",
-              "EnergyManagementSystem",
-              "BatteryStorage",
-              "PVInverter",
-              "Generator",
-              "FireAlarmPanel",
-              "EmergencyStop",
-              "ShuntTripDevice",
-              "NetworkSwitch",
-              "CellularGateway",
-              "CSMS",
-              "PaymentTerminal",
-              "Base",
-              "Other"
-            ]
+          "additionalProperties": false,
+          "description": "By site class.",
+          "properties": {
+            "Site": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Location": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ParkingBay": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "UtilityService": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Transformer": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Switchboard": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Panelboard": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Busbar": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "CircuitBreaker": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Disconnector": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Fuse": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Contactor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "TransferSwitch": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Meter": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "CurrentTransformer": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "VoltageTransformer": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "EnergyManagementSystem": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "BatteryStorage": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "PVInverter": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Generator": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "FireAlarmPanel": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "EmergencyStop": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ShuntTripDevice": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "NetworkSwitch": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "CellularGateway": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "CSMS": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "PaymentTerminal": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Base": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Other": {
+              "$ref": "#/$defs/Reliability"
+            }
           }
         },
         "ocpp": {
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/Reliability"
+          },
+          "description": "By OCPP component name (standard names suggested; vendor names allowed).",
+          "properties": {
+            "AcDcConverter": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "AcPhaseSelector": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "AccessBarrier": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Actuator": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "AirCoolingSystem": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "AreaVentilation": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "BatteryCartridge": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "BayOccupancySensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "BeaconLighting": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "CPPWMController": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "CableBreakawaySensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "CaseAccessSensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ChargingStation": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ChargingStatusIndicator": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Connector": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ConnectorHolsterRelease": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ConnectorHolsterSensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ConnectorPlugRetentionLock": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ConnectorProtectionRelease": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ControlMetering": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Controller": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "DataCollector": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "DataLink": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Display": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "DistributionPanel": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ELVSupply": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "EVRetentionLock": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "EVSE": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ElectricalFeed": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "EmergencyStopSensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "EnvironmentalLighting": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ExternalTemperatureSensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "FiscalMetering": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "FloodSensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "FrequencySimulator": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "GroundIsolationProtection": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Heater": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "HumiditySensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "LightSensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "LiquidCoolingSystem": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "LocalAvailabilitySensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "LocalController": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "LocalEnergyStorage": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "OverCurrentProtection": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "OverCurrentProtectionRecloser": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "PowerContactor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "RCD": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "RCDRecloser": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "RealTimeClock": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "ShockSensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "SpacesCountSignage": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "Switch": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "TemperatureSensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "TiltSensor": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "TokenReader": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "UIInput": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "UpstreamProtectionTrigger": {
+              "$ref": "#/$defs/Reliability"
+            },
+            "VehicleIdSensor": {
+              "$ref": "#/$defs/Reliability"
+            }
           }
         },
         "iec61850": {
           "type": "object",
-          "additionalProperties": {
-            "$ref": "#/$defs/Reliability"
-          },
-          "propertyNames": {
-            "enum": [
-              "IED"
-            ]
+          "additionalProperties": false,
+          "properties": {
+            "IED": {
+              "$ref": "#/$defs/Reliability"
+            }
           }
         }
       }
@@ -161,28 +612,131 @@
             "ocppdm",
             "ocppobj",
             "sec"
-          ]
+          ],
+          "description": "Lens the page opens with."
         },
         "layout": {
           "enum": [
             "layered",
             "force"
-          ]
+          ],
+          "description": "Layout."
         },
         "contain": {
           "enum": [
             "stations",
             "full",
             "none"
-          ]
+          ],
+          "description": "What is drawn nested."
         }
       }
     },
     "overrides": {
       "type": "object",
-      "description": "Per-node changes merged in after ranges are expanded, keyed by node id. Objects merge; null deletes.",
+      "description": "Per-node changes applied after ranges expand, keyed by node id. Use it for one unit of a range (serial number, install date, fitted failure model). Objects merge; null deletes.",
       "additionalProperties": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Name shown in the diagram."
+              },
+              {
+                "type": [
+                  "object",
+                  "array",
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "reportedLabel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "OCPP 'Label' variable: the name the station reports. May use {i}."
+              },
+              {
+                "type": [
+                  "object",
+                  "array",
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "ratings": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Ratings"
+              },
+              {
+                "type": [
+                  "object",
+                  "array",
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "asset": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Asset"
+              },
+              {
+                "type": [
+                  "object",
+                  "array",
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              {
+                "type": [
+                  "object",
+                  "array",
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Free text."
+              },
+              {
+                "type": [
+                  "object",
+                  "array",
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          }
+        }
       }
     }
   },
@@ -719,37 +1273,7 @@
           "const": "site"
         },
         "class": {
-          "enum": [
-            "Site",
-            "Location",
-            "ParkingBay",
-            "UtilityService",
-            "Transformer",
-            "Switchboard",
-            "Panelboard",
-            "Busbar",
-            "CircuitBreaker",
-            "Disconnector",
-            "Fuse",
-            "Contactor",
-            "TransferSwitch",
-            "Meter",
-            "CurrentTransformer",
-            "VoltageTransformer",
-            "EnergyManagementSystem",
-            "BatteryStorage",
-            "PVInverter",
-            "Generator",
-            "FireAlarmPanel",
-            "EmergencyStop",
-            "ShuntTripDevice",
-            "NetworkSwitch",
-            "CellularGateway",
-            "CSMS",
-            "PaymentTerminal",
-            "Base",
-            "Other"
-          ]
+          "$ref": "#/$defs/SiteClass"
         },
         "ratings": {
           "$ref": "#/$defs/Ratings"
@@ -857,7 +1381,8 @@
         "id": {
           "type": "string",
           "pattern": "^[A-Za-z]([A-Za-z0-9_-]|\\{[^{}]*\\})*$",
-          "maxLength": 64
+          "maxLength": 64,
+          "description": "Unique, letters first, e.g. F12 or RG1. May hold a range."
         },
         "type": {
           "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected). Mechanical: supports (sources physically carry targets: a site 'Base' under a power cabinet or charge post; directed, does not spread failures). Reliability: redundancy (a k-of-n group: the targets depend on at least attributes.minWorking of the sources; minWorking 1 = OR / parallel, minWorking n = AND / series; attributes.effect = down (default), inhibited or offline is what the targets suffer when fewer than k sources work). Several separate inbound edges to one target are always AND.",
@@ -882,20 +1407,46 @@
             "redundancy",
             "supports",
             "colocated"
+          ],
+          "enumDescriptions": [
+            "Energy flow (one connectivity node). sources → targets",
+            "Protective device covers targets",
+            "Sources can open targets",
+            "Sources measure targets",
+            "EMS or ChargingProfile limits a station or EVSE",
+            "Sources allow or inhibit targets",
+            "Data path; losing the source takes targets offline",
+            "Sources command targets",
+            "NetworkConnectionProfile → NetworkConfiguration",
+            "VariableMonitor → Variable or Component",
+            "IdToken accepted at EVSE or station",
+            "One transaction (uses members)",
+            "Tariff applies to targets",
+            "Issuer certificate → subject certificate",
+            "IEC 61850 logical nodes → the equipment they model",
+            "Physical container",
+            "Logical parent",
+            "k of n: targets need minWorking of the sources",
+            "A base carries equipment",
+            "Undirected grouping (uses members)"
           ]
         },
         "label": {
           "type": "string",
-          "maxLength": 200
+          "maxLength": 200,
+          "description": "Short description."
         },
         "sources": {
-          "$ref": "#/$defs/NodeSet"
+          "$ref": "#/$defs/NodeSet",
+          "description": "Node ids (ranges allowed)."
         },
         "targets": {
-          "$ref": "#/$defs/NodeSet"
+          "$ref": "#/$defs/NodeSet",
+          "description": "Node ids (ranges allowed)."
         },
         "members": {
-          "$ref": "#/$defs/NodeSet"
+          "$ref": "#/$defs/NodeSet",
+          "description": "Node ids, for 'session' and 'colocated' only."
         },
         "attributes": {
           "type": "object",
@@ -912,7 +1463,8 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/Evidence"
-          }
+          },
+          "description": "Where this relationship is documented."
         }
       },
       "oneOf": [
@@ -992,14 +1544,156 @@
                 "properties": {
                   "minWorking": {
                     "type": "integer",
-                    "minimum": 1
+                    "minimum": 1,
+                    "description": "How many sources must work (k of n)."
                   },
                   "effect": {
                     "enum": [
                       "down",
                       "inhibited",
                       "offline"
+                    ],
+                    "description": "What targets suffer when fewer work. Default 'down'."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "feeds"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "attributes": {
+                "properties": {
+                  "circuit": {
+                    "type": "string",
+                    "description": "Circuit name or number."
+                  },
+                  "conductor": {
+                    "type": "string",
+                    "description": "Conductor size and material."
+                  },
+                  "connectivityNode": {
+                    "type": "string",
+                    "description": "SCL ConnectivityNode path."
+                  },
+                  "bidirectional": {
+                    "type": "boolean",
+                    "description": "V2X or battery path."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "communicates"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "attributes": {
+                "properties": {
+                  "protocol": {
+                    "type": "string",
+                    "description": "e.g. OCPP 2.1, IEC 61850 MMS."
+                  },
+                  "transport": {
+                    "type": "string",
+                    "description": "e.g. Ethernet, LTE."
+                  },
+                  "dataObject": {
+                    "type": "string",
+                    "description": "What is exchanged."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "limits"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "attributes": {
+                "properties": {
+                  "limit_A": {
+                    "type": "number"
+                  },
+                  "mechanism": {
+                    "type": "string",
+                    "description": "How the limit is applied."
+                  },
+                  "evseId": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "session"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "attributes": {
+                "properties": {
+                  "transactionId": {
+                    "type": "string",
+                    "description": "OCPP transactionId (required for a session)."
+                  },
+                  "chargingState": {
+                    "enum": [
+                      "Charging",
+                      "EVConnected",
+                      "SuspendedEV",
+                      "SuspendedEVSE",
+                      "Idle"
                     ]
+                  },
+                  "evseId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "connectorId": {
+                    "type": "integer",
+                    "minimum": 1
                   }
                 }
               }
@@ -1868,7 +2562,14 @@
             "vendor",
             "field"
           ],
-          "description": "Where the numbers come from."
+          "description": "Where the numbers come from.",
+          "enumDescriptions": [
+            "Placeholder or engineering guess",
+            "Reliability prediction (parts count or similar)",
+            "Published handbook value",
+            "Manufacturer data",
+            "Fitted from your own field failures"
+          ]
         },
         "source": {
           "type": "string"
@@ -1877,46 +2578,399 @@
           "type": "string",
           "format": "date"
         }
-      }
+      },
+      "defaultSnippets": [
+        {
+          "label": "Weibull failure model",
+          "description": "beta, eta_h, mttr_h, basis",
+          "body": {
+            "beta": "^${1:1}",
+            "eta_h": "^${2:100000}",
+            "mttr_h": "^${3:24}",
+            "basis": "${4|assumed,predicted,handbook,vendor,field|}"
+          }
+        }
+      ]
     },
     "CompactNode": {
       "type": "object",
-      "description": "A node written compactly: domain and the id-derived fields are left out. The id may hold ranges such as {1..8}.",
       "required": [
         "id"
       ],
       "additionalProperties": false,
+      "description": "A node written compactly: domain and the fields that follow from the id are left out. The id may hold ranges such as {1..8}; in other strings {i} is the range value.",
       "properties": {
+        "id": {
+          "$ref": "#/$defs/NodeId",
+          "description": "OCPP: CS01::ChargingStation, CS01::1/EVSE, CS01::1#1/Connector, CS01::AcDcConverter#1. Object: CSMS::IdToken:ABC. IEC 61850: IED_1.LD1/QA1XCBR1. Site: any tag, e.g. =QA1 (and give 'class')."
+        },
+        "class": {
+          "$ref": "#/$defs/SiteClass"
+        },
+        "parent": {
+          "description": "Containing node. State it for site nodes and the ChargingStation; otherwise it follows from the id.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/NodeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Name shown in the diagram."
+        },
+        "reportedLabel": {
+          "type": "string",
+          "description": "OCPP 'Label' variable: the name the station reports. May use {i}."
+        },
+        "reportedParents": {
+          "$ref": "#/$defs/CompactReportedParents"
+        },
+        "ratings": {
+          "$ref": "#/$defs/Ratings"
+        },
         "asset": {
           "$ref": "#/$defs/Asset"
         },
-        "attribute": true,
-        "characteristics": true,
-        "cim": true,
-        "class": true,
-        "data": true,
-        "dataObjects": true,
-        "id": {
-          "$ref": "#/$defs/NodeId"
+        "iec61850": {
+          "$ref": "#/$defs/SiteNode/properties/iec61850"
         },
-        "iec61850": true,
-        "ied": true,
-        "key": true,
-        "kind": true,
-        "label": true,
-        "ldInst": true,
-        "lnClass": true,
-        "lnInst": true,
-        "lnPrefix": true,
-        "namespace": true,
-        "notes": true,
-        "ocpp": true,
-        "parent": true,
-        "ratings": true,
-        "reportedLabel": true,
-        "reportedParents": true,
-        "scope": true,
-        "tags": true
+        "cim": {
+          "$ref": "#/$defs/SiteNode/properties/cim"
+        },
+        "data": {
+          "type": "object",
+          "description": "OCPP object data, with OCPP's own field names."
+        },
+        "characteristics": {
+          "$ref": "#/$defs/OcppNode/properties/characteristics"
+        },
+        "attribute": {
+          "$ref": "#/$defs/OcppNode/properties/attribute"
+        },
+        "namespace": {
+          "type": "string",
+          "description": "IEC 61850 namespace, e.g. 'IEC 61850-7-4'."
+        },
+        "dataObjects": {
+          "$ref": "#/$defs/IecNode/properties/dataObjects"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "notes": {
+          "type": "string",
+          "description": "Free text."
+        },
+        "kind": {
+          "enum": [
+            "ChargingStation",
+            "EVSE",
+            "Connector",
+            "Component",
+            "Variable",
+            "IED",
+            "LogicalDevice",
+            "LogicalNode",
+            "IdToken",
+            "GroupIdToken",
+            "ChargingProfile",
+            "Tariff",
+            "Certificate",
+            "NetworkConnectionProfile",
+            "DERControl",
+            "VariableMonitor"
+          ],
+          "doNotSuggest": true,
+          "description": "Node kind. Normally left out: worked out from the id."
+        },
+        "ocpp": {
+          "$ref": "#/$defs/OcppRef",
+          "doNotSuggest": true,
+          "description": "OCPP component key. Normally left out: worked out from the id."
+        },
+        "ied": {
+          "type": "string",
+          "doNotSuggest": true,
+          "description": "IED name. Normally left out: worked out from the id."
+        },
+        "ldInst": {
+          "type": "string",
+          "doNotSuggest": true,
+          "description": "Logical device. Normally left out: worked out from the id."
+        },
+        "lnClass": {
+          "type": "string",
+          "doNotSuggest": true,
+          "description": "LN class. Normally left out: worked out from the id."
+        },
+        "lnPrefix": {
+          "type": "string",
+          "doNotSuggest": true,
+          "description": "LN prefix. Normally left out: worked out from the id."
+        },
+        "lnInst": {
+          "type": "string",
+          "doNotSuggest": true,
+          "description": "LN instance. Normally left out: worked out from the id."
+        },
+        "scope": {
+          "type": "string",
+          "doNotSuggest": true,
+          "description": "Station or CSMS. Normally left out: worked out from the id."
+        },
+        "key": {
+          "type": "string",
+          "doNotSuggest": true,
+          "description": "Object key. Normally left out: worked out from the id."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "::IdToken:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/IdTokenData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "::GroupIdToken:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/IdTokenData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "::ChargingProfile:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/ChargingProfileData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "::Tariff:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/TariffData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "::Certificate:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/CertificateData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "::NetworkConnectionProfile:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/NetworkConnectionProfileData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "::DERControl:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/DERControlData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "::VariableMonitor:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/VariableMonitorData"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SiteClass": {
+      "enum": [
+        "Site",
+        "Location",
+        "ParkingBay",
+        "UtilityService",
+        "Transformer",
+        "Switchboard",
+        "Panelboard",
+        "Busbar",
+        "CircuitBreaker",
+        "Disconnector",
+        "Fuse",
+        "Contactor",
+        "TransferSwitch",
+        "Meter",
+        "CurrentTransformer",
+        "VoltageTransformer",
+        "EnergyManagementSystem",
+        "BatteryStorage",
+        "PVInverter",
+        "Generator",
+        "FireAlarmPanel",
+        "EmergencyStop",
+        "ShuntTripDevice",
+        "NetworkSwitch",
+        "CellularGateway",
+        "CSMS",
+        "PaymentTerminal",
+        "Base",
+        "Other"
+      ],
+      "description": "Kind of site asset. Giving a node a 'class' makes it a site node."
+    },
+    "CompactReportedParents": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Values of the OCPP 2.1 hierarchy variables as reported by the station (GetVariables / NotifyReport). One array entry per variable instance. The validator lifts each into a derived hyperedge: electrical→feeds, communication→communicates, physical→contains, logical→logical.",
+      "properties": {
+        "ElectricalParent": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:(?:[1-9][0-9]*|\\{[^{}]*\\})(?:#(?:[1-9][0-9]*|\\{[^{}]*\\}))?/)?[^/#\\s]+(?:#[^/#\\s]+)?$",
+            "description": "[EvseId[#ConnectorId]/]Component[#Instance] in the same station, e.g. 'ElectricalFeed', '1/EVSE', 'AcDcConverter#{1..5}'."
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Where this component gets its energy from."
+        },
+        "CommunicationParent": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:(?:[1-9][0-9]*|\\{[^{}]*\\})(?:#(?:[1-9][0-9]*|\\{[^{}]*\\}))?/)?[^/#\\s]+(?:#[^/#\\s]+)?$",
+            "description": "[EvseId[#ConnectorId]/]Component[#Instance] in the same station, e.g. 'ElectricalFeed', '1/EVSE', 'AcDcConverter#{1..5}'."
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Where its data comes from."
+        },
+        "PhysicalParent": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:(?:[1-9][0-9]*|\\{[^{}]*\\})(?:#(?:[1-9][0-9]*|\\{[^{}]*\\}))?/)?[^/#\\s]+(?:#[^/#\\s]+)?$",
+            "description": "[EvseId[#ConnectorId]/]Component[#Instance] in the same station, e.g. 'ElectricalFeed', '1/EVSE', 'AcDcConverter#{1..5}'."
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "What physically contains it."
+        },
+        "LogicalParent": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:(?:[1-9][0-9]*|\\{[^{}]*\\})(?:#(?:[1-9][0-9]*|\\{[^{}]*\\}))?/)?[^/#\\s]+(?:#[^/#\\s]+)?$",
+            "description": "[EvseId[#ConnectorId]/]Component[#Instance] in the same station, e.g. 'ElectricalFeed', '1/EVSE', 'AcDcConverter#{1..5}'."
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Where it sits in the logical overview."
+        }
       }
     }
   }

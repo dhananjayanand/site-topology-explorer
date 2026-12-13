@@ -2,3 +2,4 @@
 .imp*.json
 .impact_*_tmp.json
 CLAUDE.md
+.venv/

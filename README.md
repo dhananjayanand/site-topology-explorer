@@ -51,7 +51,7 @@ A model file only needs what can't be worked out:
 | `{"id": "=QA1", "class": "CircuitBreaker", "parent": "+NEW1"}` | a site asset (`class` is what makes it one) |
 | `"overrides": {"CS01::AcDcConverter#3": {"asset": {"serialNumber": "A123"}}}` | data for one unit that came from a range |
 
-`site` assets and each `ChargingStation` take an explicit `parent`; everything else follows from the id. Editors that read JSON Schema (VS Code and others) use the `$schema` line for completion. `--expand out.json` shows the full document a model stands for.
+`site` assets and each `ChargingStation` take an explicit `parent`; everything else follows from the id. `--expand out.json` shows the full document a model stands for.
 
 ### Failure models
 
@@ -63,6 +63,16 @@ Every physical node has a Weibull time-to-failure: shape `beta`, scale `eta_h` (
 
 Add `asset.installDate` to a unit to have the next-12-month figure use its age. `beta` 1 means a constant failure rate (`eta_h` is then the MTBF).
 
+## Edit in VS Code
+
+Open the repository folder (**File → Open Folder**) and edit a model in `data/`. No extension is needed: the `"$schema"` line at the top of each model connects it to the schema.
+
+- **Add a node or edge:** put the cursor after a comma inside `nodes` or `hyperedges` and press **Ctrl+Space** (or **Option+Esc** on a Mac). Pick a ready-made entry, such as *Node: site asset* or *Edge: redundancy group*, then **Tab** through the blanks.
+- **See allowed values:** press the same keys after `"class":`, `"type":`, `"basis":`, or inside `{ }` to list the fields that fit there, including OCPP enumerations in an object's `data`.
+- **Read what a field means:** hover over it.
+- **Spot mistakes:** unknown fields and values are underlined as you type.
+- **Check ids and relationships:** the schema can't know which ids exist. Run the validator from the command palette with **Tasks: Run Test Task**, with the model file in front. The first time, run **Tasks: Run Task → Set up the validator (run once)**.
+
 ## Repository layout
 
 | Path | What it is |
@@ -73,6 +83,7 @@ Add `asset.installDate` to a unit to have the next-12-month figure use its age. 
 | `data/ocpp21_components.json` | The OCPP 2.1 standardized component and variable names (from the spec's Appendices CSV), used by the validator |
 | `tools/validate_site_topology.py` | Cross-reference validator, impact and availability queries, incidence-table export |
 | `tools/expand_model.py` | Fills in what a compact model leaves out |
+| `.vscode/tasks.json` | VS Code tasks that set up and run the validator |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are |
 
 The page has to be served over HTTP (GitHub Pages or `http.server`); opening `index.html` from disk shows no models until you use **Load JSON**.
@@ -96,7 +107,7 @@ gh api -X POST repos/{owner}/site-topology-explorer/pages -f "source[branch]=mai
 ## Queries
 
 ```bash
-pip install jsonschema
+python3 -m venv .venv && source .venv/bin/activate && pip install jsonschema
 python3 tools/validate_site_topology.py data/site_topology_sample.json --impact =PWR-MSB1-QA2
 python3 tools/validate_site_topology.py data/site_topology_sample.json --availability
 python3 tools/validate_site_topology.py data/site_topology_sample.json --incidence incidence.csv
