@@ -13,11 +13,13 @@ JSON Schema covers shape; this script covers what JSON Schema cannot:
   - ChargingProfile purpose vs target (ChargingStationMaxProfile -> station, TxProfile -> EVSE) and transactionId agreement
   - IEC 61850: logical-node class vs the equipment it 'represents'; SCL sclType and CIM class vs site class, and each other (warnings), unique CIM mRIDs (error)
   - cross-domain (site <-> OCPP) edges land on the right OCPP boundary components (warning)
+  - redundancy groups: >= 2 distinct sources, 1 <= minWorking <= n, no node both source and target
+  - assets: asset.modelRef resolves to assetModels[]; part number / manufacturer agree with the model (warning); unused models (warning)
   - cross-domain edges carry evidence (warning: these links are not observable over OCPP)
 
 Usage:
   validate_site_topology.py SCHEMA DOC                 validate, print summary
-  validate_site_topology.py SCHEMA DOC --impact NODE   what goes down / is inhibited / offline if NODE fails or operates
+  validate_site_topology.py SCHEMA DOC --impact NODE[,NODE...]   what goes down / is inhibited / offline if NODE fails or operates
   validate_site_topology.py SCHEMA DOC --incidence OUT.csv   write node x hyperedge incidence table
   validate_site_topology.py SCHEMA DOC --impact-all OUT.json write the impact result for every node (parity test with index.html)
 Exit code 1 on errors (warnings do not fail).
@@ -328,6 +330,7 @@ class Topology:
         self.check_profiles()
         self.check_signs_acyclic()
         self.check_catalog()
+        self.check_assets()
         self.check_hierarchy_acyclic()
 
     # ---------- endpoint rules ----------
@@ -392,6 +395,18 @@ class Topology:
             for x in T:
                 if kind_of(x) == "Base":
                     self.err(f"hyperedge {eid} (supports): target '{x['id']}' is a Base; a Base only appears as a source")
+        elif t == "redundancy":   # k-of-n: the targets need at least attributes.minWorking of the sources
+            k = e.get("attributes", {}).get("minWorking")
+            ids = [n["id"].lower() for n in S]
+            if len(S) < 2:
+                self.err(f"hyperedge {eid} (redundancy): a group needs at least 2 sources (got {len(S)})")
+            if len(set(ids)) != len(ids):
+                self.err(f"hyperedge {eid} (redundancy): a source is listed twice")
+            if isinstance(k, int) and not 1 <= k <= len(S):
+                self.err(f"hyperedge {eid} (redundancy): minWorking {k} must be between 1 and the {len(S)} sources")
+            both = set(ids) & {n["id"].lower() for n in T}
+            if both:
+                self.err(f"hyperedge {eid} (redundancy): {sorted(both)} is both a source and a target")
         elif t == "trips":
             for n in S:
                 if lnc(n) == "PTRC":
@@ -500,6 +515,32 @@ class Topology:
                     if sts and any(n["ied"].lower() != f"ied_{s}" for s in sts):
                         self.warn(f"hyperedge {eid}: {n['id']} is in IED '{n['ied']}' but binds to station(s) {sorted(sts)}")
 
+    def check_assets(self):
+        """asset.modelRef must name an assetModels[] entry; part number / manufacturer should agree with it."""
+        models = {}
+        for m in self.doc.get("assetModels", []):
+            if m["id"].lower() in models:
+                self.err(f"duplicate assetModels id (case-insensitive): {m['id']}")
+            models[m["id"].lower()] = m
+        used = set()
+        for n in self.doc["nodes"]:
+            a = n.get("asset") or {}
+            ref = a.get("modelRef")
+            if ref is None:
+                continue
+            m = models.get(ref.lower())
+            if m is None:
+                self.err(f"{n['id']}: asset.modelRef '{ref}' is not in assetModels")
+                continue
+            used.add(ref.lower())
+            if a.get("partNumber") and a["partNumber"] != m["partNumber"]:
+                self.warn(f"{n['id']}: asset.partNumber '{a['partNumber']}' differs from model '{m['id']}' ({m['partNumber']})")
+            if a.get("manufacturer") and m.get("manufacturer") and a["manufacturer"] != m["manufacturer"]:
+                self.warn(f"{n['id']}: asset.manufacturer '{a['manufacturer']}' differs from model '{m['id']}' ({m['manufacturer']})")
+        for k, m in models.items():
+            if k not in used:
+                self.warn(f"assetModels '{m['id']}' is not referenced by any node")
+
     def check_catalog(self):
         """Component / variable names against the OCPP 2.1 standardized list. Vendor-specific names are legal OCPP, so warn only."""
         if not CATALOG_PATH.exists():
@@ -576,16 +617,31 @@ class Topology:
         return ch
 
     def impact(self, start):
-        """Effect of `start` failing/operating.
+        """Effect of `start` (a node id, or a list of ids failing together) failing/operating.
+        A `redundancy` hyperedge is a k-of-n group: its targets suffer attributes.effect once fewer than minWorking sources remain.
         down: de-energized (feeds, trips, containment, an opened XCBR/XSWI); inhibited: blocked by a gates edge;
         offline: lost data path (communicates, chained) - charging may continue but the CSMS or controller sees an outage.
         Precedence down > inhibited > offline.
         Containment shares fate, except that iec61850 nodes and ocppObjects under a *down* parent
         only lose function (offline): an IED losing its supply does not operate its breaker.
         Returns (state, assumptions, affected) where affected lists the session / reserves hyperedges touching a down node."""
-        sn = self.resolve(start)
-        if sn is None:
-            raise SystemExit(f"unknown node: {start}")
+        starts = [start] if isinstance(start, str) else list(start)
+        sns = []
+        for s0 in starts:
+            sn0 = self.resolve(s0)
+            if sn0 is None:
+                raise SystemExit(f"unknown node: {s0}")
+            sns.append(sn0)
+        # Redundancy groups (k-of-n): a member that enters any non-normal state is lost for the group; once fewer
+        # than k members remain, the group's targets suffer attributes.effect (default down). Separate inbound
+        # edges to one target stay AND: any one of them failing is enough.
+        grp, gin = {}, defaultdict(list)
+        for e in self.doc["hyperedges"]:
+            if e["type"] == "redundancy":
+                a = e.get("attributes", {})
+                grp[e["id"]] = {"e": e, "n": len(e["sources"]), "k": int(a["minWorking"]), "effect": a.get("effect", "down"), "lost": 0, "failed": False}
+                for s1 in e["sources"]:
+                    gin[self.resolve(s1)["id"].lower()].append(e["id"])
         ch = self.children()
         out = defaultdict(list)
         for e in self.all_edges():
@@ -599,13 +655,22 @@ class Topology:
                     rep[s.lower()].append(e)
         hier = {n["ocpp"]["stationId"].lower() for n in self.doc["nodes"]
                 if n["domain"] == "ocpp" and "ElectricalParent" in n.get("reportedParents", {})}
-        state, assumptions = {sn["id"]: "down"}, []
-        q = deque([sn["id"]])
+        state, assumptions = {sn["id"]: "down" for sn in sns}, []
+        q = deque(state)
+        counted = set()
         while q:
             cur = q.popleft()
             cm = state[cur]
             cn = self.resolve(cur)
             nxt = []
+            if cur not in counted:
+                counted.add(cur)
+                for gid in gin[cur.lower()]:
+                    g = grp[gid]
+                    g["lost"] += 1
+                    if not g["failed"] and g["n"] - g["lost"] < g["k"]:
+                        g["failed"] = True
+                        nxt += [(t, g["effect"]) for t in g["e"]["targets"]]
             for c in ch[cur.lower()]:                                  # containment shares fate
                 cc = self.resolve(c)
                 soft = cm == "down" and cc["domain"] in ("iec61850", "ocppObject")
@@ -639,8 +704,10 @@ class Topology:
         affected = sorted(e["id"] for e in self.doc["hyperedges"] if e["type"] in AFFECTED_TYPES and
                           any(state.get(self.resolve(m)["id"]) == "down"
                               for m in e.get("members", []) + e.get("targets", [])))
-        state.pop(sn["id"], None)
-        return state, assumptions, affected
+        for sn in sns:
+            state.pop(sn["id"], None)
+        groups = {gid: {"lost": g["lost"], "of": g["n"], "needs": g["k"], "failed": g["failed"]} for gid, g in sorted(grp.items()) if g["lost"]}
+        return state, assumptions, affected, groups
 
     def incidence(self, path):
         edges = self.all_edges()
@@ -686,12 +753,12 @@ def main():
     if a.impact_all:
         res = {}
         for n in nd:
-            st, _, af = t.impact(n["id"])
-            res[n["id"]] = {"state": dict(sorted(st.items())), "affected": af}
+            st, _, af, gr = t.impact(n["id"])
+            res[n["id"]] = {"state": dict(sorted(st.items())), "affected": af, "groups": gr}
         json.dump(res, open(a.impact_all, "w"), indent=1, sort_keys=True)
         print(f"impact of every node -> {a.impact_all}")
     if a.impact:
-        state, assume, affected = t.impact(a.impact)
+        state, assume, affected, groups = t.impact([x.strip() for x in a.impact.split(",") if x.strip()])
         pick = lambda m, f: sorted(x for x, v in state.items() if v == m and f(t.resolve(x)))
         topo = lambda n: n.get("kind") in ("ChargingStation", "EVSE") and n["domain"] == "ocpp"
         print(f"\nIMPACT of {a.impact}")
@@ -702,6 +769,8 @@ def main():
         for m in ("down", "offline"):
             lns = pick(m, ln)
             if lns: print(f"  61850 LNs {m}: {len(lns)}", lns if len(lns) <= 6 else lns[:6] + ["…"])
+        for gid, g in groups.items():
+            print(f"  redundancy {gid}: {g['lost']} of {g['of']} sources lost, needs {g['needs']} -> " + ("GROUP FAILED" if g["failed"] else "degraded, still supplying"))
         if affected: print("  sessions / reservations affected:", affected)
         for m in assume: print("  assumption:", m)
 

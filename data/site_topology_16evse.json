@@ -3869,6 +3869,78 @@
      "ref": "IEC TR 61850-90-8 Annex C"
     }
    ]
+  },
+  {
+   "id": "RG1",
+   "type": "redundancy",
+   "label": "Cabinet 1 AC-DC bank (needs 3 of 5, placeholder)",
+   "sources": [
+    "CS01::AcDcConverter#1",
+    "CS01::AcDcConverter#2",
+    "CS01::AcDcConverter#3",
+    "CS01::AcDcConverter#4",
+    "CS01::AcDcConverter#5"
+   ],
+   "targets": [
+    "CS01::DCDCConverter#1",
+    "CS01::DCDCConverter#2",
+    "CS01::DCDCConverter#3",
+    "CS01::DCDCConverter#4",
+    "CS01::DCDCConverter#5",
+    "CS01::DCDCConverter#6",
+    "CS01::DCDCConverter#7",
+    "CS01::DCDCConverter#8",
+    "CS01::DCDCConverter#9",
+    "CS01::DCDCConverter#10",
+    "CS01::DCDCConverter#11",
+    "CS01::DCDCConverter#12"
+   ],
+   "attributes": {
+    "minWorking": 3,
+    "effect": "down"
+   },
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)",
+     "ref": "minWorking = 3 is an assumption: how many AC-DC modules a cabinet needs was not given"
+    }
+   ]
+  },
+  {
+   "id": "RG2",
+   "type": "redundancy",
+   "label": "Cabinet 2 AC-DC bank (needs 3 of 5, placeholder)",
+   "sources": [
+    "CS01::AcDcConverter#6",
+    "CS01::AcDcConverter#7",
+    "CS01::AcDcConverter#8",
+    "CS01::AcDcConverter#9",
+    "CS01::AcDcConverter#10"
+   ],
+   "targets": [
+    "CS01::DCDCConverter#13",
+    "CS01::DCDCConverter#14",
+    "CS01::DCDCConverter#15",
+    "CS01::DCDCConverter#16",
+    "CS01::DCDCConverter#17",
+    "CS01::DCDCConverter#18",
+    "CS01::DCDCConverter#19",
+    "CS01::DCDCConverter#20",
+    "CS01::DCDCConverter#21",
+    "CS01::DCDCConverter#22",
+    "CS01::DCDCConverter#23",
+    "CS01::DCDCConverter#24"
+   ],
+   "attributes": {
+    "minWorking": 3,
+    "effect": "down"
+   },
+   "evidence": [
+    {
+     "source": "Topology description from the site owner (not a drawing)",
+     "ref": "minWorking = 3 is an assumption: how many AC-DC modules a cabinet needs was not given"
+    }
+   ]
   }
  ]
 }

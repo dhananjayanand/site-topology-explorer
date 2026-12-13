@@ -91,6 +91,14 @@
    },
    "cim": {
     "class": "Breaker"
+   },
+   "asset": {
+    "modelRef": "EX-MCCB-2500",
+    "serialNumber": "MC25-00417",
+    "installDate": "2025-06-12",
+    "externalRefs": {
+     "CMMS": "AST-1001"
+    }
    }
   },
   {
@@ -109,6 +117,14 @@
    },
    "cim": {
     "class": "Breaker"
+   },
+   "asset": {
+    "modelRef": "EX-MCCB-1200",
+    "serialNumber": "MC12-03308",
+    "installDate": "2025-06-12",
+    "externalRefs": {
+     "CMMS": "AST-1002"
+    }
    }
   },
   {
@@ -137,7 +153,24 @@
    "parent": "+EX1.ER",
    "domain": "site",
    "class": "CellularGateway",
-   "label": "LTE gateway (shared WAN)"
+   "label": "LTE gateway (shared WAN)",
+   "asset": {
+    "modelRef": "EX-LTE-1",
+    "serialNumber": "LTE-5521",
+    "installDate": "2025-07-20"
+   }
+  },
+  {
+   "id": "=COM-RT1",
+   "parent": "+EX1.ER",
+   "domain": "site",
+   "class": "NetworkSwitch",
+   "label": "Wired WAN uplink (router)",
+   "asset": {
+    "modelRef": "EX-RTR-1",
+    "serialNumber": "RTR-9087",
+    "installDate": "2025-07-20"
+   }
   },
   {
    "id": "CS01::ChargingStation",
@@ -214,6 +247,15 @@
     "ElectricalParent": [
      "OverCurrentProtection#1"
     ]
+   },
+   "asset": {
+    "modelRef": "EX-ACDC-60",
+    "serialNumber": "ACDC-77120",
+    "installDate": "2025-09-03",
+    "warrantyExpires": "2028-09-03",
+    "externalRefs": {
+     "CMMS": "AST-2101"
+    }
    }
   },
   {
@@ -232,6 +274,15 @@
     "ElectricalParent": [
      "OverCurrentProtection#1"
     ]
+   },
+   "asset": {
+    "modelRef": "EX-ACDC-60",
+    "serialNumber": "ACDC-77121",
+    "installDate": "2025-09-03",
+    "warrantyExpires": "2028-09-03",
+    "externalRefs": {
+     "CMMS": "AST-2102"
+    }
    }
   },
   {
@@ -1569,24 +1620,6 @@
    ]
   },
   {
-   "id": "C1",
-   "type": "communicates",
-   "label": "Shared LTE WAN",
-   "sources": [
-    "=COM-KF1"
-   ],
-   "targets": [
-    "CS01::ChargingStation",
-    "=CTL-EMS1"
-   ],
-   "evidence": [
-    {
-     "source": "Network as-built",
-     "ref": "N-001"
-    }
-   ]
-  },
-  {
    "id": "M2",
    "type": "meters",
    "label": "Main CT measures QA1",
@@ -1824,23 +1857,6 @@
    "attributes": {
     "protocol": "IEC 61850 MMS"
    },
-   "evidence": [
-    {
-     "source": "Network as-built",
-     "ref": "N-001"
-    }
-   ]
-  },
-  {
-   "id": "C3",
-   "type": "communicates",
-   "label": "WAN uplink to LAN switch",
-   "sources": [
-    "=COM-KF1"
-   ],
-   "targets": [
-    "=COM-SW1"
-   ],
    "evidence": [
     {
      "source": "Network as-built",
@@ -2116,6 +2132,112 @@
    "targets": [
     "CS01::1/EVSE.AvailabilityState@Actual"
    ]
+  },
+  {
+   "id": "R1",
+   "type": "redundancy",
+   "label": "WAN uplink: LTE or wired (either keeps the site online)",
+   "sources": [
+    "=COM-KF1",
+    "=COM-RT1"
+   ],
+   "targets": [
+    "CS01::ChargingStation",
+    "=CTL-EMS1",
+    "=COM-SW1"
+   ],
+   "attributes": {
+    "minWorking": 1,
+    "effect": "offline"
+   },
+   "evidence": [
+    {
+     "source": "Network as-built",
+     "ref": "N-001"
+    }
+   ]
+  }
+ ],
+ "assetModels": [
+  {
+   "id": "EX-MCCB-2500",
+   "manufacturer": "Example Electric",
+   "partNumber": "MCCB-2500-3P",
+   "description": "2,500 A main breaker",
+   "ratings": {
+    "current_A": 2500,
+    "voltage_V": 480,
+    "phases": 3
+   },
+   "reliability": {
+    "mtbf_h": 600000,
+    "mttr_h": 12,
+    "designLife_y": 30,
+    "basis": "handbook",
+    "source": "illustrative value, not from a datasheet"
+   }
+  },
+  {
+   "id": "EX-MCCB-1200",
+   "manufacturer": "Example Electric",
+   "partNumber": "MCCB-1200-3P-ST",
+   "description": "1,200 A feeder breaker with shunt trip",
+   "ratings": {
+    "current_A": 1200,
+    "voltage_V": 480,
+    "phases": 3
+   },
+   "reliability": {
+    "mtbf_h": 800000,
+    "mttr_h": 8,
+    "designLife_y": 30,
+    "basis": "handbook",
+    "source": "illustrative value, not from a datasheet"
+   }
+  },
+  {
+   "id": "EX-ACDC-60",
+   "manufacturer": "Example Power",
+   "partNumber": "ACDC-60K-480",
+   "description": "60 kW AC-DC converter module",
+   "ratings": {
+    "power_kW": 60,
+    "voltage_V": 480,
+    "phases": 3
+   },
+   "reliability": {
+    "mtbf_h": 150000,
+    "mttr_h": 4,
+    "designLife_y": 12,
+    "basis": "handbook",
+    "source": "illustrative value, not from a datasheet"
+   }
+  },
+  {
+   "id": "EX-LTE-1",
+   "manufacturer": "Example Networks",
+   "partNumber": "LTE-GW-100",
+   "description": "Industrial LTE gateway",
+   "reliability": {
+    "mtbf_h": 120000,
+    "mttr_h": 24,
+    "designLife_y": 7,
+    "basis": "handbook",
+    "source": "illustrative value, not from a datasheet"
+   }
+  },
+  {
+   "id": "EX-RTR-1",
+   "manufacturer": "Example Networks",
+   "partNumber": "RTR-200",
+   "description": "Wired WAN router",
+   "reliability": {
+    "mtbf_h": 200000,
+    "mttr_h": 24,
+    "designLife_y": 8,
+    "basis": "handbook",
+    "source": "illustrative value, not from a datasheet"
+   }
   }
  ]
 }

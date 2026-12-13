@@ -7,6 +7,8 @@ An interactive viewer and JSON format for a charging-site topology, modelled as 
 - the **IEC 61850** information model (IED → logical device → logical node), bound to equipment the way SCL `LNode` does,
 - **site assets**: switchgear, transformers, battery, EMS, fire alarm panel, network gear.
 
+Assets carry part numbers, serial numbers and reliability data (a shared `assetModels` catalog), and **redundancy groups** express OR / k-of-n dependencies, so the impact query can tell a degraded bank from a failed one.
+
 **Live page:** `https://<your-user>.github.io/site-topology-explorer/` (once GitHub Pages is on, see below)
 
 The page opens on the *Example site*; the **Sample** menu also offers the *DC Bus system*, one station with 16 EVSE. Both are invented for illustration.

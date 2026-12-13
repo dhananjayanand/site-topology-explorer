@@ -70,6 +70,13 @@
       "items": {
         "$ref": "#/$defs/Hyperedge"
       }
+    },
+    "assetModels": {
+      "type": "array",
+      "description": "Catalog of part numbers (datasheet and reliability data), referenced by nodes[].asset.modelRef.",
+      "items": {
+        "$ref": "#/$defs/AssetModel"
+      }
     }
   },
   "$defs": {
@@ -115,6 +122,9 @@
         },
         "notes": {
           "type": "string"
+        },
+        "asset": {
+          "$ref": "#/$defs/Asset"
         }
       },
       "required": [
@@ -635,59 +645,7 @@
           ]
         },
         "ratings": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "voltage_V": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "current_A": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "power_kW": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "apparentPower_kVA": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "phases": {
-              "enum": [
-                1,
-                2,
-                3
-              ]
-            },
-            "interruptingRating_kA": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            }
-          }
-        },
-        "asset": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "manufacturer": {
-              "type": "string"
-            },
-            "model": {
-              "type": "string"
-            },
-            "serialNumber": {
-              "type": "string"
-            },
-            "owner": {
-              "type": "string",
-              "description": "Responsible party (utility, site host, CPO) — the input to excluded-downtime attribution."
-            },
-            "partNumber": {
-              "type": "string"
-            }
-          }
+          "$ref": "#/$defs/Ratings"
         },
         "id": true,
         "parent": true,
@@ -795,7 +753,7 @@
           "maxLength": 64
         },
         "type": {
-          "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), groups (GroupIdToken -> member IdTokens), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff), reserves (IdToken -> EVSE, one Reservation), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate), secures (Certificate -> what it authenticates). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected). Mechanical: supports (sources physically carry targets: a site 'Base' under a power cabinet or charge post; directed, does not spread failures).",
+          "description": "Electrical / physical: feeds (directed energy flow; one edge = one ConnectivityNode; attributes.bidirectional marks V2X/BESS paths), protects, trips (sources can open targets), meters (sources measure targets), gates (sources allow/inhibit targets). Control / data: limits (sources impose power or current limits: EMS or ChargingProfile -> station/EVSE), controls (sources command targets: CSWI -> XCBR, CSMS -> ChargingProfile/DERControl), communicates (data path; offline propagates), configures (NetworkConnectionProfile -> NetworkConfiguration), monitors (VariableMonitor -> Variable). OCPP relationships: authorizes (IdToken/GroupIdToken -> EVSE/Station it is accepted at), groups (GroupIdToken -> member IdTokens), session (members: ONE transaction = one EVSE, optional Connector, IdToken, ChargingProfile, Tariff), reserves (IdToken -> EVSE, one Reservation), prices (Tariff -> EVSE/Station/IdToken), signs (issuer Certificate -> subject Certificate), secures (Certificate -> what it authenticates). IEC 61850: represents (LogicalNodes bound to the equipment or OCPP object they model; SCL LNode). Structural: contains, logical, colocated (undirected). Mechanical: supports (sources physically carry targets: a site 'Base' under a power cabinet or charge post; directed, does not spread failures). Reliability: redundancy (a k-of-n group: the targets depend on at least attributes.minWorking of the sources; minWorking 1 = OR / parallel, minWorking n = AND / series; attributes.effect = down (default), inhibited or offline is what the targets suffer when fewer than k sources work). Several separate inbound edges to one target are always AND.",
           "enum": [
             "feeds",
             "protects",
@@ -817,6 +775,7 @@
             "represents",
             "contains",
             "logical",
+            "redundancy",
             "supports",
             "colocated"
           ]
@@ -901,6 +860,45 @@
             },
             "members": {
               "minItems": 2
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "redundancy"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "attributes"
+            ],
+            "properties": {
+              "attributes": {
+                "required": [
+                  "minWorking"
+                ],
+                "properties": {
+                  "minWorking": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "effect": {
+                    "enum": [
+                      "down",
+                      "inhibited",
+                      "offline"
+                    ]
+                  }
+                }
+              }
             }
           }
         }
@@ -1607,6 +1605,145 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9
+        }
+      }
+    },
+    "Ratings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "voltage_V": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "current_A": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "power_kW": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "apparentPower_kVA": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "phases": {
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "interruptingRating_kA": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "Asset": {
+      "type": "object",
+      "description": "Per-unit asset data, allowed on every node. Datasheet and reliability values live once per part number in assetModels[] and are referenced by modelRef; what actually happened (failures, work orders) stays in other systems and is pointed to by externalRefs.",
+      "additionalProperties": false,
+      "properties": {
+        "manufacturer": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "partNumber": {
+          "type": "string"
+        },
+        "serialNumber": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string",
+          "description": "Responsible party (utility, site host, CPO) — the input to excluded-downtime attribution."
+        },
+        "modelRef": {
+          "type": "string",
+          "description": "Id of an assetModels[] entry: the datasheet and reliability data for this unit's type."
+        },
+        "installDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "warrantyExpires": {
+          "type": "string",
+          "format": "date"
+        },
+        "externalRefs": {
+          "type": "object",
+          "description": "Pointers into other systems of record, e.g. {\"CMMS\": \"AST-0042\"}.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "AssetModel": {
+      "type": "object",
+      "description": "One part number's shared data: datasheet ratings and reliability parameters. Units point to it with asset.modelRef.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "partNumber"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "maxLength": 64
+        },
+        "manufacturer": {
+          "type": "string"
+        },
+        "partNumber": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "ratings": {
+          "$ref": "#/$defs/Ratings"
+        },
+        "reliability": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Inherent-availability inputs: A = MTBF / (MTBF + MTTR). 'basis' says where the numbers come from.",
+          "properties": {
+            "mtbf_h": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Mean time between failures, hours."
+            },
+            "mttr_h": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Mean time to repair / restore, hours."
+            },
+            "designLife_y": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "warranty_y": {
+              "type": "number",
+              "minimum": 0
+            },
+            "basis": {
+              "enum": [
+                "predicted",
+                "handbook",
+                "vendor",
+                "field"
+              ]
+            },
+            "source": {
+              "type": "string"
+            }
+          }
         }
       }
     }
