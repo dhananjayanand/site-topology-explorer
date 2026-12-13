@@ -73,233 +73,20 @@
         },
         "else": {
           "$ref": "#/$defs/CompactNode"
-        },
-        "defaultSnippets": [
-          {
-            "label": "Node: site asset",
-            "description": "Breaker, transformer, meter, gateway...",
-            "body": {
-              "id": "=${1:QA1}",
-              "parent": "${2:+SITE}",
-              "class": "${3|CircuitBreaker,Transformer,Switchboard,Meter,Disconnector,Fuse,Contactor,Base,NetworkSwitch,CellularGateway,CSMS,EnergyManagementSystem,BatteryStorage,PVInverter,EmergencyStop,Other|}",
-              "label": "${4:Name}"
-            }
-          },
-          {
-            "label": "Node: charging station",
-            "description": "OCPP ChargingStation",
-            "body": {
-              "id": "${1:CS01}::ChargingStation",
-              "parent": "${2:+SITE}",
-              "label": "${3:Name}"
-            }
-          },
-          {
-            "label": "Nodes: EVSEs",
-            "description": "One or several OCPP EVSEs",
-            "body": {
-              "id": "${1:CS01}::{1..${2:2}}/EVSE",
-              "reportedParents": {
-                "ElectricalParent": [
-                  "${3:ElectricalFeed}"
-                ]
-              }
-            }
-          },
-          {
-            "label": "Nodes: connectors",
-            "description": "One connector on each EVSE",
-            "body": {
-              "id": "${1:CS01}::{1..${2:2}}#1/Connector"
-            }
-          },
-          {
-            "label": "Node: station component",
-            "description": "OCPP component on the station (range for several)",
-            "body": {
-              "id": "${1:CS01}::${2|AcDcConverter,ElectricalFeed,DataLink,Controller,OverCurrentProtection,ELVSupply,AirCoolingSystem,Display,TokenReader,LocalController|}#${3:1}",
-              "reportedParents": {
-                "ElectricalParent": [
-                  "${4:ElectricalFeed}"
-                ]
-              }
-            }
-          },
-          {
-            "label": "Node: EVSE component",
-            "description": "OCPP component inside an EVSE",
-            "body": {
-              "id": "${1:CS01}::${2:1}/${3|PowerContactor,Display,TokenReader,AcDcConverter,OverCurrentProtection,RCD|}"
-            }
-          },
-          {
-            "label": "Node: IEC 61850 IED",
-            "description": "Protection relay or controller",
-            "body": {
-              "id": "${1:IED_1}",
-              "parent": "${2:+SITE}",
-              "label": "${3:Name}"
-            }
-          },
-          {
-            "label": "Node: IEC 61850 logical device",
-            "description": "Inside an IED",
-            "body": {
-              "id": "${1:IED_1}.${2:LD1}"
-            }
-          },
-          {
-            "label": "Node: IEC 61850 logical node",
-            "description": "Inside a logical device",
-            "body": {
-              "id": "${1:IED_1}.${2:LD1}/${3:QA1}${4|XCBR,CSWI,PTOC,PTRC,MMXU,MMTR,TCTR,XSWI|}${5:1}"
-            }
-          },
-          {
-            "label": "Node: IdToken",
-            "description": "OCPP IdTokenType",
-            "body": {
-              "id": "CSMS::IdToken:${1:RFID-001}",
-              "data": {
-                "idToken": "${1:RFID-001}",
-                "type": "${2|ISO14443,ISO15693,Central,eMAID,KeyCode,Local,MacAddress,VIN,NoAuthorization,EVCCID,DirectPayment|}"
-              }
-            }
-          }
-        ]
+        }
       }
     },
     "hyperedges": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Hyperedge",
-        "defaultSnippets": [
-          {
-            "label": "Edge: connection (choose type)",
-            "description": "Any sources → targets relationship",
-            "body": {
-              "id": "${1:E1}",
-              "type": "${4|feeds,protects,trips,meters,limits,gates,communicates,controls,configures,monitors,authorizes,prices,signs,represents,contains,logical,supports|}",
-              "sources": [
-                "${2:source-id}"
-              ],
-              "targets": [
-                "${3:target-id}"
-              ]
-            }
-          },
-          {
-            "label": "Edge: feeds (power)",
-            "description": "Energy flow",
-            "body": {
-              "id": "${1:F1}",
-              "type": "feeds",
-              "sources": [
-                "${2:source-id}"
-              ],
-              "targets": [
-                "${3:target-id}"
-              ]
-            }
-          },
-          {
-            "label": "Edge: communicates (data)",
-            "description": "Data path",
-            "body": {
-              "id": "${1:C1}",
-              "type": "communicates",
-              "sources": [
-                "${2:source-id}"
-              ],
-              "targets": [
-                "${3:target-id}"
-              ]
-            }
-          },
-          {
-            "label": "Edge: redundancy group (k of n)",
-            "description": "Targets need k of the sources",
-            "body": {
-              "id": "${1:RG1}",
-              "type": "redundancy",
-              "label": "${2:what needs what}",
-              "sources": [
-                "${3:CS01}::AcDcConverter#{1..${4:5}}"
-              ],
-              "targets": [
-                "${5:target-id}"
-              ],
-              "attributes": {
-                "minWorking": "^${6:3}"
-              }
-            }
-          },
-          {
-            "label": "Edge: represents (IEC 61850)",
-            "description": "Logical nodes → equipment",
-            "body": {
-              "id": "${1:RP1}",
-              "type": "represents",
-              "sources": [
-                "${2:IED_1.LD1/QA1XCBR1}"
-              ],
-              "targets": [
-                "${3:=QA1}"
-              ]
-            }
-          },
-          {
-            "label": "Edge: session (transaction)",
-            "description": "One transaction",
-            "body": {
-              "id": "${1:TXN1}",
-              "type": "session",
-              "members": [
-                "${2:CS01::1/EVSE}",
-                "${3:CS01::1#1/Connector}"
-              ],
-              "attributes": {
-                "transactionId": "${4:TX-0001}"
-              }
-            }
-          },
-          {
-            "label": "Edge: colocated",
-            "description": "Undirected grouping",
-            "body": {
-              "id": "${1:CO1}",
-              "type": "colocated",
-              "members": [
-                "${2:node-1}",
-                "${3:node-2}"
-              ]
-            }
-          }
-        ]
+        "$ref": "#/$defs/Hyperedge"
       }
     },
     "assetModels": {
       "type": "array",
       "description": "Catalog of part numbers (datasheet and reliability data), referenced by nodes[].asset.modelRef.",
       "items": {
-        "$ref": "#/$defs/AssetModel",
-        "defaultSnippets": [
-          {
-            "label": "Part number",
-            "description": "Shared data and failure model for one part",
-            "body": {
-              "id": "${1:PN-001}",
-              "manufacturer": "${2:Maker}",
-              "partNumber": "${3:part number}",
-              "reliability": {
-                "beta": "^${4:1}",
-                "eta_h": "^${5:100000}",
-                "mttr_h": "^${6:24}",
-                "basis": "${7|assumed,predicted,handbook,vendor,field|}"
-              }
-            }
-          }
-        ]
+        "$ref": "#/$defs/AssetModel"
       }
     },
     "reliabilityDefaults": {
@@ -2578,19 +2365,7 @@
           "type": "string",
           "format": "date"
         }
-      },
-      "defaultSnippets": [
-        {
-          "label": "Weibull failure model",
-          "description": "beta, eta_h, mttr_h, basis",
-          "body": {
-            "beta": "^${1:1}",
-            "eta_h": "^${2:100000}",
-            "mttr_h": "^${3:24}",
-            "basis": "${4|assumed,predicted,handbook,vendor,field|}"
-          }
-        }
-      ]
+      }
     },
     "CompactNode": {
       "type": "object",

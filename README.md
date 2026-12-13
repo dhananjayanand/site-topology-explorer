@@ -67,8 +67,9 @@ Add `asset.installDate` to a unit to have the next-12-month figure use its age. 
 
 Open the repository folder (**File → Open Folder**) and edit a model in `data/`. No extension is needed: the `"$schema"` line at the top of each model connects it to the schema.
 
-- **Add a node or edge:** put the cursor after a comma inside `nodes` or `hyperedges` and press **Ctrl+Space** (or **Option+Esc** on a Mac). Pick a ready-made entry, such as *Node: site asset* or *Edge: redundancy group*, then **Tab** through the blanks.
-- **See allowed values:** press the same keys after `"class":`, `"type":`, `"basis":`, or inside `{ }` to list the fields that fit there, including OCPP enumerations in an object's `data`.
+- **Add a node:** start a new line inside `nodes` (after a comma) and type `node`. Pick from the list, such as *node-site* or *node-evse*, press **Enter**, then **Tab** through the blanks.
+- **Add an edge:** do the same inside `hyperedges` and type `edge`.
+- **See allowed values:** delete a value such as the one after `"class":` or `"type":`, leave the cursor between the quotes and press **Ctrl+Space**. The same keys inside `{ }` list the fields that fit there, including OCPP enumerations in an object's `data`. Nothing pops up by itself on an empty line.
 - **Read what a field means:** hover over it.
 - **Spot mistakes:** unknown fields and values are underlined as you type.
 - **Check ids and relationships:** the schema can't know which ids exist. Run the validator from the command palette with **Tasks: Run Test Task**, with the model file in front. The first time, run **Tasks: Run Task → Set up the validator (run once)**.
@@ -83,7 +84,7 @@ Open the repository folder (**File → Open Folder**) and edit a model in `data/
 | `data/ocpp21_components.json` | The OCPP 2.1 standardized component and variable names (from the spec's Appendices CSV), used by the validator |
 | `tools/validate_site_topology.py` | Cross-reference validator, impact and availability queries, incidence-table export |
 | `tools/expand_model.py` | Fills in what a compact model leaves out |
-| `.vscode/tasks.json` | VS Code tasks that set up and run the validator |
+| `.vscode/` | VS Code ready-made nodes and edges (`topology.code-snippets`) and tasks that set up and run the validator |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are |
 
 The page has to be served over HTTP (GitHub Pages or `http.server`); opening `index.html` from disk shows no models until you use **Load JSON**.
