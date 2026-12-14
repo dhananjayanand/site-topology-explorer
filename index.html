@@ -805,8 +805,8 @@ function availTable() {
   if (!rows.length) { box.innerHTML = '<p class="hint">No EVSE in this topology.</p>'; return; }
   if (!a.modelled) { box.innerHTML = '<p class="hint">No failure models. Add <code>reliabilityDefaults</code> (Weibull <code>beta</code>, <code>eta_h</code>, <code>mttr_h</code> per class or component) to the model.</p>'; return; }
   const gaps = new Set(rows.flatMap(([, r]) => r.unmodelled_single_points));
-  box.innerHTML = `<p class="hint">Inherent availability from Weibull time-to-failure and repair time (basis: <b>${esc(a.bases.join(', '))}</b>), assuming independent failures. Redundancy groups and shared equipment are counted exactly. It is not measured or regulatory uptime.
-    <b>Long run</b> uses mean life. <b>Next 12 months</b> from ${esc(a.asOf)} uses each unit's age; ${a.dated} of ${a.modelled} modelled units have an install date and the rest use long run.
+  box.innerHTML = `<p class="hint">Inherent availability from Weibull time-to-failure and repair time (${esc(a.bases.join(', '))}), assuming independent failures. Redundancy groups and shared equipment are counted exactly.
+    <b>Long run</b> uses mean life. <b>Next 12 months</b> uses each unit's age when install dates are available. If not, the mean value of failure rate is used.
     ${gaps.size ? `<b>${gaps.size} items that can take an EVSE out on their own have no model and are assumed never to fail</b>, so real availability is likely lower.` : ''}</p>
     <div class="scroll"><table><thead><tr><th>EVSE</th><th>Long run</th><th>Out, h/yr</th><th title="Ignores loss of communication">Power only</th><th>Next 12 months</th><th>Biggest contributors, h/yr</th></tr></thead><tbody>${rows.map(([id, r]) =>
       `<tr><td><a data-go="${esc(id)}">${esc(id)}</a></td><td>${pc(r.availability)}</td><td>${hrs(r.downtime_h_y)}</td><td>${pc(r.power_availability)}</td><td>${pc(r.next12_availability)}</td><td>${r.contributors.slice(0, 3).map(c => `<a data-go="${esc(c.id)}">${esc(c.id)}</a> ${hrs(c.downtime_h_y)}`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`;
