@@ -79,7 +79,7 @@ The two unavailability formulas rest on slightly different repair assumptions. T
 
 ## 4. The structure: how component failures reach an EVSE
 
-The roll-up does not have its own idea of what depends on what. It calls `impact()` (the query behind "select a node") with a set of failed nodes and reads the state of the EVSE. Anything the impact query spreads, the availability calculation counts. The rules, in brief (full detail in [CLAUDE.md](CLAUDE.md)):
+The roll-up does not have its own idea of what depends on what. It calls `impact()` (the query behind "select a node") with a set of failed nodes and reads the state of the EVSE. Anything the impact query spreads, the availability calculation counts. The rules, in brief:
 
 | Mechanism | Effect |
 |---|---|
@@ -181,4 +181,4 @@ The shared models (steps 1 and 2) are edited in the JSON. The page edits only pe
 
 ## Checking changes to the calculation
 
-After changing the expansion, the impact query or the availability code, compare the page with the command line on all three models: `window.__availability('YYYY-MM-DD')` against `--availability OUT.json --as-of YYYY-MM-DD`, with numbers within 1e-8. Re-run the monotonicity check if a propagation rule changed. Details are in [CLAUDE.md](CLAUDE.md).
+After changing the expansion, the impact query or the availability code, compare the page with the command line on all three models: `window.__availability('YYYY-MM-DD')` against `--availability OUT.json --as-of YYYY-MM-DD`, with numbers within 1e-8. Re-run the monotonicity check if a propagation rule changed.
